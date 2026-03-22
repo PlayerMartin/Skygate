@@ -5,10 +5,12 @@ import org.springframework.stereotype.Component;
 
 import java.time.ZoneId;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
 public class AirportSeeder {
     private final Map<Integer, Airport> airports = new HashMap<>();
+    private final AtomicInteger nextId = new AtomicInteger();
 
     public AirportSeeder() {
         seed();
@@ -16,7 +18,7 @@ public class AirportSeeder {
 
     public List<Airport> getAll() {
         return airports.values().stream()
-                .sorted(Comparator.comparingInt(Airport::getId))
+                .sorted(Comparator.comparing(Airport::getId))
                 .toList();
     }
 
@@ -26,18 +28,24 @@ public class AirportSeeder {
 
     public Airport create(Airport airport) {
         validateUniqueAirportCode(airport, null);
-        Airport previous = airports.putIfAbsent(airport.getId(), airport);
+        Airport airportToStore = airport.getId() == null ? withId(airport, nextId.incrementAndGet()) : airport;
+        Airport previous = airports.putIfAbsent(airportToStore.getId(), airportToStore);
 
         if (previous != null) {
-            throw new IllegalArgumentException("Airport with id " + airport.getId() + " already exists");
+            throw new IllegalArgumentException("Airport with id " + airportToStore.getId() + " already exists");
         }
 
-        return airport;
+        nextId.updateAndGet(current -> Math.max(current, airportToStore.getId()));
+        return airportToStore;
     }
 
     public Airport update(int id, Airport airport) {
         if (!airports.containsKey(id)) {
             throw new IllegalArgumentException("Airport with id " + id + " does not exist");
+        }
+
+        if (airport.getId() == null) {
+            throw new IllegalArgumentException("Airport id in payload must not be null");
         }
 
         if (id != airport.getId()) {
@@ -55,6 +63,7 @@ public class AirportSeeder {
 
     public void reset() {
         airports.clear();
+        nextId.set(0);
         seed();
     }
 
@@ -67,6 +76,11 @@ public class AirportSeeder {
         for (Airport airport : seedAirports) {
             airports.put(airport.getId(), airport);
         }
+
+        nextId.set(seedAirports.stream()
+                .map(Airport::getId)
+                .max(Integer::compareTo)
+                .orElse(0));
     }
 
     private void validateUniqueAirportCode(Airport airport, Integer currentAirportId) {
@@ -78,5 +92,17 @@ public class AirportSeeder {
         if (codeInUse) {
             throw new IllegalArgumentException("Airport with code " + airport.getAirportCode() + " already exists");
         }
+    }
+
+    private Airport withId(Airport airport, int id) {
+        return new Airport(
+                id,
+                airport.getCountry(),
+                airport.getCity(),
+                airport.getAirportCode(),
+                airport.getTimeZone(),
+                airport.getXCoordinate(),
+                airport.getYCoordinate()
+        );
     }
 }
