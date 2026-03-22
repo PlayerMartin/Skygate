@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: plane-service
+
+server:
+  port: 8084
