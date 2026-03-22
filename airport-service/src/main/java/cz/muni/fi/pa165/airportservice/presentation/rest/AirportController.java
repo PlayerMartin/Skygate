@@ -1,6 +1,8 @@
 package cz.muni.fi.pa165.airportservice.presentation.rest;
 
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
+import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
 import cz.muni.fi.pa165.airportservice.application.service.AirportService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,6 +37,19 @@ public class AirportController {
     @GetMapping("/{id}")
     public AirportDto getById(@PathVariable int id) {
         return airportService.getById(id);
+    }
+
+    @GetMapping("/{id}/local-time")
+    public AirportLocalTimeDto getLocalTime(@PathVariable int id) {
+        return airportService.getLocalTime(id);
+    }
+
+    @GetMapping("/distance")
+    public AirportDistanceDto getDistanceBetween(
+            @RequestParam int fromId,
+            @RequestParam int toId
+    ) {
+        return airportService.getDistanceBetween(fromId, toId);
     }
 
     @PostMapping
