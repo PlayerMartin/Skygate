@@ -6,12 +6,19 @@ workflow:
     - when: never
 
 stages:
+  - build
   - test
 
 before_script:
   - chmod +x mvnw
 
-# this also builds the project
+build:
+  tags:
+    - shared-fi
+  stage: build
+  script:
+    - ./mvnw --batch-mode -DskipTests package
+
 test:
   tags:
     - shared-fi
