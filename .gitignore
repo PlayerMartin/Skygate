@@ -9,9 +9,6 @@ target/
 *.iml
 *.ipr
 
-### Maven ###
-.mvn/
-
 ### Eclipse ###
 .apt_generated
 .classpath
