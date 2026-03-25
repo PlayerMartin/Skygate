@@ -98,6 +98,15 @@ public class DefaultFlightService implements FlightService {
 	}
 
 	@Override
+	public FlightDTO reassignAircraft(int id, int aircraftId) {
+		Flight flight = flightRepository.get(id);
+		if (flight == null) return null;
+		flight.reassignAircraft(aircraftId);
+		save(id, flight);
+		return FlightMapper.toDto(flight);
+	}
+
+	@Override
 	public FlightDTO setOrigin(int id, int airportId) {
 		Flight flight = flightRepository.get(id);
 		if (flight == null) return null;

@@ -102,6 +102,15 @@ public class FlightController {
 		return ResponseEntity.ok(result);
 	}
 
+	@PatchMapping("/{id}/aircraft/{aircraftId}")
+	public ResponseEntity<FlightDTO> reassignAircraft(@PathVariable int id, @PathVariable int aircraftId) {
+		FlightDTO flight = flightService.reassignAircraft(id, aircraftId);
+		if (flight == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(flight);
+	}
+
 	@PostMapping("/{id}/employee/{employeeId}")
 	public ResponseEntity<FlightDTO> addCrew(@PathVariable int id, @PathVariable int employeeId) {
 		FlightDTO flight = flightService.addEmployee(id, employeeId);

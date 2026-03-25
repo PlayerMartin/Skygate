@@ -25,6 +25,8 @@ public interface FlightService {
 
 	FlightDTO removeEmployee(int id, int crewId);
 
+	FlightDTO reassignAircraft(int id, int aircraftId);
+
 	FlightDTO setOrigin(int id, int airportId);
 
 	FlightDTO setDestination(int id, int airportId);
