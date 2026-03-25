@@ -24,7 +24,7 @@ public class FlightMapper {
 				flight.getGateCode(),
 				flight.getScheduledDeparture(),
 				flight.getScheduledArrival(),
-				new ArrayList<>(flight.getCrewIds()),
+				new ArrayList<>(flight.getEmployeeIds()),
 				flight.getActualDeparture(),
 				flight.getActualArrival(),
 				flight.localActualArrival(),

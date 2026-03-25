@@ -102,18 +102,18 @@ public class FlightController {
 		return ResponseEntity.ok(result);
 	}
 
-	@PostMapping("/{id}/crew/{crewId}")
-	public ResponseEntity<FlightDTO> addCrew(@PathVariable int id, @PathVariable int crewId) {
-		FlightDTO flight = flightService.addCrew(id, crewId);
+	@PostMapping("/{id}/employee/{employeeId}")
+	public ResponseEntity<FlightDTO> addCrew(@PathVariable int id, @PathVariable int employeeId) {
+		FlightDTO flight = flightService.addEmployee(id, employeeId);
 		if (flight == null) {
 			return ResponseEntity.notFound().build();
 		}
 		return ResponseEntity.ok(flight);
 	}
 
-	@DeleteMapping("/{id}/crew/{crewId}")
-	public ResponseEntity<FlightDTO> removeCrew(@PathVariable int id, @PathVariable int crewId) {
-		FlightDTO flight = flightService.removeCrew(id, crewId);
+	@DeleteMapping("/{id}/employee/{employeeId}")
+	public ResponseEntity<FlightDTO> removeCrew(@PathVariable int id, @PathVariable int employeeId) {
+		FlightDTO flight = flightService.removeEmployee(id, employeeId);
 		if (flight == null) {
 			return ResponseEntity.notFound().build();
 		}

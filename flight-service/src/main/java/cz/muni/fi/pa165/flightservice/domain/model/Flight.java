@@ -11,7 +11,7 @@ import java.util.*;
 @Getter
 public class Flight {
 	@Getter(lombok.AccessLevel.NONE)
-	private final List<Integer> crewIds = new ArrayList<>();
+	private final List<Integer> employeeIds = new ArrayList<>();
 	private int id;
 	private Airport origin;
 	private Airport destination;
@@ -109,16 +109,16 @@ public class Flight {
 		return actualArrival.atZone(destination.getTimeZoneId());
 	}
 
-	public void addCrew(int crewId) {
-		if (!crewIds.contains(crewId)) crewIds.add(crewId);
+	public void addEmployee(int crewId) {
+		if (!employeeIds.contains(crewId)) employeeIds.add(crewId);
 	}
 
-	public void removeCrew(Integer crewId) {
-		crewIds.remove(crewId);
+	public void removeEmployee(Integer crewId) {
+		employeeIds.remove(crewId);
 	}
 
-	public List<Integer> getCrewIds() {
-		return Collections.unmodifiableList(crewIds);
+	public List<Integer> getEmployeeIds() {
+		return Collections.unmodifiableList(employeeIds);
 	}
 
 	public void reassignAircraft(int newAircraftId) {

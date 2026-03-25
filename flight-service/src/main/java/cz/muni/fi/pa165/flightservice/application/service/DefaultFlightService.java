@@ -80,19 +80,19 @@ public class DefaultFlightService implements FlightService {
 	}
 
 	@Override
-	public FlightDTO addCrew(int id, int crewId) {
+	public FlightDTO addEmployee(int id, int crewId) {
 		Flight flight = flightRepository.get(id);
 		if (flight == null) return null;
-		flight.addCrew(crewId);
+		flight.addEmployee(crewId);
 		save(id, flight);
 		return FlightMapper.toDto(flight);
 	}
 
 	@Override
-	public FlightDTO removeCrew(int id, int crewId) {
+	public FlightDTO removeEmployee(int id, int crewId) {
 		Flight flight = flightRepository.get(id);
 		if (flight == null) return null;
-		flight.removeCrew(crewId);
+		flight.removeEmployee(crewId);
 		save(id, flight);
 		return FlightMapper.toDto(flight);
 	}

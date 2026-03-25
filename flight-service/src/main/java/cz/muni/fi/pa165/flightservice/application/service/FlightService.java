@@ -21,10 +21,10 @@ public interface FlightService {
 
 	FlightDTO cancel(int id);
 
-	FlightDTO addCrew(int id, int crewId);
+	FlightDTO addEmployee(int id, int crewId);
 
-	FlightDTO removeCrew(int id, int crewId);
-	
+	FlightDTO removeEmployee(int id, int crewId);
+
 	FlightDTO setOrigin(int id, int airportId);
 
 	FlightDTO setDestination(int id, int airportId);
