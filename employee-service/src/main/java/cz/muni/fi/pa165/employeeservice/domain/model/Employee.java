@@ -1,0 +1,128 @@
+package cz.muni.fi.pa165.employeeservice.domain.model;
+
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Availability;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ *
+ * @author Vladimir Borek
+ */
+public class Employee {
+	private final int id;
+	private final String firstName;
+	private final String lastName;
+	private Status status;
+	private Role role;
+	private final List<UnavailabilitySlot> unavailabilitySlots = new ArrayList<>();
+	private final Set<Qualification> qualifications = new HashSet<>();
+	private final Set<Language> languages = new HashSet<>();
+
+	public Employee(int id, String firstName, String lastName, Status status, Role role) {
+		this.id = requirePositive(id, "id");
+		this.firstName = requireText(firstName, "firstName");
+		this.lastName = requireText(lastName, "lastName");
+		this.status = Objects.requireNonNull(status, "status must not be null");
+		this.role = Objects.requireNonNull(role, "role must not be null");
+	}
+
+	public int getId() {
+		return id;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public Status getStatus() {
+		return status;
+	}
+
+	public void setStatus(Status status) {
+		this.status = status;
+	}
+
+	public Role getRole() {
+		return role;
+	}
+
+	// todo: maybe change to changeRole which will add constraints based on the Aircraft and qualifications
+	public void setRole(Role role) {
+		this.role = role;
+	}
+
+	public List<UnavailabilitySlot> getUnavailabilitySlots() {
+		return List.copyOf(unavailabilitySlots);
+	}
+
+	public void addUnavailabilitySlot(UnavailabilitySlot unavailabilitySlot) {
+		unavailabilitySlots.add(Objects.requireNonNull(unavailabilitySlot, "unavailabilitySlot must not be null"));
+	}
+
+	public void removeUnavailabilitySlot(UnavailabilitySlot unavailabilitySlot) {
+		Objects.requireNonNull(unavailabilitySlot, "unavailabilitySlot must not be null");
+		unavailabilitySlots.remove(unavailabilitySlot);
+	}
+
+	public Set<Qualification> getQualifications() {
+		return Set.copyOf(qualifications);
+	}
+
+	public void addQualification(Qualification qualification) {
+		qualifications.add(Objects.requireNonNull(qualification, "qualification must not be null"));
+	}
+
+	public void removeQualification(Qualification qualification) {
+		Objects.requireNonNull(qualification, "qualification must not be null");
+		qualifications.remove(qualification);
+
+
+//		Set<Qualification> updated = new HashSet<>(qualifications);
+//		updated.remove(qualification);
+
+//		if (!isQualifiedFor(role, updated)) {
+//			throw new IllegalStateException(
+//					"Cannot remove qualification " + qualification + " because current role " + role + " would become invalid"
+//			);
+//		}
+	}
+
+	public Set<Language> getLanguages() {
+		return Set.copyOf(languages);
+	}
+
+	public void addLanguage(Language language) {
+		languages.add(Objects.requireNonNull(language, "language must not be null"));
+	}
+
+	public void removeLanguage(Language language) {
+		Objects.requireNonNull(language, "language must not be null");
+		languages.remove(language);
+	}
+
+	private static String requireText(String value, String fieldName) {
+		if (value == null || value.isBlank()) {
+			throw new IllegalArgumentException(fieldName + " must not be blank");
+		}
+		return value;
+	}
+
+	private static int requirePositive(int value, String fieldName) {
+		if (value <= 0) {
+			throw new IllegalArgumentException(fieldName + " must be positive");
+		}
+		return value;
+	}
+}
