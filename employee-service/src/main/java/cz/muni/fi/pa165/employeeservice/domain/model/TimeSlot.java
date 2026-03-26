@@ -1,5 +1,7 @@
 package cz.muni.fi.pa165.employeeservice.domain.model;
 
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -7,10 +9,11 @@ import java.util.Objects;
  *
  * @author Vladimir Borek
  */
-public record UnavailabilitySlot(LocalDateTime from, LocalDateTime to) {
-	public UnavailabilitySlot {
+public record TimeSlot(LocalDateTime from, LocalDateTime to, Status status) {
+	public TimeSlot {
 		Objects.requireNonNull(from, "from must not be null");
 		Objects.requireNonNull(to, "to must not be null");
+		Objects.requireNonNull(status, "status must not be null");
 
 		if (!from.isBefore(to)) {
 			throw new IllegalArgumentException("from must be before to");

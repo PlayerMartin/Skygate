@@ -1,6 +1,5 @@
 package cz.muni.fi.pa165.employeeservice.domain.model;
 
-import cz.muni.fi.pa165.employeeservice.domain.model.enums.Availability;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
@@ -22,7 +21,7 @@ public class Employee {
 	private final String lastName;
 	private Status status;
 	private Role role;
-	private final List<UnavailabilitySlot> unavailabilitySlots = new ArrayList<>();
+	private final List<TimeSlot> timeSlots = new ArrayList<>();
 	private final Set<Qualification> qualifications = new HashSet<>();
 	private final Set<Language> languages = new HashSet<>();
 
@@ -63,17 +62,17 @@ public class Employee {
 		this.role = role;
 	}
 
-	public List<UnavailabilitySlot> getUnavailabilitySlots() {
-		return List.copyOf(unavailabilitySlots);
+	public List<TimeSlot> getUnavailabilitySlots() {
+		return List.copyOf(timeSlots);
 	}
 
-	public void addUnavailabilitySlot(UnavailabilitySlot unavailabilitySlot) {
-		unavailabilitySlots.add(Objects.requireNonNull(unavailabilitySlot, "unavailabilitySlot must not be null"));
+	public void addUnavailabilitySlot(TimeSlot timeSlot) {
+		timeSlots.add(Objects.requireNonNull(timeSlot, "unavailabilitySlot must not be null"));
 	}
 
-	public void removeUnavailabilitySlot(UnavailabilitySlot unavailabilitySlot) {
-		Objects.requireNonNull(unavailabilitySlot, "unavailabilitySlot must not be null");
-		unavailabilitySlots.remove(unavailabilitySlot);
+	public void removeUnavailabilitySlot(TimeSlot timeSlot) {
+		Objects.requireNonNull(timeSlot, "unavailabilitySlot must not be null");
+		timeSlots.remove(timeSlot);
 	}
 
 	public Set<Qualification> getQualifications() {
@@ -111,6 +110,17 @@ public class Employee {
 		Objects.requireNonNull(language, "language must not be null");
 		languages.remove(language);
 	}
+
+	public void replaceQualifications(Set<Qualification> values) {
+		qualifications.clear();
+		qualifications.addAll(Objects.requireNonNull(values, "qualifications must not be null"));
+	}
+
+	public void replaceLanguages(Set<Language> values) {
+		languages.clear();
+		languages.addAll(Objects.requireNonNull(values, "languages must not be null"));
+	}
+
 
 	private static String requireText(String value, String fieldName) {
 		if (value == null || value.isBlank()) {

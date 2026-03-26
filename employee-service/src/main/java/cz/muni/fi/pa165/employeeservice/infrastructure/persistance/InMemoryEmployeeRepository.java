@@ -1,17 +1,18 @@
 package cz.muni.fi.pa165.employeeservice.infrastructure.persistance;
 
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
-import cz.muni.fi.pa165.employeeservice.domain.model.UnavailabilitySlot;
-import cz.muni.fi.pa165.employeeservice.domain.model.enums.Availability;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
+import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -20,6 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * @author Vladimir Borek
  */
+@Repository
 public class InMemoryEmployeeRepository implements EmployeeRepository {
 	private final ConcurrentHashMap<Integer, Employee> employees = new ConcurrentHashMap<>();
 	private final AtomicInteger nextId = new AtomicInteger();
@@ -59,25 +61,17 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 
 	@Override
 	public Employee update(Integer id, Employee employee) {
-		if (!employees.containsKey(id)) {
-			throw new IllegalArgumentException("Employee with id " + id + " does not exist");
-		}
+		Objects.requireNonNull(id, "id must not be null");
+		Objects.requireNonNull(employee, "employee must not be null");
 
-		if (employee.getId() == null) {
-			throw new IllegalArgumentException("Employee id in payload must not be null");
-		}
-
-		if (!id.equals(employee.getId())) {
-			throw new IllegalArgumentException("Employee id in path and payload must match");
-		}
-
-		employees.put(id, employee);
-		return employee;
+		Employee employeeToStore = employeeWithId(employee, id);
+		employees.put(id, employeeToStore);
+		return employeeToStore;
 	}
 
 	@Override
-	public void delete(Integer id) {
-		employees.remove(id);
+	public boolean delete(Integer id) {
+		return employees.remove(id) != null;
 	}
 
 	private static Employee employeeWithId(Employee employee, Integer id) {
@@ -101,9 +95,10 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 		employee1.addQualification(Qualification.FIRST_AID_CERTIFICATION);
 		employee1.addLanguage(Language.ENGLISH);
 		employee1.addLanguage(Language.CZECH);
-		employee1.addUnavailabilitySlot(new UnavailabilitySlot(
+		employee1.addUnavailabilitySlot(new TimeSlot(
 				LocalDateTime.of(2026, 3, 28, 8, 0),
-				LocalDateTime.of(2026, 3, 28, 20, 0)));
+				LocalDateTime.of(2026, 3, 28, 20, 0),
+				Status.TERMINATED));
 
 
 		Employee employee2 = new Employee(2, "Peter", "Svoboda", Status.ACTIVE, Role.COPILOT);
@@ -111,9 +106,10 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 		employee2.addQualification(Qualification.CPR_CERTIFICATION);
 		employee2.addLanguage(Language.ENGLISH);
 		employee2.addLanguage(Language.SLOVAK);
-		employee2.addUnavailabilitySlot(new UnavailabilitySlot(
+		employee2.addUnavailabilitySlot(new TimeSlot(
 				LocalDateTime.of(2026, 3, 29, 6, 0),
-				LocalDateTime.of(2026, 3, 29, 18, 0)));
+				LocalDateTime.of(2026, 3, 29, 18, 0),
+				Status.ACTIVE));
 
 
 		Employee employee3 = new Employee(3, "Lucia", "Kovacova", Status.ON_LEAVE, Role.FLIGHT_ATTENDANT);
@@ -121,9 +117,10 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 		employee3.addQualification(Qualification.EMERGENCY_EVACUATION_TRAINING);
 		employee3.addLanguage(Language.ENGLISH);
 		employee3.addLanguage(Language.GERMAN);
-		employee3.addUnavailabilitySlot(new UnavailabilitySlot(
+		employee3.addUnavailabilitySlot(new TimeSlot(
 				LocalDateTime.of(2026, 3, 27, 0, 0),
-				LocalDateTime.of(2026, 4, 3, 23, 59)));
+				LocalDateTime.of(2026, 4, 3, 23, 59),
+				Status.ACTIVE));
 
 
 		Employee employee4 = new Employee(4, "Martin", "Hruby", Status.ACTIVE, Role.FLIGHT_ATTENDANT);
@@ -131,9 +128,10 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 		employee4.addQualification(Qualification.PASSENGER_SERVICE_TRAINING);
 		employee4.addLanguage(Language.ENGLISH);
 		employee4.addLanguage(Language.CZECH);
-		employee4.addUnavailabilitySlot(new UnavailabilitySlot(
+		employee4.addUnavailabilitySlot(new TimeSlot(
 				LocalDateTime.of(2026, 3, 30, 12, 0),
-				LocalDateTime.of(2026, 3, 31, 12, 0)));
+				LocalDateTime.of(2026, 3, 31, 12, 0),
+				Status.ON_LEAVE));
 
 
 		List<Employee> seedEmployees = List.of(
