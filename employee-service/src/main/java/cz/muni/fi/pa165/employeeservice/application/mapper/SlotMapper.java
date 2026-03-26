@@ -13,16 +13,14 @@ public class SlotMapper {
     public static TimeSlotDto toUnavailabilitySlotDto(TimeSlot slot) {
         return new TimeSlotDto(
                 slot.from(),
-                slot.to(),
-                slot.status()
+                slot.to()
         );
     }
 
     public static TimeSlot fromUnavailabilitySlotDto(TimeSlotDto dto) {
         return new TimeSlot(
                 dto.from(),
-                dto.to(),
-                dto.status()
+                dto.to()
         );
     }
 }

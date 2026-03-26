@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
  */
 public record TimeSlotDto(
         LocalDateTime from,
-        LocalDateTime to,
-        Status status
+        LocalDateTime to
 ) {
 }

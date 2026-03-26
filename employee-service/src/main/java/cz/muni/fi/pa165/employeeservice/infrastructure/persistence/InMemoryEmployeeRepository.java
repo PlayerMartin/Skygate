@@ -1,4 +1,4 @@
-package cz.muni.fi.pa165.employeeservice.infrastructure.persistance;
+package cz.muni.fi.pa165.employeeservice.infrastructure.persistence;
 
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;

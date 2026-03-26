@@ -33,6 +33,14 @@ public class Employee {
 		this.role = Objects.requireNonNull(role, "role must not be null");
 	}
 
+	public Employee(String firstName, String lastName, Status status, Role role) {
+		this.id = null;
+		this.firstName = requireText(firstName, "firstName");
+		this.lastName = requireText(lastName, "lastName");
+		this.status = Objects.requireNonNull(status, "status must not be null");
+		this.role = Objects.requireNonNull(role, "role must not be null");
+	}
+
 	public Integer getId() {
 		return id;
 	}

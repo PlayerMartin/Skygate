@@ -2,6 +2,7 @@ package cz.muni.fi.pa165.employeeservice.application.mapper;
 
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 
 /**
@@ -51,6 +52,18 @@ public class EmployeeMapper {
 				.map(SlotMapper::fromUnavailabilitySlotDto)
 				.forEach(employee::addUnavailabilitySlot);
 
+		return employee;
+	}
+
+	public static Employee fromEmployeeUserInputDto(EmployeeUserInputDto dto) {
+		Employee employee = new Employee(
+				dto.firstName(),
+				dto.lastName(),
+				dto.status(),
+				dto.role());
+
+		dto.qualifications().forEach(employee::addQualification);
+		dto.languages().forEach(employee::addLanguage);
 		return employee;
 	}
 

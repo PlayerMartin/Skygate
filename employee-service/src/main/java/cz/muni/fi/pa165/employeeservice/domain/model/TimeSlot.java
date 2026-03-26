@@ -9,11 +9,10 @@ import java.util.Objects;
  *
  * @author Vladimir Borek
  */
-public record TimeSlot(LocalDateTime from, LocalDateTime to, Status status) {
+public record TimeSlot(LocalDateTime from, LocalDateTime to) {
 	public TimeSlot {
 		Objects.requireNonNull(from, "from must not be null");
 		Objects.requireNonNull(to, "to must not be null");
-		Objects.requireNonNull(status, "status must not be null");
 
 		if (!from.isBefore(to)) {
 			throw new IllegalArgumentException("from must be before to");
