@@ -97,8 +97,7 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 		employee1.addLanguage(Language.CZECH);
 		employee1.addUnavailabilitySlot(new TimeSlot(
 				LocalDateTime.of(2026, 3, 28, 8, 0),
-				LocalDateTime.of(2026, 3, 28, 20, 0),
-				Status.TERMINATED));
+				LocalDateTime.of(2026, 3, 28, 20, 0)));
 
 
 		Employee employee2 = new Employee(2, "Peter", "Svoboda", Status.ACTIVE, Role.COPILOT);
@@ -108,8 +107,7 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 		employee2.addLanguage(Language.SLOVAK);
 		employee2.addUnavailabilitySlot(new TimeSlot(
 				LocalDateTime.of(2026, 3, 29, 6, 0),
-				LocalDateTime.of(2026, 3, 29, 18, 0),
-				Status.ACTIVE));
+				LocalDateTime.of(2026, 3, 29, 18, 0)));
 
 
 		Employee employee3 = new Employee(3, "Lucia", "Kovacova", Status.ON_LEAVE, Role.FLIGHT_ATTENDANT);
@@ -119,8 +117,7 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 		employee3.addLanguage(Language.GERMAN);
 		employee3.addUnavailabilitySlot(new TimeSlot(
 				LocalDateTime.of(2026, 3, 27, 0, 0),
-				LocalDateTime.of(2026, 4, 3, 23, 59),
-				Status.ACTIVE));
+				LocalDateTime.of(2026, 4, 3, 23, 59)));
 
 
 		Employee employee4 = new Employee(4, "Martin", "Hruby", Status.ACTIVE, Role.FLIGHT_ATTENDANT);
@@ -130,8 +127,7 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 		employee4.addLanguage(Language.CZECH);
 		employee4.addUnavailabilitySlot(new TimeSlot(
 				LocalDateTime.of(2026, 3, 30, 12, 0),
-				LocalDateTime.of(2026, 3, 31, 12, 0),
-				Status.ON_LEAVE));
+				LocalDateTime.of(2026, 3, 31, 12, 0)));
 
 
 		List<Employee> seedEmployees = List.of(
