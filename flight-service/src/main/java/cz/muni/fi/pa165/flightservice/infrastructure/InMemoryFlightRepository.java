@@ -56,23 +56,23 @@ public class InMemoryFlightRepository implements FlightRepository {
 			return true;
 		}
 
-		if (filter.getAircraftID() != 0 && flight.getAircraftId() != filter.getAircraftID()) {
+		if (filter.getAircraftID() != null && flight.getAircraftId() != filter.getAircraftID()) {
 			return false;
 		}
 
-		if (filter.getOriginAirportID() != 0 && flight.getOrigin().getId() != filter.getOriginAirportID()) {
+		if (filter.getOriginAirportID() != null && flight.getOrigin().getId() != filter.getOriginAirportID()) {
 			return false;
 		}
 
-		if (filter.getDestinationAirportID() != 0 && flight.getDestination().getId() != filter.getDestinationAirportID()) {
+		if (filter.getDestinationAirportID() != null && flight.getDestination().getId() != filter.getDestinationAirportID()) {
 			return false;
 		}
 
-		if (filter.getDepartureTime() != null && !flight.getScheduledDeparture().equals(filter.getDepartureTime())) {
+		if (filter.getDepartureTime() != null && !flight.getScheduledDeparture().isAfter(filter.getDepartureTime())) {
 			return false;
 		}
 
-		if (filter.getArrivalTime() != null && !flight.getScheduledArrival().equals(filter.getArrivalTime())) {
+		if (filter.getArrivalTime() != null && !flight.getScheduledArrival().isBefore(filter.getArrivalTime())) {
 			return false;
 		}
 

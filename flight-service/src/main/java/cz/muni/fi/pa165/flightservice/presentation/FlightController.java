@@ -21,7 +21,8 @@ public class FlightController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<FlightDTO>> get(@RequestParam(required = false) SearchFilter filter) {
+	public ResponseEntity<List<FlightDTO>> get(@ModelAttribute SearchFilter filter) {
+		System.out.println(filter);
 		return ResponseEntity.ok(flightService.get(filter));
 	}
 

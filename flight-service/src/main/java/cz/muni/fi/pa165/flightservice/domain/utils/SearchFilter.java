@@ -1,22 +1,28 @@
 package cz.muni.fi.pa165.flightservice.domain.utils;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.Instant;
 
+@Setter
 @Getter
+@NoArgsConstructor
+@AllArgsConstructor
 public class SearchFilter {
-	private final int aircraftID;
-	private final int originAirportID;
-	private final int destinationAirportID;
-	private final Instant departureTime;
-	private final Instant arrivalTime;
+	private Integer aircraftID;
+	private Integer originAirportID;
+	private Integer destinationAirportID;
+	private Instant departureTime;
+	private Instant arrivalTime;
 
-	public SearchFilter(int aircraftID, int originAirportID, int destinationAirportID, Instant departureTime, Instant arrivalTime) {
-		this.aircraftID = aircraftID;
-		this.originAirportID = originAirportID;
-		this.destinationAirportID = destinationAirportID;
-		this.departureTime = departureTime;
-		this.arrivalTime = arrivalTime;
+	@Override
+	public String toString() {
+		return "SearchFilter [aircraftID=" + aircraftID + ", originAirportID="
+				+ originAirportID + ", destinationAirportID=" + destinationAirportID
+				+ ", departureTime=" + departureTime + ", arrivalTime="
+				+ arrivalTime + "]";
 	}
 }
