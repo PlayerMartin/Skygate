@@ -17,7 +17,7 @@ import java.util.Set;
  * @author Vladimir Borek
  */
 public class Employee {
-	private final int id;
+	private final Integer id;
 	private final String firstName;
 	private final String lastName;
 	private Status status;
@@ -26,7 +26,7 @@ public class Employee {
 	private final Set<Qualification> qualifications = new HashSet<>();
 	private final Set<Language> languages = new HashSet<>();
 
-	public Employee(int id, String firstName, String lastName, Status status, Role role) {
+	public Employee(Integer id, String firstName, String lastName, Status status, Role role) {
 		this.id = requirePositive(id, "id");
 		this.firstName = requireText(firstName, "firstName");
 		this.lastName = requireText(lastName, "lastName");
@@ -34,7 +34,7 @@ public class Employee {
 		this.role = Objects.requireNonNull(role, "role must not be null");
 	}
 
-	public int getId() {
+	public Integer getId() {
 		return id;
 	}
 
