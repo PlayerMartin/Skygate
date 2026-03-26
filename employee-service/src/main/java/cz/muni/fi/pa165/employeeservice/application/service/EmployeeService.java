@@ -40,8 +40,10 @@ public class EmployeeService {
 	) {
 		Employee uEmployee = new Employee(employeeId, employee.getFirstName(),
 				employee.getLastName(),  employee.getStatus(), employee.getRole());
+
 		uEmployee.replaceLanguages(employee.getLanguages());
 		uEmployee.replaceQualifications(employee.getQualifications());
+		uEmployee.getUnavailabilitySlots().forEach(uEmployee::addUnavailabilitySlot);
 		return employeeRepository.update(employeeId, uEmployee);
 	}
 
