@@ -1,5 +1,9 @@
 package cz.muni.fi.pa165.employeeservice.presentation.requests;
 
+import cz.muni.fi.pa165.employeeservice.application.dto.CrewRequirementsDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotDto;
+
 /**
  *
  * @author Vladimir Borek
@@ -9,19 +13,8 @@ public final class RequestMapper {
     private RequestMapper() {
     }
 
-    public static CreateEmployeeDto toCreateEmployeeDto(CreateEmployeeRequest request) {
-        return new CreateEmployeeDto(
-                request.firstName(),
-                request.lastName(),
-                request.role(),
-                request.status(),
-                request.qualifications(),
-                request.languages()
-        );
-    }
-
-    public static UpdateEmployeeDto toUpdateEmployeeDto(UpdateEmployeeRequest request) {
-        return new UpdateEmployeeDto(
+    public static EmployeeUserInputDto toEmployeeUserInputDto(EmployeeRequest request) {
+        return new EmployeeUserInputDto(
                 request.firstName(),
                 request.lastName(),
                 request.role(),
