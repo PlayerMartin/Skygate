@@ -34,17 +34,16 @@ public class EmployeeService {
 		return employeeRepository.create(employee);
 	}
 
-	public Employee update(
-			Integer employeeId,
-			Employee employee
-	) {
-		Employee uEmployee = new Employee(employeeId, employee.getFirstName(),
+	public Employee update(Integer employeeId, Employee employee) {
+		getById(employeeId);
+
+		Employee updatedEmployee = new Employee(employeeId, employee.getFirstName(),
 				employee.getLastName(),  employee.getStatus(), employee.getRole());
 
-		uEmployee.replaceLanguages(employee.getLanguages());
-		uEmployee.replaceQualifications(employee.getQualifications());
-		uEmployee.getUnavailabilitySlots().forEach(uEmployee::addUnavailabilitySlot);
-		return employeeRepository.update(employeeId, uEmployee);
+		updatedEmployee.replaceLanguages(employee.getLanguages());
+		updatedEmployee.replaceQualifications(employee.getQualifications());
+		employee.getUnavailabilitySlots().forEach(updatedEmployee::addUnavailabilitySlot);
+		return employeeRepository.update(employeeId, updatedEmployee);
 	}
 
 	public void delete(Integer employeeId) {
