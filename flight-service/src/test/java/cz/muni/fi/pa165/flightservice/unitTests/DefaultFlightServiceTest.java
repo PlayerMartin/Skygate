@@ -168,25 +168,25 @@ class DefaultFlightServiceTest {
 	}
 
 	@Test
-	void addEmployee_flightExists_addsCrewMemberAndPersistsChanges() {
+	void addEmployees_flightExists_addsCrewMembersAndPersistsChanges() {
 		Flight flight = FlightTestData.scheduledFlight();
 		when(flightRepository.get(42)).thenReturn(flight);
 		when(flightRepository.update(42, flight)).thenReturn(true);
 
-		FlightDTO result = flightService.addEmployee(42, 9);
+		FlightDTO result = flightService.addEmployees(42, List.of(9));
 
 		assertEquals(List.of(9), result.getCrewIds());
 		verify(flightRepository).update(42, flight);
 	}
 
 	@Test
-	void removeEmployee_flightExists_removesCrewMemberAndPersistsChanges() {
+	void removeEmployees_flightExists_removesCrewMembersAndPersistsChanges() {
 		Flight flight = FlightTestData.scheduledFlight();
 		flight.addEmployee(9);
 		when(flightRepository.get(42)).thenReturn(flight);
 		when(flightRepository.update(42, flight)).thenReturn(true);
 
-		FlightDTO result = flightService.removeEmployee(42, 9);
+		FlightDTO result = flightService.removeEmployees(42, List.of(9));
 
 		assertTrue(result.getCrewIds().isEmpty());
 		verify(flightRepository).update(42, flight);
