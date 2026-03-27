@@ -65,7 +65,6 @@ public class Employee {
 		return role;
 	}
 
-	// todo: maybe change to changeRole which will add constraints based on the Aircraft and qualifications
 	public void setRole(Role role) {
 		this.role = role;
 	}
@@ -94,16 +93,6 @@ public class Employee {
 	public void removeQualification(Qualification qualification) {
 		Objects.requireNonNull(qualification, "qualification must not be null");
 		qualifications.remove(qualification);
-
-
-//		Set<Qualification> updated = new HashSet<>(qualifications);
-//		updated.remove(qualification);
-
-//		if (!isQualifiedFor(role, updated)) {
-//			throw new IllegalStateException(
-//					"Cannot remove qualification " + qualification + " because current role " + role + " would become invalid"
-//			);
-//		}
 	}
 
 	public Set<Language> getLanguages() {
