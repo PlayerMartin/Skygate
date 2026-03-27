@@ -62,17 +62,18 @@ class PlaneControllerTest {
 
 
     }
+
     @Test
     void getByIdReturnsPlaneDto() throws Exception {
-      when(planeFacade.getById(1)).thenReturn(
-              new PlaneDto(1, "Boeing 737-800", "Boeing", "737-800", 189, 5400, 840, "AVAILABLE", null)
-      );
+        when(planeFacade.getById(1)).thenReturn(
+                new PlaneDto(1, "Boeing 737-800", "Boeing", "737-800", 189, 5400, 840, "AVAILABLE", null)
+        );
 
-      mockMvc.perform(get("/api/planes/1"))
-              .andExpect(status().isOk())
-              .andExpect(jsonPath("$.id").value(1))
-              .andExpect(jsonPath("$.status").value("AVAILABLE"))
-              .andExpect(jsonPath("$.name").value("Boeing 737-800"));
+        mockMvc.perform(get("/api/planes/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.status").value("AVAILABLE"))
+                .andExpect(jsonPath("$.name").value("Boeing 737-800"));
     }
 
 
