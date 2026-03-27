@@ -57,7 +57,13 @@ What it does:
 
 ### Employee Service
 
-TODO
+`employee-service` exposes employee management APIs under `/api/employees`.
+
+What it does:
+
+- cruds employees
+- allows scheduling and planning employees to some time slot (a flight)
+- allows finding eligible crews for given flight requirements
 
 ## Diagrams
 ### Use case
