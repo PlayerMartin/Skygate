@@ -35,7 +35,7 @@ public class EmployeeService {
 	}
 
 	public Employee update(Integer employeeId, Employee employee) {
-		getById(employeeId);
+		getById(employeeId); // checks if employee id is present and if not throws exception
 
 		Employee updatedEmployee = new Employee(employeeId, employee.getFirstName(),
 				employee.getLastName(),  employee.getStatus(), employee.getRole());
@@ -58,4 +58,5 @@ public class EmployeeService {
 		employee.addUnavailabilitySlot(slot);
 		return employeeRepository.update(employeeId, employee);
 	}
+
 }

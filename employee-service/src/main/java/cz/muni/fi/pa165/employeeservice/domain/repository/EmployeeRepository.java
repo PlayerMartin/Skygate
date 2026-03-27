@@ -20,5 +20,4 @@ public interface EmployeeRepository {
 	Employee update(Integer id, Employee employee);
 
 	boolean  delete(Integer id);
-	// TODO: potentially rework int to uuid in whole project for security reasons
 }

@@ -1,8 +1,11 @@
-package cz.muni.fi.pa165.employeeservice.presentation.requests;
+package cz.muni.fi.pa165.employeeservice.presentation;
 
 import cz.muni.fi.pa165.employeeservice.application.dto.CrewRequirementsDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotDto;
+import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
+import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
+import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotRequest;
 
 /**
  *

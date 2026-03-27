@@ -4,11 +4,9 @@ import cz.muni.fi.pa165.employeeservice.application.dto.AvailabilityCheckDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
-import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
 import cz.muni.fi.pa165.employeeservice.application.facade.EmployeeFacade;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
-import cz.muni.fi.pa165.employeeservice.presentation.requests.RequestMapper;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -32,56 +30,57 @@ import java.util.List;
 @RequestMapping("api/employees")
 public class EmployeeController {
 
-	private final EmployeeFacade employeeFacade;
+    private final EmployeeFacade employeeFacade;
 
-	public EmployeeController(EmployeeFacade employeeFacade) {
-		this.employeeFacade = employeeFacade;
-	}
+    public EmployeeController(EmployeeFacade employeeFacade) {
+        this.employeeFacade = employeeFacade;
+    }
 
-	@GetMapping
-	public List<EmployeeSummaryDto> getAllEmployees(){
-		return employeeFacade.getAllEmployees();
-	}
+    @GetMapping
+    public List<EmployeeSummaryDto> getAllEmployees() {
+        return employeeFacade.getAllEmployees();
+    }
 
-	@GetMapping("/{id}")
-	public EmployeeDetailDto getEmployeeById(@PathVariable int id){
-		return employeeFacade.getEmployeeById(id);
-	}
+    @GetMapping("/{id}")
+    public EmployeeDetailDto getEmployeeById(@PathVariable int id) {
+        return employeeFacade.getEmployeeById(id);
+    }
 
-	@PostMapping
-	@ResponseStatus(HttpStatus.CREATED)
-	public EmployeeDetailDto createEmployee(@Valid @RequestBody EmployeeRequest request) {
-		return employeeFacade.createEmployee(RequestMapper.toEmployeeUserInputDto(request));
-	}
-	@DeleteMapping("/{id}")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void deleteEmployee(@PathVariable int id){
-		employeeFacade.deleteEmployee(id);
-	}
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public EmployeeDetailDto createEmployee(@Valid @RequestBody EmployeeRequest request) {
+        return employeeFacade.createEmployee(RequestMapper.toEmployeeUserInputDto(request));
+    }
 
-	@PutMapping("/{id}")
-	public EmployeeDetailDto updateEmployee(@Valid @RequestBody EmployeeRequest  request, @PathVariable int id){
-		return employeeFacade.updateEmployee(id, RequestMapper.toEmployeeUserInputDto(request));
-	}
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEmployee(@PathVariable int id) {
+        employeeFacade.deleteEmployee(id);
+    }
 
-	@PostMapping("/{id}/unavailability-slots")
-	public EmployeeDetailDto addUnavailabilitySlot(@PathVariable int id, @Valid @RequestBody TimeSlotRequest request) {
-		return employeeFacade.addUnavailabilitySlot(id, RequestMapper.toTimeSlotDto(request));
-	}
+    @PutMapping("/{id}")
+    public EmployeeDetailDto updateEmployee(@Valid @RequestBody EmployeeRequest request, @PathVariable int id) {
+        return employeeFacade.updateEmployee(id, RequestMapper.toEmployeeUserInputDto(request));
+    }
 
-	@PostMapping("/eligible-crew")
-	public CrewDto findEligibleCrew(@Valid @RequestBody CrewRequirementsRequest request) {
-		return employeeFacade.findEligibleCrew(RequestMapper.toCrewRequirementsDto(request));
-	}
+    @PostMapping("/{id}/unavailability-slots")
+    public EmployeeDetailDto addUnavailabilitySlot(@PathVariable int id, @Valid @RequestBody TimeSlotRequest request) {
+        return employeeFacade.addUnavailabilitySlot(id, RequestMapper.toTimeSlotDto(request));
+    }
 
-	@PostMapping("/{id}/availability")
-	public AvailabilityCheckDto checkAvailability(
-			@PathVariable int id,
-			@Valid @RequestBody TimeSlotRequest request
-	) {
-		return employeeFacade.checkAvailability(
-				id,
-				RequestMapper.toTimeSlotDto(request)
-		);
-	}
+    @PostMapping("/eligible-crew")
+    public CrewDto findEligibleCrew(@Valid @RequestBody CrewRequirementsRequest request) {
+        return employeeFacade.findEligibleCrew(RequestMapper.toCrewRequirementsDto(request));
+    }
+
+    @PostMapping("/{id}/availability")
+    public AvailabilityCheckDto checkAvailability(
+            @PathVariable int id,
+            @Valid @RequestBody TimeSlotRequest request
+    ) {
+        return employeeFacade.checkAvailability(
+                id,
+                RequestMapper.toTimeSlotDto(request)
+        );
+    }
 }
