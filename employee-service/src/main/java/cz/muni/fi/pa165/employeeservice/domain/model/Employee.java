@@ -88,7 +88,7 @@ public class Employee {
     }
 
     public void addUnavailabilitySlot(TimeSlot timeSlot) {
-        if (checkTimeSlotOverlap(timeSlot)) {
+        if (!checkTimeSlotOverlap(timeSlot)) {
             throw new IllegalArgumentException("TimeSlot overlap for this employee");
         }
         timeSlots.add(Objects.requireNonNull(timeSlot, "unavailabilitySlot must not be null"));
