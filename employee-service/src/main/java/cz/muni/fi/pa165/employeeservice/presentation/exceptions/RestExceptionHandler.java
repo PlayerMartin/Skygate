@@ -3,6 +3,7 @@ package cz.muni.fi.pa165.employeeservice.presentation.exceptions;
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -30,6 +31,12 @@ public class RestExceptionHandler {
 	public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) {
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(new ApiError(HttpStatus.BAD_REQUEST.value(), "Validation failed"));
+	}
+
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<ApiError> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(new ApiError(HttpStatus.BAD_REQUEST.value(), "Malformed request body or invalid enum value"));
 	}
 
 	@ExceptionHandler(Exception.class)
