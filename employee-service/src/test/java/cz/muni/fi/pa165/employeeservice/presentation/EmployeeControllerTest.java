@@ -1,0 +1,176 @@
+package cz.muni.fi.pa165.employeeservice.presentation;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import cz.muni.fi.pa165.employeeservice.application.dto.AvailabilityCheckDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
+import cz.muni.fi.pa165.employeeservice.application.facade.EmployeeFacade;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
+import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
+import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
+import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotRequest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(EmployeeController.class)
+class EmployeeControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    private ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+
+    @MockitoBean
+    private EmployeeFacade employeeFacade;
+
+    private EmployeeSummaryDto summaryDto;
+    private EmployeeDetailDto detailDto;
+    private EmployeeRequest employeeRequest;
+
+    @BeforeEach
+    void setUp() {
+        summaryDto = new EmployeeSummaryDto(1, "John", "Doe", Role.CAPTAIN, Status.ACTIVE);
+        detailDto = new EmployeeDetailDto(1, "John", "Doe", Role.CAPTAIN, Status.ACTIVE,
+                Set.of(Qualification.SAFETY_TRAINING), Set.of(Language.ENGLISH), List.of());
+        employeeRequest = new EmployeeRequest("John", "Doe", Role.CAPTAIN, Status.ACTIVE,
+                Set.of(Qualification.SAFETY_TRAINING), Set.of(Language.ENGLISH));
+    }
+
+    @Test
+    void getAllEmployees_returnsList() throws Exception {
+        when(employeeFacade.getAllEmployees()).thenReturn(List.of(summaryDto));
+
+        mockMvc.perform(get("/api/employees"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$[0].id").value(summaryDto.id()))
+                .andExpect(jsonPath("$[0].firstName").value(summaryDto.firstName()));
+
+        verify(employeeFacade).getAllEmployees();
+    }
+
+    @Test
+    void getEmployeeById_returnsEmployee() throws Exception {
+        when(employeeFacade.getEmployeeById(1)).thenReturn(detailDto);
+
+        mockMvc.perform(get("/api/employees/{id}", 1))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(detailDto.id()))
+                .andExpect(jsonPath("$.firstName").value(detailDto.firstName()));
+
+        verify(employeeFacade).getEmployeeById(1);
+    }
+
+    @Test
+    void createEmployee_returnsEmployeeDetail() throws Exception {
+        when(employeeFacade.createEmployee(any())).thenReturn(detailDto);
+
+        mockMvc.perform(post("/api/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(employeeRequest)))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(detailDto.id()))
+                .andExpect(jsonPath("$.firstName").value(detailDto.firstName()));
+
+        verify(employeeFacade).createEmployee(any());
+    }
+
+    @Test
+    void deleteEmployee_callsFacade() throws Exception {
+        mockMvc.perform(delete("/api/employees/{id}", 1))
+                .andExpect(status().isNoContent());
+
+        verify(employeeFacade).deleteEmployee(1);
+    }
+
+    @Test
+    void updateEmployee_returnsEmployeeDetail() throws Exception {
+        when(employeeFacade.updateEmployee(eq(1), any())).thenReturn(detailDto);
+
+        mockMvc.perform(put("/api/employees/{id}", 1)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(employeeRequest)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(detailDto.id()))
+                .andExpect(jsonPath("$.firstName").value(detailDto.firstName()));
+
+        verify(employeeFacade).updateEmployee(eq(1), any());
+    }
+
+    @Test
+    void addUnavailabilitySlot_returnsEmployeeDetail() throws Exception {
+        TimeSlotRequest timeSlotRequest = new TimeSlotRequest(LocalDateTime.now(), LocalDateTime.now().plusHours(2));
+        when(employeeFacade.addUnavailabilitySlot(eq(1), any())).thenReturn(detailDto);
+
+        mockMvc.perform(post("/api/employees/{id}/unavailability-slots", 1)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(timeSlotRequest)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(detailDto.id()));
+
+        verify(employeeFacade).addUnavailabilitySlot(eq(1), any());
+    }
+
+    @Test
+    void checkAvailability_returnsAvailabilityCheckDto() throws Exception {
+        TimeSlotRequest timeSlotRequest = new TimeSlotRequest(LocalDateTime.now(), LocalDateTime.now().plusHours(2));
+        AvailabilityCheckDto availabilityCheckDto = new AvailabilityCheckDto(true);
+        when(employeeFacade.checkAvailability(eq(1), any())).thenReturn(availabilityCheckDto);
+
+        mockMvc.perform(post("/api/employees/{id}/availability", 1)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(timeSlotRequest)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.available").value(true));
+
+        verify(employeeFacade).checkAvailability(eq(1), any());
+    }
+
+    @Test
+    void findEligibleCrew_returnsCrewDto() throws Exception {
+        CrewRequirementsRequest request = new CrewRequirementsRequest(
+                LocalDateTime.now(), LocalDateTime.now().plusHours(2),
+                Set.of(Qualification.SAFETY_TRAINING), Set.of(Qualification.SAFETY_TRAINING), Set.of(),
+                Set.of(Language.ENGLISH));
+        CrewDto crewDto = new CrewDto(
+                List.of(summaryDto), List.of(), List.of(),
+                Set.of(Qualification.SAFETY_TRAINING), Set.of(Qualification.SAFETY_TRAINING), Set.of(),
+                Set.of(Language.ENGLISH));
+
+        when(employeeFacade.findEligibleCrew(any())).thenReturn(crewDto);
+
+        mockMvc.perform(post("/api/employees/eligible-crew")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.captains[0].id").value(summaryDto.id()));
+
+        verify(employeeFacade).findEligibleCrew(any());
+    }
+}

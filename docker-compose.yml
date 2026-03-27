@@ -1,0 +1,24 @@
+services:
+  airport-service:
+    build:
+      context: ./airport-service
+    ports:
+      - "8081:8081"
+
+  employee-service:
+    build:
+      context: ./employee-service
+    ports:
+      - "8082:8082"
+
+  flight-service:
+    build:
+      context: ./flight-service
+    ports:
+      - "8083:8083"
+
+  plane-service:
+    build:
+      context: ./plane-service
+    ports:
+      - "8084:8084"

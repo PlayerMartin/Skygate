@@ -1,0 +1,27 @@
+image: eclipse-temurin:25-jdk
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+    - when: never
+
+stages:
+  - build
+  - test
+
+before_script:
+  - chmod +x mvnw
+
+build:
+  tags:
+    - shared-fi
+  stage: build
+  script:
+    - ./mvnw --batch-mode -DskipTests package
+
+test:
+  tags:
+    - shared-fi
+  stage: test
+  script:
+    - ./mvnw --batch-mode test
