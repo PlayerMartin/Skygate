@@ -112,6 +112,12 @@ airport-manager/
 ├── docker-compose.yml
 └── pom.xml
 ```
+
+## Future changes/ideas
+- simulation of flights
+- real-time map of plane positions
+- simulation of aiport tourists
+
 ### Usage of General Artificial Intelligence
 LLMs were used to:
 - generate certain test cases
