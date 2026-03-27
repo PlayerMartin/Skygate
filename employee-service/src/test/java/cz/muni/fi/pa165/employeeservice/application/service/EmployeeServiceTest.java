@@ -1,0 +1,131 @@
+package cz.muni.fi.pa165.employeeservice.application.service;
+
+import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
+import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
+import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class EmployeeServiceTest {
+
+    private final TimeSlot defaultSlot = new TimeSlot(LocalDateTime.of(2023, 10, 10, 10, 0),
+            LocalDateTime.of(2023, 10, 10, 12, 0));
+    @Mock
+    private EmployeeRepository employeeRepository;
+    @InjectMocks
+    private EmployeeService employeeService;
+    private Employee defaultEmployee;
+
+    @BeforeEach
+    void setUp() {
+        defaultEmployee = new Employee(1, "John", "Doe", Status.ACTIVE, Role.CAPTAIN);
+    }
+
+    @Test
+    void getById_existingEmployee_returnsEmployee() {
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
+
+        Employee result = employeeService.getById(1);
+
+        assertThat(result).isEqualTo(defaultEmployee);
+    }
+
+    @Test
+    void getById_nonExistingEmployee_throwsEmployeeNotFoundException() {
+        when(employeeRepository.getById(999)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> employeeService.getById(999))
+                .isInstanceOf(EmployeeNotFoundException.class)
+                .hasMessageContaining("999");
+    }
+
+    @Test
+    void getAll_returnsListOfEmployees() {
+        Employee employee2 = new Employee(2, "Jane", "Doe", Status.ACTIVE, Role.COPILOT);
+        when(employeeRepository.getAll()).thenReturn(List.of(defaultEmployee, employee2));
+
+        List<Employee> result = employeeService.getAll();
+
+        assertThat(result).containsExactly(defaultEmployee, employee2);
+    }
+
+    @Test
+    void create_savesEmployee() {
+        when(employeeRepository.create(defaultEmployee)).thenReturn(defaultEmployee);
+
+        Employee result = employeeService.create(defaultEmployee);
+
+        assertThat(result).isEqualTo(defaultEmployee);
+        verify(employeeRepository).create(defaultEmployee);
+    }
+
+    @Test
+    void update_validEmployee_updatesEmployee() {
+        Employee updateData = new Employee("Johnny", "Doe", Status.ACTIVE, Role.CAPTAIN);
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
+
+        when(employeeRepository.update(eq(1), any(Employee.class))).thenAnswer(invocation -> invocation.getArgument(1));
+
+        Employee result = employeeService.update(1, updateData);
+
+        assertThat(result.getId()).isEqualTo(1);
+        assertThat(result.getFirstName()).isEqualTo("Johnny");
+        verify(employeeRepository).update(eq(1), any(Employee.class));
+    }
+
+    @Test
+    void update_nonExistingEmployee_throwsEmployeeNotFoundException() {
+        Employee updateData = new Employee("Johnny", "Doe", Status.ACTIVE, Role.CAPTAIN);
+        when(employeeRepository.getById(999)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> employeeService.update(999, updateData))
+                .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
+    @Test
+    void delete_existingEmployee_success() {
+        when(employeeRepository.delete(1)).thenReturn(true);
+
+        employeeService.delete(1);
+
+        verify(employeeRepository).delete(1);
+    }
+
+    @Test
+    void delete_nonExistingEmployee_throwsEmployeeNotFoundException() {
+        when(employeeRepository.delete(999)).thenReturn(false);
+
+        assertThatThrownBy(() -> employeeService.delete(999))
+                .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
+    @Test
+    void addUnavailabilitySlot_existingEmployee_addsSlotAndSaves() {
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
+        when(employeeRepository.update(eq(1), any(Employee.class))).thenReturn(defaultEmployee);
+
+        Employee result = employeeService.addUnavailabilitySlot(1, defaultSlot);
+
+        assertThat(result.getUnavailabilitySlots()).contains(defaultSlot);
+        verify(employeeRepository).update(1, defaultEmployee);
+    }
+}
