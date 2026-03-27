@@ -10,56 +10,56 @@ import java.util.ArrayList;
 
 public class FlightMapper {
 
-	public static FlightDTO toDto(Flight flight) {
-		if (flight == null) {
-			return null;
-		}
+    public static FlightDTO toDto(Flight flight) {
+        if (flight == null) {
+            return null;
+        }
 
-		return new FlightDTO(
-				flight.getId(),
-				flight.getOrigin().getId(),
-				flight.getOrigin().getCode(),
-				flight.getDestination().getId(),
-				flight.getDestination().getCode(),
-				flight.getGateCode(),
-				flight.getScheduledDeparture(),
-				flight.getScheduledArrival(),
-				new ArrayList<>(flight.getEmployeeIds()),
-				flight.getActualDeparture(),
-				flight.getActualArrival(),
-				flight.localActualArrival(),
-				flight.getStatus(),
-				flight.getAircraftId()
-		);
-	}
+        return new FlightDTO(
+                flight.getId(),
+                flight.getOrigin().getId(),
+                flight.getOrigin().getCode(),
+                flight.getDestination().getId(),
+                flight.getDestination().getCode(),
+                flight.getGateCode(),
+                flight.getScheduledDeparture(),
+                flight.getScheduledArrival(),
+                new ArrayList<>(flight.getEmployeeIds()),
+                flight.getActualDeparture(),
+                flight.getActualArrival(),
+                flight.localActualArrival(),
+                flight.getStatus(),
+                flight.getAircraftId()
+        );
+    }
 
-	public static Flight fromCreateDto(FlightCreateDTO createDto) {
-		if (createDto == null) {
-			return null;
-		}
+    public static Flight fromCreateDto(FlightCreateDTO createDto) {
+        if (createDto == null) {
+            return null;
+        }
 
 //		TODO create Flight->Airport relation in ORM
-		return new Flight(
-				new Airport(
-						createDto.getOriginId(),
-						"PRG",
-						"Václav Havel Airport Prague",
-						"Prague",
-						"Czech Republic",
-						ZoneId.of("Europe/Prague")
-				),
-				new Airport(
-						createDto.getDestinationId(),
-						"JFK",
-						"John F. Kennedy International Airport",
-						"New York",
-						"United States",
-						ZoneId.of("America/New_York")
-				),
-				createDto.getGateCode(),
-				createDto.getScheduledDeparture(),
-				createDto.getScheduledArrival(),
-				createDto.getAircraftId()
-		);
-	}
+        return new Flight(
+                new Airport(
+                        createDto.getOriginId(),
+                        "PRG",
+                        "Václav Havel Airport Prague",
+                        "Prague",
+                        "Czech Republic",
+                        ZoneId.of("Europe/Prague")
+                ),
+                new Airport(
+                        createDto.getDestinationId(),
+                        "JFK",
+                        "John F. Kennedy International Airport",
+                        "New York",
+                        "United States",
+                        ZoneId.of("America/New_York")
+                ),
+                createDto.getGateCode(),
+                createDto.getScheduledDeparture(),
+                createDto.getScheduledArrival(),
+                createDto.getAircraftId()
+        );
+    }
 }

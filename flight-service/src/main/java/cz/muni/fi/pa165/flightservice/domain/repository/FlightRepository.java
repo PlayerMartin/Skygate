@@ -6,13 +6,13 @@ import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
 import java.util.List;
 
 public interface FlightRepository {
-	List<Flight> get(SearchFilter filter);
+    List<Flight> get(SearchFilter filter);
 
-	Flight get(int id);
+    Flight get(int id);
 
-	boolean add(Flight flight);
+    boolean add(Flight flight);
 
-	boolean update(int id, Flight flight);
+    boolean update(int id, Flight flight);
 
-	boolean delete(int id);
+    boolean delete(int id);
 }

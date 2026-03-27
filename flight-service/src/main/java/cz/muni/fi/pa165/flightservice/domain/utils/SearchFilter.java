@@ -12,17 +12,17 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SearchFilter {
-	private Integer aircraftID;
-	private Integer originAirportID;
-	private Integer destinationAirportID;
-	private Instant departureTime;
-	private Instant arrivalTime;
+    private Integer aircraftID;
+    private Integer originAirportID;
+    private Integer destinationAirportID;
+    private Instant departureTime;
+    private Instant arrivalTime;
 
-	@Override
-	public String toString() {
-		return "SearchFilter [aircraftID=" + aircraftID + ", originAirportID="
-				+ originAirportID + ", destinationAirportID=" + destinationAirportID
-				+ ", departureTime=" + departureTime + ", arrivalTime="
-				+ arrivalTime + "]";
-	}
+    @Override
+    public String toString() {
+        return "SearchFilter [aircraftID=" + aircraftID + ", originAirportID="
+                + originAirportID + ", destinationAirportID=" + destinationAirportID
+                + ", departureTime=" + departureTime + ", arrivalTime="
+                + arrivalTime + "]";
+    }
 }
