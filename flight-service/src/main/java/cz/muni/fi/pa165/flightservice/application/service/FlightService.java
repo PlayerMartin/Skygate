@@ -21,9 +21,9 @@ public interface FlightService {
 
 	FlightDTO cancel(int id);
 
-	FlightDTO addEmployee(int id, int crewId);
+	FlightDTO addEmployees(int id, List<Integer> employeeIds);
 
-	FlightDTO removeEmployee(int id, int crewId);
+	FlightDTO removeEmployees(int id, List<Integer> employeeIds);
 
 	FlightDTO reassignAircraft(int id, int aircraftId);
 
