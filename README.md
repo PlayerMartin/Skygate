@@ -1,5 +1,8 @@
 # Airport Manager
 
+## Employee Microservice
+The employee-service manages records of airport crew members. It stores their personal data such as role, employment status, qualifications, spoken languages, and working availability. 
+Besides basic CRUD operations, the service provides business functionality for crew planning: it can check whether an employee is available in a given time interval and can find eligible crew candidates for a planned flight based on required roles, qualifications, languages, and time availability
 
 
 ## Getting started
