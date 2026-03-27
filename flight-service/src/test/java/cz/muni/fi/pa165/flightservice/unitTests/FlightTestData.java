@@ -14,45 +14,45 @@ import java.time.ZoneId;
  * @author Vladimir Borek
  */
 public final class FlightTestData {
-	public static final Instant SCHEDULED_DEPARTURE = Instant.parse("2026-03-27T10:15:30Z");
-	public static final Instant SCHEDULED_ARRIVAL = Instant.parse("2026-03-27T12:45:30Z");
+    public static final Instant SCHEDULED_DEPARTURE = Instant.parse("2026-03-27T10:15:30Z");
+    public static final Instant SCHEDULED_ARRIVAL = Instant.parse("2026-03-27T12:45:30Z");
 
-	private FlightTestData() {
-	}
+    private FlightTestData() {
+    }
 
-	public static Airport prague(int id) {
-		return new Airport(id, "PRG", "Vaclav Havel Airport Prague", "Prague", "Czech Republic", ZoneId.of("Europe/Prague"));
-	}
+    public static Airport prague(int id) {
+        return new Airport(id, "PRG", "Vaclav Havel Airport Prague", "Prague", "Czech Republic", ZoneId.of("Europe/Prague"));
+    }
 
-	public static Airport newYork(int id) {
-		return new Airport(id, "JFK", "John F. Kennedy International Airport", "New York", "United States", ZoneId.of("America/New_York"));
-	}
+    public static Airport newYork(int id) {
+        return new Airport(id, "JFK", "John F. Kennedy International Airport", "New York", "United States", ZoneId.of("America/New_York"));
+    }
 
-	public static Flight scheduledFlight() {
-		Flight flight = new Flight(
-				prague(1),
-				newYork(2),
-				"A10",
-				SCHEDULED_DEPARTURE,
-				SCHEDULED_ARRIVAL,
-				100
-		);
-		flight.setID(42);
-		return flight;
-	}
+    public static Flight scheduledFlight() {
+        Flight flight = new Flight(
+                prague(1),
+                newYork(2),
+                "A10",
+                SCHEDULED_DEPARTURE,
+                SCHEDULED_ARRIVAL,
+                100
+        );
+        flight.setID(42);
+        return flight;
+    }
 
-	public static FlightCreateDTO createDto() {
-		return new FlightCreateDTO(
-				1,
-				2,
-				"A10",
-				SCHEDULED_DEPARTURE,
-				SCHEDULED_ARRIVAL,
-				100
-		);
-	}
+    public static FlightCreateDTO createDto() {
+        return new FlightCreateDTO(
+                1,
+                2,
+                "A10",
+                SCHEDULED_DEPARTURE,
+                SCHEDULED_ARRIVAL,
+                100
+        );
+    }
 
-	public static FlightDTO dto() {
-		return FlightMapper.toDto(scheduledFlight());
-	}
+    public static FlightDTO dto() {
+        return FlightMapper.toDto(scheduledFlight());
+    }
 }
