@@ -2,7 +2,7 @@ package cz.muni.fi.pa165.flightservice.presentation;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightCreateDTO;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
-import cz.muni.fi.pa165.flightservice.application.service.FlightService;
+import cz.muni.fi.pa165.flightservice.application.facade.FlightFacade;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,21 +14,20 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/flights")
 public class FlightController {
-    private final FlightService flightService;
+    private final FlightFacade flightFacade;
 
-    public FlightController(FlightService flightService) {
-        this.flightService = flightService;
+    public FlightController(FlightFacade flightService) {
+        this.flightFacade = flightService;
     }
 
     @GetMapping
     public ResponseEntity<List<FlightDTO>> get(@ModelAttribute SearchFilter filter) {
-        System.out.println(filter);
-        return ResponseEntity.ok(flightService.get(filter));
+        return ResponseEntity.ok(flightFacade.get(filter));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<FlightDTO> getById(@PathVariable int id) {
-        FlightDTO result = flightService.get(id);
+        FlightDTO result = flightFacade.get(id);
         if (result == null) {
             return ResponseEntity.notFound().build();
         }
@@ -37,12 +36,12 @@ public class FlightController {
 
     @PostMapping
     public ResponseEntity<FlightDTO> create(@RequestBody FlightCreateDTO createDto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(flightService.create(createDto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(flightFacade.create(createDto));
     }
 
     @PatchMapping("/{id}/depart")
     public ResponseEntity<FlightDTO> depart(@PathVariable int id) {
-        FlightDTO result = flightService.depart(id);
+        FlightDTO result = flightFacade.depart(id);
         if (result == null) {
             return ResponseEntity.notFound().build();
         }
@@ -51,7 +50,7 @@ public class FlightController {
 
     @PatchMapping("/{id}/delay")
     public ResponseEntity<FlightDTO> delay(@PathVariable int id) {
-        FlightDTO result = flightService.delay(id);
+        FlightDTO result = flightFacade.delay(id);
         if (result == null) {
             return ResponseEntity.notFound().build();
         }
@@ -60,7 +59,7 @@ public class FlightController {
 
     @PatchMapping("/{id}/complete")
     public ResponseEntity<FlightDTO> complete(@PathVariable int id) {
-        FlightDTO result = flightService.complete(id);
+        FlightDTO result = flightFacade.complete(id);
         if (result == null) {
             return ResponseEntity.notFound().build();
         }
@@ -69,7 +68,7 @@ public class FlightController {
 
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<FlightDTO> cancel(@PathVariable int id) {
-        FlightDTO result = flightService.cancel(id);
+        FlightDTO result = flightFacade.cancel(id);
         if (result == null) {
             return ResponseEntity.notFound().build();
         }
@@ -78,7 +77,7 @@ public class FlightController {
 
     @PatchMapping("/{id}/origin")
     public ResponseEntity<FlightDTO> setOrigin(@PathVariable int id, @RequestParam int airportId) {
-        FlightDTO result = flightService.setOrigin(id, airportId);
+        FlightDTO result = flightFacade.setOrigin(id, airportId);
         if (result == null) {
             return ResponseEntity.notFound().build();
         }
@@ -87,7 +86,7 @@ public class FlightController {
 
     @PatchMapping("/{id}/destination")
     public ResponseEntity<FlightDTO> setDestination(@PathVariable int id, @RequestParam int airportId) {
-        FlightDTO result = flightService.setDestination(id, airportId);
+        FlightDTO result = flightFacade.setDestination(id, airportId);
         if (result == null) {
             return ResponseEntity.notFound().build();
         }
@@ -96,7 +95,7 @@ public class FlightController {
 
     @PatchMapping("/{id}/gate-code")
     public ResponseEntity<FlightDTO> setGateCode(@PathVariable int id, @RequestParam String gateCode) {
-        FlightDTO result = flightService.setGateCode(id, gateCode);
+        FlightDTO result = flightFacade.setGateCode(id, gateCode);
         if (result == null) {
             return ResponseEntity.notFound().build();
         }
@@ -105,7 +104,7 @@ public class FlightController {
 
     @PatchMapping("/{id}/aircraft/{aircraftId}")
     public ResponseEntity<FlightDTO> reassignAircraft(@PathVariable int id, @PathVariable int aircraftId) {
-        FlightDTO flight = flightService.reassignAircraft(id, aircraftId);
+        FlightDTO flight = flightFacade.reassignAircraft(id, aircraftId);
         if (flight == null) {
             return ResponseEntity.notFound().build();
         }
@@ -114,7 +113,7 @@ public class FlightController {
 
     @PostMapping("/{id}/employees")
     public ResponseEntity<FlightDTO> addEmployees(@PathVariable int id, @RequestParam List<Integer> employeeIds) {
-        FlightDTO flight = flightService.addEmployees(id, employeeIds);
+        FlightDTO flight = flightFacade.addEmployees(id, employeeIds);
         if (flight == null) {
             return ResponseEntity.notFound().build();
         }
@@ -123,7 +122,7 @@ public class FlightController {
 
     @DeleteMapping("/{id}/employees")
     public ResponseEntity<FlightDTO> removeEmployees(@PathVariable int id, @RequestParam List<Integer> employeeIds) {
-        FlightDTO flight = flightService.removeEmployees(id, employeeIds);
+        FlightDTO flight = flightFacade.removeEmployees(id, employeeIds);
         if (flight == null) {
             return ResponseEntity.notFound().build();
         }
@@ -132,7 +131,7 @@ public class FlightController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
-        if (!flightService.delete(id)) {
+        if (!flightFacade.delete(id)) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.noContent().build();
