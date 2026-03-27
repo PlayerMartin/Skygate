@@ -12,11 +12,11 @@ import java.util.Set;
  * @author Vladimir Borek
  */
 public record EmployeeUserInputDto(
-		String firstName,
-		String lastName,
-		Role role,
-		Status status,
-		Set<Qualification> qualifications,
-		Set<Language> languages
+        String firstName,
+        String lastName,
+        Role role,
+        Status status,
+        Set<Qualification> qualifications,
+        Set<Language> languages
 ) {
 }

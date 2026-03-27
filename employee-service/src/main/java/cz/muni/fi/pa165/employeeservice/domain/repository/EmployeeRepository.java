@@ -11,13 +11,13 @@ import java.util.Optional;
  */
 public interface EmployeeRepository {
 
-	Optional<Employee> getById(Integer id);
+    Optional<Employee> getById(Integer id);
 
-	List<Employee> getAll();
+    List<Employee> getAll();
 
-	Employee create(Employee employee);
+    Employee create(Employee employee);
 
-	Employee update(Integer id, Employee employee);
+    Employee update(Integer id, Employee employee);
 
-	boolean  delete(Integer id);
+    boolean delete(Integer id);
 }

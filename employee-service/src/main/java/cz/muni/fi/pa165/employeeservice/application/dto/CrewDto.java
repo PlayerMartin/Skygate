@@ -14,9 +14,9 @@ public record CrewDto(
         List<EmployeeSummaryDto> captains,
         List<EmployeeSummaryDto> copilots,
         List<EmployeeSummaryDto> flightAttendants,
-		Set<Qualification>captainQualifications,
-		Set<Qualification> copilotQualifications,
-		Set<Qualification> flightAttendantQualifications,
-		Set<Language> crewLanguages
+        Set<Qualification> captainQualifications,
+        Set<Qualification> copilotQualifications,
+        Set<Qualification> flightAttendantQualifications,
+        Set<Language> crewLanguages
 ) {
 }

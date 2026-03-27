@@ -12,11 +12,11 @@ import java.util.Set;
  */
 
 public record CrewRequirementsDto(
-		LocalDateTime from,
-		LocalDateTime to,
-		Set<Qualification> captainQualifications,
-		Set<Qualification> copilotQualifications,
-		Set<Qualification> flightAttendantQualifications,
-		Set<Language> crewLanguages
+        LocalDateTime from,
+        LocalDateTime to,
+        Set<Qualification> captainQualifications,
+        Set<Qualification> copilotQualifications,
+        Set<Qualification> flightAttendantQualifications,
+        Set<Language> crewLanguages
 ) {
 }

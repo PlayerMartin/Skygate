@@ -23,127 +23,126 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 @Repository
 public class InMemoryEmployeeRepository implements EmployeeRepository {
-	private final ConcurrentHashMap<Integer, Employee> employees = new ConcurrentHashMap<>();
-	private final AtomicInteger nextId = new AtomicInteger();
+    private final ConcurrentHashMap<Integer, Employee> employees = new ConcurrentHashMap<>();
+    private final AtomicInteger nextId = new AtomicInteger();
 
-	public InMemoryEmployeeRepository() {
-		seed();
-	}
+    public InMemoryEmployeeRepository() {
+        seed();
+    }
 
+    private static Employee employeeWithId(Employee employee, Integer id) {
+        var employeeWithId = new Employee(
+                id,
+                employee.getFirstName(),
+                employee.getLastName(),
+                employee.getStatus(),
+                employee.getRole());
 
-	@Override
-	public Optional<Employee> getById(Integer id) {
-		return Optional.ofNullable(employees.get(id));
-	}
+        employee.getQualifications().forEach(employeeWithId::addQualification);
+        employee.getLanguages().forEach(employeeWithId::addLanguage);
+        employee.getUnavailabilitySlots().forEach(employeeWithId::addUnavailabilitySlot);
 
-	@Override
-	public List<Employee> getAll() {
-		return employees.values().stream()
-				.sorted(Comparator.comparing(Employee::getId))
-				.toList();
-	}
+        return employeeWithId;
+    }
 
-	@Override
-	public Employee create(Employee employee) {
-		Employee employeeToStore = employee.getId() == null
-				? employeeWithId(employee, nextId.incrementAndGet())
-				: employee;
+    @Override
+    public Optional<Employee> getById(Integer id) {
+        return Optional.ofNullable(employees.get(id));
+    }
 
-		Employee previous = employees.putIfAbsent(employeeToStore.getId(), employeeToStore);
+    @Override
+    public List<Employee> getAll() {
+        return employees.values().stream()
+                .sorted(Comparator.comparing(Employee::getId))
+                .toList();
+    }
 
-		if (previous != null) {
-			throw new IllegalArgumentException("Employee with id " + employeeToStore.getId() + " already exists");
-		}
+    @Override
+    public Employee create(Employee employee) {
+        Employee employeeToStore = employee.getId() == null
+                ? employeeWithId(employee, nextId.incrementAndGet())
+                : employee;
 
-		nextId.updateAndGet(current -> Math.max(current, employeeToStore.getId()));
-		return employeeToStore;
-	}
+        Employee previous = employees.putIfAbsent(employeeToStore.getId(), employeeToStore);
 
-	@Override
-	public Employee update(Integer id, Employee employee) {
-		Objects.requireNonNull(id, "id must not be null");
-		Objects.requireNonNull(employee, "employee must not be null");
+        if (previous != null) {
+            throw new IllegalArgumentException("Employee with id " + employeeToStore.getId() + " already exists");
+        }
 
-		Employee employeeToStore = employeeWithId(employee, id);
-		employees.put(id, employeeToStore);
-		return employeeToStore;
-	}
+        nextId.updateAndGet(current -> Math.max(current, employeeToStore.getId()));
+        return employeeToStore;
+    }
 
-	@Override
-	public boolean delete(Integer id) {
-		return employees.remove(id) != null;
-	}
+    @Override
+    public Employee update(Integer id, Employee employee) {
+        Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(employee, "employee must not be null");
 
-	private static Employee employeeWithId(Employee employee, Integer id) {
-		var employeeWithId =  new Employee(
-				id,
-				employee.getFirstName(),
-				employee.getLastName(),
-				employee.getStatus(),
-				employee.getRole());
+        Employee employeeToStore = employeeWithId(employee, id);
+        employees.put(id, employeeToStore);
+        return employeeToStore;
+    }
 
-		employee.getQualifications().forEach(employeeWithId::addQualification);
-		employee.getLanguages().forEach(employeeWithId::addLanguage);
-		employee.getUnavailabilitySlots().forEach(employeeWithId::addUnavailabilitySlot);
+    @Override
+    public boolean delete(Integer id) {
+        return employees.remove(id) != null;
+    }
 
-		return  employeeWithId;
-	}
-
-	private void seed() {
-		Employee employee1 = new Employee(1, "Charlie", "Kirk", Status.ACTIVE, Role.CAPTAIN);
-		employee1.addQualification(Qualification.SAFETY_TRAINING);
-		employee1.addQualification(Qualification.FIRST_AID_CERTIFICATION);
-		employee1.addLanguage(Language.ENGLISH);
-		employee1.addLanguage(Language.CZECH);
-		employee1.addUnavailabilitySlot(new TimeSlot(
-				LocalDateTime.of(2026, 3, 28, 8, 0),
-				LocalDateTime.of(2026, 3, 28, 20, 0)));
-
-
-		Employee employee2 = new Employee(2, "Peter", "Svoboda", Status.ACTIVE, Role.COPILOT);
-		employee2.addQualification(Qualification.SAFETY_TRAINING);
-		employee2.addQualification(Qualification.CPR_CERTIFICATION);
-		employee2.addLanguage(Language.ENGLISH);
-		employee2.addLanguage(Language.SLOVAK);
-		employee2.addUnavailabilitySlot(new TimeSlot(
-				LocalDateTime.of(2026, 3, 29, 6, 0),
-				LocalDateTime.of(2026, 3, 29, 18, 0)));
+    private void seed() {
+        Employee employee1 = new Employee(1, "Charlie", "Kirk", Status.ACTIVE, Role.CAPTAIN);
+        employee1.addQualification(Qualification.SAFETY_TRAINING);
+        employee1.addQualification(Qualification.FIRST_AID_CERTIFICATION);
+        employee1.addLanguage(Language.ENGLISH);
+        employee1.addLanguage(Language.CZECH);
+        employee1.addUnavailabilitySlot(new TimeSlot(
+                LocalDateTime.of(2026, 3, 28, 8, 0),
+                LocalDateTime.of(2026, 3, 28, 20, 0)));
 
 
-		Employee employee3 = new Employee(3, "Lucia", "Kovacova", Status.ON_LEAVE, Role.FLIGHT_ATTENDANT);
-		employee3.addQualification(Qualification.FIRST_AID_CERTIFICATION);
-		employee3.addQualification(Qualification.EMERGENCY_EVACUATION_TRAINING);
-		employee3.addLanguage(Language.ENGLISH);
-		employee3.addLanguage(Language.GERMAN);
-		employee3.addUnavailabilitySlot(new TimeSlot(
-				LocalDateTime.of(2026, 3, 27, 0, 0),
-				LocalDateTime.of(2026, 4, 3, 23, 59)));
+        Employee employee2 = new Employee(2, "Peter", "Svoboda", Status.ACTIVE, Role.COPILOT);
+        employee2.addQualification(Qualification.SAFETY_TRAINING);
+        employee2.addQualification(Qualification.CPR_CERTIFICATION);
+        employee2.addLanguage(Language.ENGLISH);
+        employee2.addLanguage(Language.SLOVAK);
+        employee2.addUnavailabilitySlot(new TimeSlot(
+                LocalDateTime.of(2026, 3, 29, 6, 0),
+                LocalDateTime.of(2026, 3, 29, 18, 0)));
 
 
-		Employee employee4 = new Employee(4, "Martin", "Hruby", Status.ACTIVE, Role.FLIGHT_ATTENDANT);
-		employee4.addQualification(Qualification.DANGEROUS_GOODS_HANDLING);
-		employee4.addQualification(Qualification.PASSENGER_SERVICE_TRAINING);
-		employee4.addLanguage(Language.ENGLISH);
-		employee4.addLanguage(Language.CZECH);
-		employee4.addUnavailabilitySlot(new TimeSlot(
-				LocalDateTime.of(2026, 3, 30, 12, 0),
-				LocalDateTime.of(2026, 3, 31, 12, 0)));
+        Employee employee3 = new Employee(3, "Lucia", "Kovacova", Status.ON_LEAVE, Role.FLIGHT_ATTENDANT);
+        employee3.addQualification(Qualification.FIRST_AID_CERTIFICATION);
+        employee3.addQualification(Qualification.EMERGENCY_EVACUATION_TRAINING);
+        employee3.addLanguage(Language.ENGLISH);
+        employee3.addLanguage(Language.GERMAN);
+        employee3.addUnavailabilitySlot(new TimeSlot(
+                LocalDateTime.of(2026, 3, 27, 0, 0),
+                LocalDateTime.of(2026, 4, 3, 23, 59)));
 
 
-		List<Employee> seedEmployees = List.of(
-				employee1,
-				employee2,
-				employee3,
-				employee4
-		);
+        Employee employee4 = new Employee(4, "Martin", "Hruby", Status.ACTIVE, Role.FLIGHT_ATTENDANT);
+        employee4.addQualification(Qualification.DANGEROUS_GOODS_HANDLING);
+        employee4.addQualification(Qualification.PASSENGER_SERVICE_TRAINING);
+        employee4.addLanguage(Language.ENGLISH);
+        employee4.addLanguage(Language.CZECH);
+        employee4.addUnavailabilitySlot(new TimeSlot(
+                LocalDateTime.of(2026, 3, 30, 12, 0),
+                LocalDateTime.of(2026, 3, 31, 12, 0)));
 
-		for (Employee employee : seedEmployees) {
-			employees.put(employee.getId(), employee);
-		}
 
-		nextId.set(seedEmployees.stream()
-				.map(Employee::getId)
-				.max(Integer::compareTo)
-				.orElse(0));
-	}
+        List<Employee> seedEmployees = List.of(
+                employee1,
+                employee2,
+                employee3,
+                employee4
+        );
+
+        for (Employee employee : seedEmployees) {
+            employees.put(employee.getId(), employee);
+        }
+
+        nextId.set(seedEmployees.stream()
+                .map(Employee::getId)
+                .max(Integer::compareTo)
+                .orElse(0));
+    }
 }

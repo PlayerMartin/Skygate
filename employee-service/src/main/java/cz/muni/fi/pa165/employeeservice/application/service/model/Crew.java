@@ -13,13 +13,13 @@ import java.util.Set;
  */
 
 public record Crew(
-		List<Employee> captains,
-		List<Employee> copilots,
-		List<Employee> flightAttendants,
-		Set<Qualification> captainQualifications,
-		Set<Qualification> copilotQualifications,
-		Set<Qualification> flightAttendantQualifications,
-		Set<Language> crewLanguages
+        List<Employee> captains,
+        List<Employee> copilots,
+        List<Employee> flightAttendants,
+        Set<Qualification> captainQualifications,
+        Set<Qualification> copilotQualifications,
+        Set<Qualification> flightAttendantQualifications,
+        Set<Language> crewLanguages
 
 ) {
 }

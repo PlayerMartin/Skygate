@@ -8,7 +8,8 @@ import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
  * @author Vladimir Borek
  */
 public class SlotMapper {
-    private SlotMapper() {}
+    private SlotMapper() {
+    }
 
     public static TimeSlotDto toUnavailabilitySlotDto(TimeSlot slot) {
         return new TimeSlotDto(

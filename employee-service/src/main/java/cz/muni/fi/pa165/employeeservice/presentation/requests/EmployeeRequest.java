@@ -15,11 +15,11 @@ import java.util.Set;
  * @author Vladimir Borek
  */
 public record EmployeeRequest(
-		@NotBlank String firstName,
-		@NotBlank String lastName,
-		@NotNull Role role,
-		@NotNull Status status,
-		@NotEmpty Set<Qualification> qualifications,
-		@NotEmpty Set<Language> languages
+        @NotBlank String firstName,
+        @NotBlank String lastName,
+        @NotNull Role role,
+        @NotNull Status status,
+        @NotEmpty Set<Qualification> qualifications,
+        @NotEmpty Set<Language> languages
 ) {
 }
