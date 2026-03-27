@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.employeeservice.application.facade;
 
+import cz.muni.fi.pa165.employeeservice.application.dto.AvailabilityCheckDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.CrewRequirementsDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
@@ -73,5 +74,15 @@ public class EmployeeFacade {
 		);
 
 		return CrewMapper.toCrewDto(crew);
+	}
+
+	public AvailabilityCheckDto checkAvailability(Integer employeeId, TimeSlotDto dto) {
+		boolean available = planningService.isAvailableInInterval(
+				employeeId,
+				dto.from(),
+				dto.to()
+		);
+
+		return new AvailabilityCheckDto(available);
 	}
 }

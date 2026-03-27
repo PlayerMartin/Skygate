@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.employeeservice.presentation;
 
+import cz.muni.fi.pa165.employeeservice.application.dto.AvailabilityCheckDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
@@ -71,5 +72,16 @@ public class EmployeeController {
 	@PostMapping("/eligible-crew")
 	public CrewDto findEligibleCrew(@Valid @RequestBody CrewRequirementsRequest request) {
 		return employeeFacade.findEligibleCrew(RequestMapper.toCrewRequirementsDto(request));
+	}
+
+	@PostMapping("/{id}/availability")
+	public AvailabilityCheckDto checkAvailability(
+			@PathVariable int id,
+			@Valid @RequestBody TimeSlotRequest request
+	) {
+		return employeeFacade.checkAvailability(
+				id,
+				RequestMapper.toTimeSlotDto(request)
+		);
 	}
 }
