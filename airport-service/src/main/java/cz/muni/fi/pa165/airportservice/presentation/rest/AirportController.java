@@ -3,7 +3,7 @@ package cz.muni.fi.pa165.airportservice.presentation.rest;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
-import cz.muni.fi.pa165.airportservice.application.service.AirportService;
+import cz.muni.fi.pa165.airportservice.application.facade.AirportFacade;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,25 +23,25 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/airports")
 public class AirportController {
-    private final AirportService airportService;
+    private final AirportFacade airportFacade;
 
-    public AirportController(AirportService airportService) {
-        this.airportService = airportService;
+    public AirportController(AirportFacade airportFacade) {
+        this.airportFacade = airportFacade;
     }
 
     @GetMapping
     public List<AirportDto> getAll() {
-        return airportService.getAll();
+        return airportFacade.getAll();
     }
 
     @GetMapping("/{id}")
     public AirportDto getById(@PathVariable int id) {
-        return airportService.getById(id);
+        return airportFacade.getById(id);
     }
 
     @GetMapping("/{id}/local-time")
     public AirportLocalTimeDto getLocalTime(@PathVariable int id) {
-        return airportService.getLocalTime(id);
+        return airportFacade.getLocalTime(id);
     }
 
     @GetMapping("/distance")
@@ -49,24 +49,24 @@ public class AirportController {
             @RequestParam int fromId,
             @RequestParam int toId
     ) {
-        return airportService.getDistanceBetween(fromId, toId);
+        return airportFacade.getDistanceBetween(fromId, toId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AirportDto create(@RequestBody AirportRequest request) {
-        return airportService.create(toDto(request));
+        return airportFacade.create(toDto(request));
     }
 
     @PutMapping("/{id}")
     public AirportDto update(@PathVariable int id, @RequestBody AirportRequest request) {
-        return airportService.update(id, toDto(request));
+        return airportFacade.update(id, toDto(request));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable int id) {
-        airportService.delete(id);
+        airportFacade.delete(id);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

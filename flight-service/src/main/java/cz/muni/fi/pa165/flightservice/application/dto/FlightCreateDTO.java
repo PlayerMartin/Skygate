@@ -8,10 +8,10 @@ import java.time.Instant;
 @Getter
 @AllArgsConstructor
 public class FlightCreateDTO {
-	private int originId;
-	private int destinationId;
-	private String gateCode;
-	private Instant scheduledDeparture;
-	private Instant scheduledArrival;
-	private int aircraftId;
+    private int originId;
+    private int destinationId;
+    private String gateCode;
+    private Instant scheduledDeparture;
+    private Instant scheduledArrival;
+    private int aircraftId;
 }
