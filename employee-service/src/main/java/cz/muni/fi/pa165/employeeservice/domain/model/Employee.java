@@ -74,6 +74,9 @@ public class Employee {
 	}
 
 	public void addUnavailabilitySlot(TimeSlot timeSlot) {
+		if (checkTimeSlotOverlap(timeSlot)) {
+			throw new IllegalArgumentException("TimeSlot overlap for this employee");
+		}
 		timeSlots.add(Objects.requireNonNull(timeSlot, "unavailabilitySlot must not be null"));
 	}
 
@@ -131,5 +134,9 @@ public class Employee {
 			throw new IllegalArgumentException(fieldName + " must be positive");
 		}
 		return value;
+	}
+
+	private boolean checkTimeSlotOverlap(TimeSlot timeSlot){
+		return  timeSlots.stream().noneMatch(slot -> slot.overlaps(timeSlot.from(), timeSlot.to()));
 	}
 }
