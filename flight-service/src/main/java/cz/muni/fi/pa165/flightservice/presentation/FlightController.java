@@ -112,7 +112,7 @@ public class FlightController {
         return ResponseEntity.ok(flight);
     }
 
-    @PostMapping("/{id}/employee}")
+    @PostMapping("/{id}/employees")
     public ResponseEntity<FlightDTO> addEmployees(@PathVariable int id, @RequestParam List<Integer> employeeIds) {
         FlightDTO flight = flightService.addEmployees(id, employeeIds);
         if (flight == null) {
@@ -121,7 +121,7 @@ public class FlightController {
         return ResponseEntity.ok(flight);
     }
 
-    @DeleteMapping("/{id}/employee")
+    @DeleteMapping("/{id}/employees")
     public ResponseEntity<FlightDTO> removeEmployees(@PathVariable int id, @RequestParam List<Integer> employeeIds) {
         FlightDTO flight = flightService.removeEmployees(id, employeeIds);
         if (flight == null) {
