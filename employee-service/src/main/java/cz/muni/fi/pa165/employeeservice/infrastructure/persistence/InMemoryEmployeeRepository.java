@@ -30,21 +30,6 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
         seed();
     }
 
-    private static Employee employeeWithId(Employee employee, Integer id) {
-        var employeeWithId = new Employee(
-                id,
-                employee.getFirstName(),
-                employee.getLastName(),
-                employee.getStatus(),
-                employee.getRole());
-
-        employee.getQualifications().forEach(employeeWithId::addQualification);
-        employee.getLanguages().forEach(employeeWithId::addLanguage);
-        employee.getUnavailabilitySlots().forEach(employeeWithId::addUnavailabilitySlot);
-
-        return employeeWithId;
-    }
-
     @Override
     public Optional<Employee> getById(Integer id) {
         return Optional.ofNullable(employees.get(id));
@@ -79,6 +64,21 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
     @Override
     public boolean delete(Integer id) {
         return employees.remove(id) != null;
+    }
+
+    private static Employee employeeWithId(Employee employee, Integer id) {
+        var employeeWithId = new Employee(
+                id,
+                employee.getFirstName(),
+                employee.getLastName(),
+                employee.getStatus(),
+                employee.getRole());
+
+        employee.getQualifications().forEach(employeeWithId::addQualification);
+        employee.getLanguages().forEach(employeeWithId::addLanguage);
+        employee.getUnavailabilitySlots().forEach(employeeWithId::addUnavailabilitySlot);
+
+        return employeeWithId;
     }
 
     private void seed() {
