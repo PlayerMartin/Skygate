@@ -68,7 +68,6 @@ public class EmployeeFacade {
                 requirementsDto.from(),
                 requirementsDto.to(),
                 requirementsDto.captainQualifications(),
-                requirementsDto.copilotQualifications(),
                 requirementsDto.flightAttendantQualifications(),
                 requirementsDto.crewLanguages()
         );

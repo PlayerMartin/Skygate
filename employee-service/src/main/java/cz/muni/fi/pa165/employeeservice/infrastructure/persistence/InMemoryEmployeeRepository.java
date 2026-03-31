@@ -82,7 +82,7 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
     }
 
     private void seed() {
-        Employee employee1 = new Employee(1, "Charlie", "Kirk", Status.ACTIVE, Role.CAPTAIN);
+        Employee employee1 = new Employee(1, "Charlie", "Kirk", Status.ACTIVE, Role.PILOT);
         employee1.addQualification(Qualification.SAFETY_TRAINING);
         employee1.addQualification(Qualification.FIRST_AID_CERTIFICATION);
         employee1.addLanguage(Language.ENGLISH);
@@ -92,7 +92,7 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
                 LocalDateTime.of(2026, 3, 28, 20, 0)));
 
 
-        Employee employee2 = new Employee(2, "Peter", "Svoboda", Status.ACTIVE, Role.COPILOT);
+        Employee employee2 = new Employee(2, "Peter", "Svoboda", Status.ACTIVE, Role.PILOT);
         employee2.addQualification(Qualification.SAFETY_TRAINING);
         employee2.addQualification(Qualification.CPR_CERTIFICATION);
         employee2.addLanguage(Language.ENGLISH);

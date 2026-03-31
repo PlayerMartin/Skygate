@@ -13,37 +13,23 @@ public class CrewMapper {
 
     public static CrewDto toCrewDto(Crew crew) {
         return new CrewDto(
-                crew.captains().stream()
-                        .map(EmployeeMapper::toEmployeeSummaryDto)
-                        .toList(),
-                crew.copilots().stream()
+                crew.pilots().stream()
                         .map(EmployeeMapper::toEmployeeSummaryDto)
                         .toList(),
                 crew.flightAttendants().stream()
                         .map(EmployeeMapper::toEmployeeSummaryDto)
-                        .toList(),
-                crew.captainQualifications(),
-                crew.copilotQualifications(),
-                crew.flightAttendantQualifications(),
-                crew.crewLanguages()
+                        .toList()
         );
     }
 
     public static Crew fromCrewDto(CrewDto dto) {
         return new Crew(
-                dto.captains().stream()
-                        .map(EmployeeMapper::fromEmployeeSummaryDto)
-                        .toList(),
-                dto.copilots().stream()
+                dto.pilots().stream()
                         .map(EmployeeMapper::fromEmployeeSummaryDto)
                         .toList(),
                 dto.flightAttendants().stream()
                         .map(EmployeeMapper::fromEmployeeSummaryDto)
-                        .toList(),
-                dto.captainQualifications(),
-                dto.copilotQualifications(),
-                dto.flightAttendantQualifications(),
-                dto.crewLanguages()
+                        .toList()
         );
     }
 }

@@ -47,6 +47,7 @@ public class PlanningService {
                 .noneMatch(slot -> slot.overlaps(from, to));
     }
 
+    // TODO: rename to isEligibleEmployee
     private boolean isEligible(
             Employee employee,
             Role requiredRole,
@@ -71,19 +72,17 @@ public class PlanningService {
 
         return employee.getLanguages().containsAll(requiredLanguages);
     }
-
+    // TODO: separate entity
     public Crew findEligibleCrew(
             LocalDateTime from,
             LocalDateTime to,
             Set<Qualification> captainQualifications,
-            Set<Qualification> copilotQualifications,
             Set<Qualification> flightAttendantQualifications,
             Set<Language> crewLanguages
     ) {
         Objects.requireNonNull(from, "from must not be null");
         Objects.requireNonNull(to, "to must not be null");
         Objects.requireNonNull(captainQualifications, "captainQualifications must not be null");
-        Objects.requireNonNull(copilotQualifications, "copilotQualifications must not be null");
         Objects.requireNonNull(flightAttendantQualifications, "flightAttendantQualifications must not be null");
         Objects.requireNonNull(crewLanguages, "crewLanguages must not be null");
 
@@ -92,20 +91,19 @@ public class PlanningService {
         }
 
         List<Employee> captains = findEligibleCaptains(from, to, captainQualifications, crewLanguages);
-        List<Employee> copilots = findEligibleCopilots(from, to, copilotQualifications, crewLanguages);
         List<Employee> flightAttendants = findEligibleFlightAttendants(from, to, flightAttendantQualifications, crewLanguages);
 
-        return new Crew(captains, copilots, flightAttendants,
-                captainQualifications, copilotQualifications, flightAttendantQualifications, crewLanguages);
+        return new Crew(captains, flightAttendants);
     }
 
+    // TODO: refactor to just findEligibleRoleEmployees a dam do arguemntov aj role
     private List<Employee> findEligibleCaptains(LocalDateTime from,
                                                 LocalDateTime to,
                                                 Set<Qualification> captainQualifications,
                                                 Set<Language> crewLanguages) {
         return employeeRepository.getAll().stream()
                 .filter(employee -> isAvailableInInterval(employee.getId(), from, to))
-                .filter(employee -> isEligible(employee, Role.CAPTAIN, captainQualifications, crewLanguages))
+                .filter(employee -> isEligible(employee, Role.PILOT, captainQualifications, crewLanguages))
                 .sorted(Comparator.comparing(Employee::getLastName)
                         .thenComparing(Employee::getFirstName)
                         .thenComparing(Employee::getId))
@@ -118,7 +116,7 @@ public class PlanningService {
                                                 Set<Language> crewLanguages) {
         return employeeRepository.getAll().stream()
                 .filter(employee -> isAvailableInInterval(employee.getId(), from, to))
-                .filter(employee -> isEligible(employee, Role.COPILOT, copilotQualifications, crewLanguages))
+                .filter(employee -> isEligible(employee, Role.PILOT, copilotQualifications, crewLanguages))
                 .sorted(Comparator.comparing(Employee::getLastName)
                         .thenComparing(Employee::getFirstName)
                         .thenComparing(Employee::getId))

@@ -5,7 +5,6 @@ package cz.muni.fi.pa165.shared.enums.employee;
  * @author Vladimir Borek
  */
 public enum Role {
-    CAPTAIN,
-    COPILOT,
+    PILOT,
     FLIGHT_ATTENDANT
 }
