@@ -59,15 +59,8 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
 
     @Override
     public Employee create(Employee employee) {
-        Employee employeeToStore = employee.getId() == null
-                ? employeeWithId(employee, nextId.incrementAndGet())
-                : employee;
-
-        Employee previous = employees.putIfAbsent(employeeToStore.getId(), employeeToStore);
-
-        if (previous != null) {
-            throw new IllegalArgumentException("Employee with id " + employeeToStore.getId() + " already exists");
-        }
+        Employee employeeToStore = employeeWithId(employee, nextId.incrementAndGet());
+        employees.putIfAbsent(employeeToStore.getId(), employeeToStore);
 
         nextId.updateAndGet(current -> Math.max(current, employeeToStore.getId()));
         return employeeToStore;
