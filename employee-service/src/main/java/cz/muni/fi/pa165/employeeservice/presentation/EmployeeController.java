@@ -63,9 +63,9 @@ public class EmployeeController {
         return employeeFacade.updateEmployee(id, RequestMapper.toEmployeeUserInputDto(request));
     }
 
-    @PostMapping("/{id}/unavailability-slots")
-    public EmployeeDetailDto addUnavailabilitySlot(@PathVariable int id, @Valid @RequestBody TimeSlotRequest request) {
-        return employeeFacade.addUnavailabilitySlot(id, RequestMapper.toTimeSlotDto(request));
+    @PostMapping("/{id}/time-reservation")
+    public EmployeeDetailDto addTimeReservation(@PathVariable int id, @Valid @RequestBody TimeSlotRequest request) {
+        return employeeFacade.addTimeReservation(id, RequestMapper.toTimeSlotDto(request));
     }
 
     @PostMapping("/eligible-crew")

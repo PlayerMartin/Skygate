@@ -6,15 +6,16 @@ import cz.muni.fi.pa165.employeeservice.application.dto.CrewRequirementsDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
-import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotReservationDto;
 import cz.muni.fi.pa165.employeeservice.application.mapper.CrewMapper;
 import cz.muni.fi.pa165.employeeservice.application.mapper.EmployeeMapper;
-import cz.muni.fi.pa165.employeeservice.application.mapper.TimeSlotMapper;
+import cz.muni.fi.pa165.employeeservice.application.mapper.TimeSlotReservationMapper;
 import cz.muni.fi.pa165.employeeservice.application.service.EmployeeService;
 import cz.muni.fi.pa165.employeeservice.application.service.PlanningService;
+import cz.muni.fi.pa165.employeeservice.application.service.ReservationService;
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
-import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -27,10 +28,12 @@ import java.util.List;
 public class EmployeeFacade {
     private final EmployeeService employeeService;
     private final PlanningService planningService;
+    private final ReservationService reservationService;
 
-    public EmployeeFacade(EmployeeService employeeService, PlanningService planningService) {
+    public EmployeeFacade(EmployeeService employeeService, PlanningService planningService,  ReservationService reservationService) {
         this.employeeService = employeeService;
         this.planningService = planningService;
+        this.reservationService = reservationService;
     }
 
     public List<EmployeeSummaryDto> getAllEmployees() {
@@ -57,9 +60,9 @@ public class EmployeeFacade {
         employeeService.delete(employeeId);
     }
 
-    public EmployeeDetailDto addUnavailabilitySlot(Integer employeeId, TimeSlotDto dto) {
-        TimeSlot slot = TimeSlotMapper.fromUnavailabilitySlotDto(dto);
-        Employee updated = employeeService.addUnavailabilitySlot(employeeId, slot);
+    public EmployeeDetailDto addTimeReservation(Integer employeeId, TimeSlotReservationDto dto) {
+        TimeSlotReservation slot = TimeSlotReservationMapper.fromUnavailabilitySlotDto(dto);
+        Employee updated = reservationService.addTimeReservation(employeeId, slot);
         return EmployeeMapper.toEmployeeDetailDto(updated);
     }
 
@@ -68,9 +71,9 @@ public class EmployeeFacade {
         return CrewMapper.toCrewDto(crew);
     }
 
-    public AvailabilityCheckDto checkAvailability(Integer employeeId, TimeSlotDto dto) {
-        boolean available = planningService.isAvailableInInterval(employeeId,
-                TimeSlotMapper.fromUnavailabilitySlotDto(dto));
+    public AvailabilityCheckDto checkAvailability(Integer employeeId, TimeSlotReservationDto dto) {
+        boolean available = planningService.isEmployeeAvailableInTimeSlot(employeeId,
+                TimeSlotReservationMapper.fromUnavailabilitySlotDto(dto));
         return new AvailabilityCheckDto(available);
     }
 }

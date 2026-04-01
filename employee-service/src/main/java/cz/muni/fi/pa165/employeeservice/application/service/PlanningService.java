@@ -4,7 +4,7 @@ import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundE
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
 import cz.muni.fi.pa165.employeeservice.application.service.model.CrewRequirements;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
-import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
@@ -12,8 +12,6 @@ import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.shared.enums.employee.Role;
 import org.springframework.stereotype.Service;
 
-import java.sql.Time;
-import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -31,9 +29,9 @@ public class PlanningService {
         this.employeeRepository = employeeRepository;
     }
 
-    public boolean isAvailableInInterval(Integer employeeId, TimeSlot timeSlot) {
+    public boolean isEmployeeAvailableInTimeSlot(Integer employeeId, TimeSlotReservation timeSlotReservation) {
         Objects.requireNonNull(employeeId, "employee must not be null");
-        Objects.requireNonNull(timeSlot, "timeSlot must not be null");
+        Objects.requireNonNull(timeSlotReservation, "timeSlot must not be null");
 
         Employee employee = employeeRepository.getById(employeeId)
                 .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
@@ -41,8 +39,8 @@ public class PlanningService {
         if (employee.getStatus() == Status.TERMINATED) {
             return false;
         }
-        return employee.getUnavailabilitySlots().stream()
-                .noneMatch(slot -> slot.overlaps(timeSlot.from(), timeSlot.to()));
+
+        return employee.isTimeSlotReserved(timeSlotReservation);
     }
     private boolean isEligibleEmployee( Employee employee, Role requiredRole,
             Set<Qualification> requiredQualifications, Set<Language> requiredLanguages
@@ -69,18 +67,18 @@ public class PlanningService {
     public Crew findEligibleCrew(CrewRequirements crewRequirements) {
         Objects.requireNonNull(crewRequirements, "crewRequirements must not be null");
 
-        List<Employee> pilots = findEligibleRoleEmployees(crewRequirements.timeSlot(), Role.PILOT,
+        List<Employee> pilots = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(), Role.PILOT,
                 crewRequirements.pilotQualifications(), crewRequirements.crewLanguages());
-        List<Employee> flightAttendants = findEligibleRoleEmployees(crewRequirements.timeSlot(),Role.FLIGHT_ATTENDANT,
+        List<Employee> flightAttendants = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(),Role.FLIGHT_ATTENDANT,
                 crewRequirements.pilotQualifications(), crewRequirements.crewLanguages());
 
         return new Crew(pilots, flightAttendants);
     }
 
-    private List<Employee> findEligibleRoleEmployees(TimeSlot timeSlot, Role role,
+    private List<Employee> findEligibleRoleEmployees(TimeSlotReservation timeSlotReservation, Role role,
                                                      Set<Qualification> qualifications, Set<Language> crewLanguages) {
         return employeeRepository.getAll().stream()
-                .filter(employee -> isAvailableInInterval(employee.getId(), timeSlot))
+                .filter(employee -> isEmployeeAvailableInTimeSlot(employee.getId(), timeSlotReservation))
                 .filter(employee -> isEligibleEmployee(employee, role, qualifications, crewLanguages))
                 .sorted(Comparator.comparing(Employee::getLastName)
                         .thenComparing(Employee::getFirstName)
