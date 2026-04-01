@@ -74,13 +74,8 @@ public class EmployeeController {
     }
 
     @PostMapping("/{id}/availability")
-    public AvailabilityCheckDto checkAvailability(
-            @PathVariable int id,
-            @Valid @RequestBody TimeSlotRequest request
-    ) {
-        return employeeFacade.checkAvailability(
-                id,
-                RequestMapper.toTimeSlotDto(request)
+    public AvailabilityCheckDto checkAvailability(@PathVariable int id, @Valid @RequestBody TimeSlotRequest request) {
+        return employeeFacade.checkAvailability(id, RequestMapper.toTimeSlotDto(request)
         );
     }
 }
