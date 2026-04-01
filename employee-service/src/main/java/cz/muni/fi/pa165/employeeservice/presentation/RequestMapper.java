@@ -7,7 +7,7 @@ import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
-import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotRequest;
+import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotReservationRequest;
 
 /**
  *
@@ -29,7 +29,7 @@ public final class RequestMapper {
         );
     }
 
-    public static TimeSlotReservationDto toTimeSlotDto(TimeSlotRequest request) {
+    public static TimeSlotReservationDto toTimeSlotDto(TimeSlotReservationRequest request) {
         return new TimeSlotReservationDto(
                 request.from(),
                 request.to(),

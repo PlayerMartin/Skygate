@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
  *
  * @author Vladimir Borek
  */
-public record TimeSlotRequest(
+public record TimeSlotReservationRequest(
         @NotNull LocalDateTime from,
         @NotNull LocalDateTime to,
         @NotNull Reason reason

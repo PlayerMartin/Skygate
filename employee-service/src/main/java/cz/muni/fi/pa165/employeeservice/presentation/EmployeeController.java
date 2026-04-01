@@ -7,7 +7,7 @@ import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.facade.EmployeeFacade;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
-import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotRequest;
+import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotReservationRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -64,7 +64,7 @@ public class EmployeeController {
     }
 
     @PostMapping("/{id}/time-reservation")
-    public EmployeeDetailDto addTimeReservation(@PathVariable int id, @Valid @RequestBody TimeSlotRequest request) {
+    public EmployeeDetailDto addTimeReservation(@PathVariable int id, @Valid @RequestBody TimeSlotReservationRequest request) {
         return employeeFacade.addTimeReservation(id, RequestMapper.toTimeSlotDto(request));
     }
 
@@ -74,7 +74,7 @@ public class EmployeeController {
     }
 
     @PostMapping("/{id}/availability")
-    public AvailabilityCheckDto checkAvailability(@PathVariable int id, @Valid @RequestBody TimeSlotRequest request) {
+    public AvailabilityCheckDto checkAvailability(@PathVariable int id, @Valid @RequestBody TimeSlotReservationRequest request) {
         return employeeFacade.checkAvailability(id, RequestMapper.toTimeSlotDto(request)
         );
     }
