@@ -66,8 +66,8 @@ public class EmployeeFacade {
         return EmployeeMapper.toEmployeeDetailDto(updated);
     }
 
-    public CrewDto findEligibleCrew(CrewRequirementsDto requirementsDto) {
-        Crew crew = planningService.findEligibleCrew(CrewMapper.toCrewRequirements(requirementsDto));
+    public CrewDto findEligibleCrewMembers(CrewRequirementsDto requirementsDto) {
+        Crew crew = planningService.findEligibleCrewMembers(CrewMapper.toCrewRequirements(requirementsDto));
         return CrewMapper.toCrewDto(crew);
     }
 

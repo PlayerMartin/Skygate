@@ -68,9 +68,9 @@ public class EmployeeController {
         return employeeFacade.addTimeReservation(id, RequestMapper.toTimeSlotDto(request));
     }
 
-    @PostMapping("/eligible-crew")
-    public CrewDto findEligibleCrew(@Valid @RequestBody CrewRequirementsRequest request) {
-        return employeeFacade.findEligibleCrew(RequestMapper.toCrewRequirementsDto(request));
+    @PostMapping("/eligible-crew-members")
+    public CrewDto findEligibleCrewMembers(@Valid @RequestBody CrewRequirementsRequest request) {
+        return employeeFacade.findEligibleCrewMembers(RequestMapper.toCrewRequirementsDto(request));
     }
 
     @PostMapping("/{id}/availability")

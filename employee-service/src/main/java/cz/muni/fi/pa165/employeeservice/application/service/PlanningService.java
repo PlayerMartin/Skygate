@@ -64,7 +64,7 @@ public class PlanningService {
         return employee.getLanguages().containsAll(requiredLanguages);
     }
 
-    public Crew findEligibleCrew(CrewRequirements crewRequirements) {
+    public Crew findEligibleCrewMembers(CrewRequirements crewRequirements) {
         Objects.requireNonNull(crewRequirements, "crewRequirements must not be null");
 
         List<Employee> pilots = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(), Role.PILOT,
