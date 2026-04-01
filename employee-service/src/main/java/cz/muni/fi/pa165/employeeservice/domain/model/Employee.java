@@ -84,7 +84,7 @@ public class Employee {
     }
 
     public void addTimeSlotReservation(TimeSlotReservation timeSlotReservation) {
-        if (isTimeSlotReserved(timeSlotReservation)) {
+        if (!isTimeSlotFree(timeSlotReservation)) {
             throw new IllegalArgumentException("This TimeSlot is already reserved for this employee");
         }
         timeSlotReservations.add(Objects.requireNonNull(timeSlotReservation, "unavailabilitySlot must not be null"));
@@ -131,7 +131,7 @@ public class Employee {
         languages.addAll(Objects.requireNonNull(values, "languages must not be null"));
     }
 
-    public boolean isTimeSlotReserved(TimeSlotReservation timeSlotReservation) {
+    public boolean isTimeSlotFree(TimeSlotReservation timeSlotReservation) {
         return timeSlotReservations.stream().noneMatch(slot -> slot.overlaps(timeSlotReservation));
     }
 }

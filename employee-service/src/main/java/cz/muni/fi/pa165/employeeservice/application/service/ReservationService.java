@@ -33,7 +33,7 @@ public class ReservationService {
         Employee employee =  employeeRepository.getById(employeeId)
                 .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
 
-        if (employee.isTimeSlotReserved(newTimeSlotReservation)) {
+        if (!employee.isTimeSlotFree(newTimeSlotReservation)) {
             throw new IllegalArgumentException("This TimeSlot is already reserved for this employee");
         }
 

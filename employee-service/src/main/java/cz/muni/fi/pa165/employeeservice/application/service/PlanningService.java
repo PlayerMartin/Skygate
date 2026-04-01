@@ -40,7 +40,7 @@ public class PlanningService {
             return false;
         }
 
-        return employee.isTimeSlotReserved(timeSlotReservation);
+        return employee.isTimeSlotFree(timeSlotReservation);
     }
     private boolean isEligibleEmployee( Employee employee, Role requiredRole,
             Set<Qualification> requiredQualifications, Set<Language> requiredLanguages
