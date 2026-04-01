@@ -33,7 +33,7 @@ public class EmployeeMapper {
                 employee.getQualifications(),
                 employee.getLanguages(),
                 employee.getUnavailabilitySlots().stream()
-                        .map(SlotMapper::toUnavailabilitySlotDto)
+                        .map(TimeSlotMapper::toUnavailabilitySlotDto)
                         .toList()
         );
     }
@@ -50,7 +50,7 @@ public class EmployeeMapper {
         dto.qualifications().forEach(employee::addQualification);
         dto.languages().forEach(employee::addLanguage);
         dto.unavailabilitySlots().stream()
-                .map(SlotMapper::fromUnavailabilitySlotDto)
+                .map(TimeSlotMapper::fromUnavailabilitySlotDto)
                 .forEach(employee::addUnavailabilitySlot);
 
         return employee;

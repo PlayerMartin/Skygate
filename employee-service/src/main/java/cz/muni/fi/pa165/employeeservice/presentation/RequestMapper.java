@@ -3,6 +3,7 @@ package cz.muni.fi.pa165.employeeservice.presentation;
 import cz.muni.fi.pa165.employeeservice.application.dto.CrewRequirementsDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotDto;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotRequest;
@@ -36,10 +37,8 @@ public final class RequestMapper {
 
     public static CrewRequirementsDto toCrewRequirementsDto(CrewRequirementsRequest request) {
         return new CrewRequirementsDto(
-                request.from(),
-                request.to(),
+                new TimeSlot(request.from(), request.to()),
                 request.captainQualifications(),
-                request.copilotQualifications(),
                 request.flightAttendantQualifications(),
                 request.crewLanguages()
         );

@@ -15,7 +15,6 @@ public record CrewRequirementsRequest(
         @NotNull LocalDateTime from,
         @NotNull LocalDateTime to,
         @NotNull Set<Qualification> captainQualifications,
-        @NotNull Set<Qualification> copilotQualifications,
         @NotNull Set<Qualification> flightAttendantQualifications,
         @NotNull Set<Language> crewLanguages
 ) {

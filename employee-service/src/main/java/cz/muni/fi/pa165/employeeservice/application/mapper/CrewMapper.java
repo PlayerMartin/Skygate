@@ -1,7 +1,9 @@
 package cz.muni.fi.pa165.employeeservice.application.mapper;
 
 import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.CrewRequirementsDto;
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
+import cz.muni.fi.pa165.employeeservice.application.service.model.CrewRequirements;
 
 /**
  *
@@ -22,14 +24,10 @@ public class CrewMapper {
         );
     }
 
-    public static Crew fromCrewDto(CrewDto dto) {
-        return new Crew(
-                dto.pilots().stream()
-                        .map(EmployeeMapper::fromEmployeeSummaryDto)
-                        .toList(),
-                dto.flightAttendants().stream()
-                        .map(EmployeeMapper::fromEmployeeSummaryDto)
-                        .toList()
-        );
+    public static CrewRequirements toCrewRequirements(CrewRequirementsDto crewRequirementsDto) {
+        return new CrewRequirements(crewRequirementsDto.timeSlot(),
+                crewRequirementsDto.pilotQualifications(),
+                crewRequirementsDto.flightAttendantQualifications(),
+                crewRequirementsDto.crewLanguages());
     }
 }

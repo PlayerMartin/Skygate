@@ -16,8 +16,8 @@ import java.util.List;
 public class EmployeeService {
     private final EmployeeRepository employeeRepository;
 
-    public EmployeeService(EmployeeRepository employeeRepository1) {
-        this.employeeRepository = employeeRepository1;
+    public EmployeeService(EmployeeRepository employeeRepository) {
+        this.employeeRepository = employeeRepository;
     }
 
     public Employee getById(Integer employeeId) {
@@ -51,7 +51,7 @@ public class EmployeeService {
             throw new EmployeeNotFoundException(employeeId);
         }
     }
-
+    // TODO: add logic that if timeslot.reason == active
     public Employee addUnavailabilitySlot(Integer employeeId, TimeSlot slot) {
         Employee employee = getById(employeeId);
         employee.addUnavailabilitySlot(slot);

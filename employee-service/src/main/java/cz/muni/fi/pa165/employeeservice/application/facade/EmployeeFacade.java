@@ -9,7 +9,7 @@ import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotDto;
 import cz.muni.fi.pa165.employeeservice.application.mapper.CrewMapper;
 import cz.muni.fi.pa165.employeeservice.application.mapper.EmployeeMapper;
-import cz.muni.fi.pa165.employeeservice.application.mapper.SlotMapper;
+import cz.muni.fi.pa165.employeeservice.application.mapper.TimeSlotMapper;
 import cz.muni.fi.pa165.employeeservice.application.service.EmployeeService;
 import cz.muni.fi.pa165.employeeservice.application.service.PlanningService;
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
@@ -58,30 +58,19 @@ public class EmployeeFacade {
     }
 
     public EmployeeDetailDto addUnavailabilitySlot(Integer employeeId, TimeSlotDto dto) {
-        TimeSlot slot = SlotMapper.fromUnavailabilitySlotDto(dto);
+        TimeSlot slot = TimeSlotMapper.fromUnavailabilitySlotDto(dto);
         Employee updated = employeeService.addUnavailabilitySlot(employeeId, slot);
         return EmployeeMapper.toEmployeeDetailDto(updated);
     }
 
     public CrewDto findEligibleCrew(CrewRequirementsDto requirementsDto) {
-        Crew crew = planningService.findEligibleCrew(
-                requirementsDto.from(),
-                requirementsDto.to(),
-                requirementsDto.captainQualifications(),
-                requirementsDto.flightAttendantQualifications(),
-                requirementsDto.crewLanguages()
-        );
-
+        Crew crew = planningService.findEligibleCrew(CrewMapper.toCrewRequirements(requirementsDto));
         return CrewMapper.toCrewDto(crew);
     }
 
     public AvailabilityCheckDto checkAvailability(Integer employeeId, TimeSlotDto dto) {
-        boolean available = planningService.isAvailableInInterval(
-                employeeId,
-                dto.from(),
-                dto.to()
-        );
-
+        boolean available = planningService.isAvailableInInterval(employeeId,
+                TimeSlotMapper.fromUnavailabilitySlotDto(dto));
         return new AvailabilityCheckDto(available);
     }
 }
