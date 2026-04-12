@@ -1,16 +1,21 @@
 package cz.muni.fi.pa165.airportservice.domain.model;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.ZoneId;
 import java.util.Objects;
 
+@Getter
+@Setter
 public class Airport {
-    private final Integer id;
-    private final String country;
-    private final String city;
-    private final String airportCode;
-    private final ZoneId timeZone;
-    private final int xCoordinate;
-    private final int yCoordinate;
+    private Integer id;
+    private String country;
+    private String city;
+    private String airportCode;
+    private ZoneId timeZone;
+    private int xCoordinate;
+    private int yCoordinate;
 
     public Airport(
             Integer id,
@@ -28,34 +33,6 @@ public class Airport {
         this.timeZone = Objects.requireNonNull(timeZone, "timeZone must not be null");
         this.xCoordinate = xCoordinate;
         this.yCoordinate = yCoordinate;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public String getCountry() {
-        return country;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public String getAirportCode() {
-        return airportCode;
-    }
-
-    public ZoneId getTimeZone() {
-        return timeZone;
-    }
-
-    public int getXCoordinate() {
-        return xCoordinate;
-    }
-
-    public int getYCoordinate() {
-        return yCoordinate;
     }
 
     private static String requireText(String value, String fieldName) {
