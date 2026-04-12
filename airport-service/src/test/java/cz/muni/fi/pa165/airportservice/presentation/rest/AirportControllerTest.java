@@ -128,7 +128,7 @@ class AirportControllerTest {
         when(airportFacade.create(any(CreateAirportDto.class))).thenReturn(BRQ_DTO);
 
         CreateAirportRequest request = new CreateAirportRequest(
-                null, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
+                "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
         );
 
         String responseJson = mockMvc.perform(post("/api/airports")
