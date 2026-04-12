@@ -5,6 +5,7 @@ import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
 import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.facade.AirportFacade;
+import cz.muni.fi.pa165.airportservice.presentation.rest.requests.CreateAirportRequest;
 import cz.muni.fi.pa165.airportservice.util.ObjectConverter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,27 +22,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(AirportController.class)
 class AirportControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @MockitoBean
-    private AirportFacade airportFacade;
-
     private static final AirportDto BRQ_DTO = new AirportDto(
             1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
     );
-
     private static final AirportDto VIE_DTO = new AirportDto(
             2, "Austria", "Vienna", "VIE", "Europe/Vienna", 180, 310
     );
+    @Autowired
+    private MockMvc mockMvc;
+    @MockitoBean
+    private AirportFacade airportFacade;
 
     @Test
     void getAll_airportsExist_returnsOkWithList() throws Exception {

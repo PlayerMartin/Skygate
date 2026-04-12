@@ -4,6 +4,10 @@ import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
 import cz.muni.fi.pa165.airportservice.application.facade.AirportFacade;
+import cz.muni.fi.pa165.airportservice.presentation.rest.requests.CreateAirportRequest;
+import cz.muni.fi.pa165.airportservice.presentation.rest.requests.RequestMapper;
+import cz.muni.fi.pa165.airportservice.presentation.rest.requests.UpdateAirportRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +48,7 @@ public class AirportController {
     }
 
     @PostMapping
-    public ResponseEntity<AirportDto> create(@RequestBody CreateAirportRequest request) {
+    public ResponseEntity<AirportDto> create(@Valid @RequestBody CreateAirportRequest request) {
         AirportDto created = airportFacade.create(RequestMapper.toDto(request));
 
         return ResponseEntity
@@ -53,7 +57,7 @@ public class AirportController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AirportDto> update(@PathVariable int id, @RequestBody UpdateAirportRequest request) {
+    public ResponseEntity<AirportDto> update(@PathVariable int id, @Valid @RequestBody UpdateAirportRequest request) {
         return ResponseEntity.ok(airportFacade.update(id, RequestMapper.toDto(request)));
     }
 

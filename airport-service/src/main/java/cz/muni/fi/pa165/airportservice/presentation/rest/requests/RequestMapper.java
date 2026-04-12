@@ -1,4 +1,4 @@
-package cz.muni.fi.pa165.airportservice.presentation.rest;
+package cz.muni.fi.pa165.airportservice.presentation.rest.requests;
 
 import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.UpdateAirportDto;
