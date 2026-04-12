@@ -20,7 +20,8 @@ public final class AirportMapper {
                 airport.getAirportCode(),
                 airport.getTimeZone().getId(),
                 airport.getXCoordinate(),
-                airport.getYCoordinate()
+                airport.getYCoordinate(),
+                airport.getWaitingPassengerCount()
         );
     }
 

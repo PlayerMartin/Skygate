@@ -29,10 +29,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AirportControllerTest {
 
     private static final AirportDto BRQ_DTO = new AirportDto(
-            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
+            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 4
     );
     private static final AirportDto VIE_DTO = new AirportDto(
-            2, "Austria", "Vienna", "VIE", "Europe/Vienna", 180, 310
+            2, "Austria", "Vienna", "VIE", "Europe/Vienna", 180, 310, 2
     );
     @Autowired
     private MockMvc mockMvc;
@@ -150,5 +150,41 @@ class AirportControllerTest {
 
         mockMvc.perform(delete("/api/airports/{id}", 1))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void addRandomWaitingPassengers_existingId_returnsOkWithUpdatedAirport() throws Exception {
+        AirportDto updatedAirport = new AirportDto(
+                1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 9
+        );
+        when(airportFacade.addRandomWaitingPassengers(1)).thenReturn(updatedAirport);
+
+        String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/add-random", 1)
+                        .accept(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        AirportDto response = ObjectConverter.convertJsonToObject(responseJson, AirportDto.class);
+
+        assertThat(response).isEqualTo(updatedAirport);
+    }
+
+    @Test
+    void resetWaitingPassengers_existingId_returnsOkWithUpdatedAirport() throws Exception {
+        AirportDto updatedAirport = new AirportDto(
+                1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 0
+        );
+        when(airportFacade.resetWaitingPassengers(1)).thenReturn(updatedAirport);
+
+        String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/reset", 1)
+                        .accept(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        AirportDto response = ObjectConverter.convertJsonToObject(responseJson, AirportDto.class);
+
+        assertThat(response).isEqualTo(updatedAirport);
     }
 }

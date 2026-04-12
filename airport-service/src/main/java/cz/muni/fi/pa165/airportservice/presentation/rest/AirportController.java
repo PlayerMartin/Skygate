@@ -61,6 +61,16 @@ public class AirportController {
         return ResponseEntity.ok(airportFacade.update(id, RequestMapper.toDto(request)));
     }
 
+    @PatchMapping("/{id}/waiting-passengers/add-random")
+    public ResponseEntity<AirportDto> addRandomWaitingPassengers(@PathVariable int id) {
+        return ResponseEntity.ok(airportFacade.addRandomWaitingPassengers(id));
+    }
+
+    @PatchMapping("/{id}/waiting-passengers/reset")
+    public ResponseEntity<AirportDto> resetWaitingPassengers(@PathVariable int id) {
+        return ResponseEntity.ok(airportFacade.resetWaitingPassengers(id));
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable int id) {

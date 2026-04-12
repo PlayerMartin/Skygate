@@ -28,7 +28,7 @@ class AirportFacadeTest {
     private AirportFacade airportFacade;
 
     private static final AirportDto BRQ_DTO = new AirportDto(
-            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
+            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 4
     );
     private static final CreateAirportDto CREATE_BRQ_DTO = new CreateAirportDto(
             "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
@@ -104,5 +104,25 @@ class AirportFacadeTest {
 
         assertThat(result).isEqualTo(localTimeDto);
         verify(airportService).getLocalTime(1);
+    }
+
+    @Test
+    void addRandomWaitingPassengers_delegatesToService() {
+        when(airportService.addRandomWaitingPassengers(1)).thenReturn(BRQ_DTO);
+
+        AirportDto result = airportFacade.addRandomWaitingPassengers(1);
+
+        assertThat(result).isEqualTo(BRQ_DTO);
+        verify(airportService).addRandomWaitingPassengers(1);
+    }
+
+    @Test
+    void resetWaitingPassengers_delegatesToService() {
+        when(airportService.resetWaitingPassengers(1)).thenReturn(BRQ_DTO);
+
+        AirportDto result = airportFacade.resetWaitingPassengers(1);
+
+        assertThat(result).isEqualTo(BRQ_DTO);
+        verify(airportService).resetWaitingPassengers(1);
     }
 }

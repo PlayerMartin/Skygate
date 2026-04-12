@@ -83,6 +83,7 @@ class AirportServiceTest {
 
     @Test
     void update_validAirport_returnsUpdatedDto() {
+        when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
         when(airportRepository.update(any(Integer.class), any(Airport.class))).thenReturn(BRQ);
 
         AirportDto result = airportService.update(1,
@@ -153,5 +154,40 @@ class AirportServiceTest {
         assertThatThrownBy(() -> airportService.getLocalTime(99))
                 .isInstanceOf(AirportNotFoundException.class)
                 .hasMessageContaining("99");
+    }
+
+    @Test
+    void update_preservesWaitingPassengerCount() {
+        BRQ.setWaitingPassengerCount(6);
+        when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
+        when(airportRepository.update(any(Integer.class), any(Airport.class))).thenAnswer(invocation -> invocation.getArgument(1));
+
+        AirportDto result = airportService.update(1,
+                new UpdateAirportDto(1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
+        );
+
+        assertThat(result.waitingPassengerCount()).isEqualTo(6);
+    }
+
+    @Test
+    void addRandomWaitingPassengers_airportFound_increasesCountByOneToTen() {
+        BRQ.setWaitingPassengerCount(5);
+        when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
+        when(airportRepository.update(any(Integer.class), any(Airport.class))).thenAnswer(invocation -> invocation.getArgument(1));
+
+        AirportDto result = airportService.addRandomWaitingPassengers(1);
+
+        assertThat(result.waitingPassengerCount()).isBetween(6, 15);
+    }
+
+    @Test
+    void resetWaitingPassengers_airportFound_setsCountToZero() {
+        BRQ.setWaitingPassengerCount(8);
+        when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
+        when(airportRepository.update(any(Integer.class), any(Airport.class))).thenAnswer(invocation -> invocation.getArgument(1));
+
+        AirportDto result = airportService.resetWaitingPassengers(1);
+
+        assertThat(result.waitingPassengerCount()).isZero();
     }
 }

@@ -16,6 +16,7 @@ public class Airport {
     private ZoneId timeZone;
     private int xCoordinate;
     private int yCoordinate;
+    private int waitingPassengerCount;
 
     public Airport(
             Integer id,
@@ -33,6 +34,7 @@ public class Airport {
         this.timeZone = Objects.requireNonNull(timeZone, "timeZone must not be null");
         this.xCoordinate = xCoordinate;
         this.yCoordinate = yCoordinate;
+        this.waitingPassengerCount = 0;
     }
 
     private static String requireText(String value, String fieldName) {

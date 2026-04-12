@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class AirportService {
@@ -23,9 +24,10 @@ public class AirportService {
     }
 
     public AirportDto update(int id, UpdateAirportDto airportDto) {
-        return AirportMapper.toDto(airportRepository.update(id, AirportMapper.toDomain(airportDto)));
-
-
+        Airport existingAirport = getAirportByIdOrThrow(id);
+        Airport airportToUpdate = AirportMapper.toDomain(airportDto);
+        airportToUpdate.setWaitingPassengerCount(existingAirport.getWaitingPassengerCount());
+        return AirportMapper.toDto(airportRepository.update(id, airportToUpdate));
     }
 
     public void delete(int id) {
@@ -37,9 +39,7 @@ public class AirportService {
     }
 
     public AirportDto getById(int id) {
-        return airportRepository.getById(id)
-                .map(AirportMapper::toDto)
-                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + id + " does not exist"));
+        return AirportMapper.toDto(getAirportByIdOrThrow(id));
     }
 
     public AirportDistanceDto getDistanceBetween(int fromAirportId, int toAirportId) {
@@ -57,8 +57,7 @@ public class AirportService {
     }
 
     public AirportLocalTimeDto getLocalTime(int id) {
-        Airport airport = airportRepository.getById(id)
-                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + id + " does not exist"));
+        Airport airport = getAirportByIdOrThrow(id);
 
         ZonedDateTime localTime = ZonedDateTime.now(airport.getTimeZone());
 
@@ -68,5 +67,25 @@ public class AirportService {
                 airport.getTimeZone().getId(),
                 localTime.toString()
         );
+    }
+
+    public AirportDto addRandomWaitingPassengers(int id) {
+        Airport airport = getAirportByIdOrThrow(id);
+        int passengersToAdd = ThreadLocalRandom.current().nextInt(1, 11);
+        airport.setWaitingPassengerCount(airport.getWaitingPassengerCount() + passengersToAdd);
+
+        return AirportMapper.toDto(airportRepository.update(id, airport));
+    }
+
+    public AirportDto resetWaitingPassengers(int id) {
+        Airport airport = getAirportByIdOrThrow(id);
+        airport.setWaitingPassengerCount(0);
+
+        return AirportMapper.toDto(airportRepository.update(id, airport));
+    }
+
+    private Airport getAirportByIdOrThrow(int id) {
+        return airportRepository.getById(id)
+                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + id + " does not exist"));
     }
 }
