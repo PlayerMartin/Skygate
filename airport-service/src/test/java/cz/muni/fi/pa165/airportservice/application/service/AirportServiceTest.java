@@ -1,10 +1,7 @@
 package cz.muni.fi.pa165.airportservice.application.service;
 
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
-import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
-import cz.muni.fi.pa165.airportservice.application.dto.UpdateAirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.*;
+import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
 import org.junit.jupiter.api.Test;
@@ -26,21 +23,18 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class AirportServiceTest {
 
-    @Mock
-    private AirportRepository airportRepository;
-
-    @InjectMocks
-    private AirportService airportService;
-
     private static final Airport BRQ = new Airport(
             1, "Czech Republic", "Brno", "BRQ",
             ZoneId.of("Europe/Prague"), 120, 340
     );
-
     private static final Airport VIE = new Airport(
             2, "Austria", "Vienna", "VIE",
             ZoneId.of("Europe/Vienna"), 180, 310
     );
+    @Mock
+    private AirportRepository airportRepository;
+    @InjectMocks
+    private AirportService airportService;
 
     // CRUD
 
@@ -83,7 +77,7 @@ class AirportServiceTest {
         when(airportRepository.getById(99)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> airportService.getById(99))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(AirportNotFoundException.class)
                 .hasMessageContaining("99");
     }
 
@@ -107,7 +101,7 @@ class AirportServiceTest {
     }
 
     // Non-CRUD
-    
+
     @Test
     void getDistanceBetween_bothExist_returnsCorrectDistance() {
         when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
@@ -126,7 +120,7 @@ class AirportServiceTest {
         when(airportRepository.getById(99)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> airportService.getDistanceBetween(99, 2))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(AirportNotFoundException.class)
                 .hasMessageContaining("99");
     }
 
@@ -136,7 +130,7 @@ class AirportServiceTest {
         when(airportRepository.getById(99)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> airportService.getDistanceBetween(1, 99))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(AirportNotFoundException.class)
                 .hasMessageContaining("99");
     }
 
@@ -157,7 +151,7 @@ class AirportServiceTest {
         when(airportRepository.getById(99)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> airportService.getLocalTime(99))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(AirportNotFoundException.class)
                 .hasMessageContaining("99");
     }
 }

@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.airportservice.infrastructure.persistence;
 
+import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
 import org.springframework.stereotype.Repository;
@@ -37,7 +38,7 @@ public class InMemoryAirportRepository implements AirportRepository {
     @Override
     public Airport update(int id, Airport airport) {
         if (!airports.containsKey(id)) {
-            throw new IllegalArgumentException("Airport with id " + id + " does not exist");
+            throw new AirportNotFoundException("Airport with id " + id + " does not exist");
         }
 
         if (airport.getId() == null) {
@@ -55,7 +56,10 @@ public class InMemoryAirportRepository implements AirportRepository {
 
     @Override
     public void delete(int id) {
-        airports.remove(id);
+        Airport removedAirport = airports.remove(id);
+        if (removedAirport == null) {
+            throw new AirportNotFoundException("Airport with id " + id + " does not exist");
+        }
     }
 
     @Override

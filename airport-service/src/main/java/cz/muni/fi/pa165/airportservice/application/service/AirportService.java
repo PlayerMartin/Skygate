@@ -1,6 +1,7 @@
 package cz.muni.fi.pa165.airportservice.application.service;
 
 import cz.muni.fi.pa165.airportservice.application.dto.*;
+import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
 import cz.muni.fi.pa165.airportservice.application.mapper.AirportMapper;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
@@ -38,14 +39,14 @@ public class AirportService {
     public AirportDto getById(int id) {
         return airportRepository.getById(id)
                 .map(AirportMapper::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Airport with id " + id + " does not exist"));
+                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + id + " does not exist"));
     }
 
     public AirportDistanceDto getDistanceBetween(int fromAirportId, int toAirportId) {
         Airport fromAirport = airportRepository.getById(fromAirportId)
-                .orElseThrow(() -> new IllegalArgumentException("Airport with id " + fromAirportId + " does not exist"));
+                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + fromAirportId + " does not exist"));
         Airport toAirport = airportRepository.getById(toAirportId)
-                .orElseThrow(() -> new IllegalArgumentException("Airport with id " + toAirportId + " does not exist"));
+                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + toAirportId + " does not exist"));
 
         double distance = Math.hypot(
                 fromAirport.getXCoordinate() - toAirport.getXCoordinate(),
@@ -57,7 +58,7 @@ public class AirportService {
 
     public AirportLocalTimeDto getLocalTime(int id) {
         Airport airport = airportRepository.getById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Airport with id " + id + " does not exist"));
+                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + id + " does not exist"));
 
         ZonedDateTime localTime = ZonedDateTime.now(airport.getTimeZone());
 
