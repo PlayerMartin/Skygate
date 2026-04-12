@@ -54,4 +54,20 @@ public class Airport {
 
         return value;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Airport airport)) return false;
+        return xCoordinate == airport.xCoordinate &&
+                yCoordinate == airport.yCoordinate &&
+                Objects.equals(country, airport.country) &&
+                Objects.equals(city, airport.city) &&
+                Objects.equals(airportCode, airport.airportCode) &&
+                Objects.equals(timeZone, airport.timeZone);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(country, city, airportCode, timeZone, xCoordinate, yCoordinate);
+    }
 }
