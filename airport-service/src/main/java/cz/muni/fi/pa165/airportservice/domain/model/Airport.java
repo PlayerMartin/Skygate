@@ -1,5 +1,14 @@
 package cz.muni.fi.pa165.airportservice.domain.model;
 
+import cz.muni.fi.pa165.airportservice.infrastructure.persistence.ZoneIdAttributeConverter;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,15 +17,42 @@ import java.util.Objects;
 
 @Getter
 @Setter
+@Entity
+@Table(
+        name = "airports",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_airports_airport_code", columnNames = "airport_code")
+        }
+)
 public class Airport {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @Column(nullable = false)
     private String country;
+
+    @Column(nullable = false)
     private String city;
+
+    @Column(name = "airport_code", nullable = false, length = 3)
     private String airportCode;
+
+    @Convert(converter = ZoneIdAttributeConverter.class)
+    @Column(name = "time_zone", nullable = false)
     private ZoneId timeZone;
+
+    @Column(name = "x_coordinate", nullable = false)
     private int xCoordinate;
+
+    @Column(name = "y_coordinate", nullable = false)
     private int yCoordinate;
+
+    @Column(name = "waiting_passenger_count", nullable = false)
     private int waitingPassengerCount;
+
+    protected Airport() {
+    }
 
     public Airport(
             Integer id,
@@ -30,7 +66,7 @@ public class Airport {
         this.id = requirePositiveIfPresent(id, "id");
         this.country = requireText(country, "country");
         this.city = requireText(city, "city");
-        this.airportCode = requireText(airportCode, "airportCode").toUpperCase();
+        this.airportCode = normalizeAirportCode(airportCode);
         this.timeZone = Objects.requireNonNull(timeZone, "timeZone must not be null");
         this.xCoordinate = xCoordinate;
         this.yCoordinate = yCoordinate;
@@ -55,6 +91,14 @@ public class Airport {
         }
 
         return value;
+    }
+
+    public void setAirportCode(String airportCode) {
+        this.airportCode = normalizeAirportCode(airportCode);
+    }
+
+    private static String normalizeAirportCode(String airportCode) {
+        return requireText(airportCode, "airportCode").toUpperCase();
     }
 
     @Override
