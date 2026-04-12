@@ -1,8 +1,6 @@
 package cz.muni.fi.pa165.airportservice.application.service;
 
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
+import cz.muni.fi.pa165.airportservice.application.dto.*;
 import cz.muni.fi.pa165.airportservice.application.mapper.AirportMapper;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
@@ -19,12 +17,14 @@ public class AirportService {
         this.airportRepository = airportRepository;
     }
 
-    public AirportDto create(AirportDto airportDto) {
+    public AirportDto create(CreateAirportDto airportDto) {
         return AirportMapper.toDto(airportRepository.create(AirportMapper.toDomain(airportDto)));
     }
 
-    public AirportDto update(int id, AirportDto airportDto) {
+    public AirportDto update(int id, UpdateAirportDto airportDto) {
         return AirportMapper.toDto(airportRepository.update(id, AirportMapper.toDomain(airportDto)));
+
+
     }
 
     public void delete(int id) {

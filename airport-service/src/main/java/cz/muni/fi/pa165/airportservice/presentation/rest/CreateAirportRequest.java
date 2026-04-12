@@ -1,6 +1,6 @@
 package cz.muni.fi.pa165.airportservice.presentation.rest;
 
-public record AirportRequest(
+public record CreateAirportRequest(
         Integer id,
         String country,
         String city,

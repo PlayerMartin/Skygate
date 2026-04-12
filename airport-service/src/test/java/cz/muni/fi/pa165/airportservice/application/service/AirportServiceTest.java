@@ -3,6 +3,8 @@ package cz.muni.fi.pa165.airportservice.application.service;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
+import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.UpdateAirportDto;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
 import org.junit.jupiter.api.Test;
@@ -47,7 +49,7 @@ class AirportServiceTest {
         when(airportRepository.create(any(Airport.class))).thenReturn(BRQ);
 
         AirportDto result = airportService.create(
-                new AirportDto(null, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
+                new CreateAirportDto("Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
         );
 
         assertThat(result.id()).isEqualTo(1);
@@ -90,7 +92,7 @@ class AirportServiceTest {
         when(airportRepository.update(any(Integer.class), any(Airport.class))).thenReturn(BRQ);
 
         AirportDto result = airportService.update(1,
-                new AirportDto(1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
+                new UpdateAirportDto(1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
         );
 
         assertThat(result.airportCode()).isEqualTo("BRQ");

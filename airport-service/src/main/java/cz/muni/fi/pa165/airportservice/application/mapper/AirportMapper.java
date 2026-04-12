@@ -1,6 +1,8 @@
 package cz.muni.fi.pa165.airportservice.application.mapper;
 
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.UpdateAirportDto;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 
 import java.time.ZoneId;
@@ -22,9 +24,21 @@ public final class AirportMapper {
         );
     }
 
-    public static Airport toDomain(AirportDto airportDto) {
+    public static Airport toDomain(UpdateAirportDto airportDto) {
         return new Airport(
                 airportDto.id(),
+                airportDto.country(),
+                airportDto.city(),
+                airportDto.airportCode(),
+                ZoneId.of(airportDto.timeZone()),
+                airportDto.xCoordinate(),
+                airportDto.yCoordinate()
+        );
+    }
+
+    public static Airport toDomain(CreateAirportDto airportDto) {
+        return new Airport(
+                null,
                 airportDto.country(),
                 airportDto.city(),
                 airportDto.airportCode(),

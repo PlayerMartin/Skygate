@@ -54,13 +54,13 @@ public class AirportController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AirportDto create(@RequestBody AirportRequest request) {
-        return airportFacade.create(toDto(request));
+    public AirportDto create(@RequestBody CreateAirportRequest request) {
+        return airportFacade.create(RequestMapper.toDto(request));
     }
 
     @PutMapping("/{id}")
-    public AirportDto update(@PathVariable int id, @RequestBody AirportRequest request) {
-        return airportFacade.update(id, toDto(request));
+    public AirportDto update(@PathVariable int id, @RequestBody UpdateAirportRequest request) {
+        return airportFacade.update(id, RequestMapper.toDto(request));
     }
 
     @DeleteMapping("/{id}")
@@ -73,17 +73,5 @@ public class AirportController {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> handleIllegalArgument(IllegalArgumentException exception) {
         return Map.of("error", exception.getMessage());
-    }
-
-    private AirportDto toDto(AirportRequest request) {
-        return new AirportDto(
-                request.id(),
-                request.country(),
-                request.city(),
-                request.airportCode(),
-                request.timeZone(),
-                request.xCoordinate(),
-                request.yCoordinate()
-        );
     }
 }

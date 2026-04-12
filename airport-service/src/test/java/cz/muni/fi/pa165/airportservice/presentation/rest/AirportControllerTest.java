@@ -3,6 +3,7 @@ package cz.muni.fi.pa165.airportservice.presentation.rest;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
+import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.facade.AirportFacade;
 import cz.muni.fi.pa165.airportservice.util.ObjectConverter;
 import org.junit.jupiter.api.Test;
@@ -128,9 +129,9 @@ class AirportControllerTest {
 
     @Test
     void create_validRequest_returnsCreated() throws Exception {
-        when(airportFacade.create(any(AirportDto.class))).thenReturn(BRQ_DTO);
+        when(airportFacade.create(any(CreateAirportDto.class))).thenReturn(BRQ_DTO);
 
-        AirportRequest request = new AirportRequest(
+        CreateAirportRequest request = new CreateAirportRequest(
                 null, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
         );
 
