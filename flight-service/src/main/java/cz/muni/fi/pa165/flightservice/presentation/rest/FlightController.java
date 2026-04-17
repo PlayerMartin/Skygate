@@ -95,15 +95,15 @@ public class FlightController {
     }
 
     @PatchMapping("/{id}/captain")
-    public ResponseEntity<FlightDTO> setCaptain(@PathVariable int id, @RequestParam int captainId) {
-        return flightFacade.setCaptain(id, captainId)
+    public ResponseEntity<FlightDTO> setPilot(@PathVariable int id, @RequestParam int pilotId) {
+        return flightFacade.setPilot(id, pilotId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PatchMapping("/{id}/first-officer")
-    public ResponseEntity<FlightDTO> setFirstOfficer(@PathVariable int id, @RequestParam int firstOfficerId) {
-        return flightFacade.setFirstOfficer(id, firstOfficerId)
+    public ResponseEntity<FlightDTO> setCoPilot(@PathVariable int id, @RequestParam int coPilotId) {
+        return flightFacade.setCoPilot(id, coPilotId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
