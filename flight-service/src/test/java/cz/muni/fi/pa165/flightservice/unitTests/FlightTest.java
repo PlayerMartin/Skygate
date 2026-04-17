@@ -29,9 +29,10 @@ class FlightTest {
                         "A10",
                         FlightTestData.SCHEDULED_ARRIVAL,
                         FlightTestData.SCHEDULED_DEPARTURE,
-                        100
-                )
-        );
+                        100,
+                        101,
+                        102,
+                        java.util.List.of()));
 
         assertEquals("Arrival must be after departure", ex.getMessage());
     }
@@ -74,13 +75,13 @@ class FlightTest {
     }
 
     @Test
-    void addEmployee_duplicateCrewId_keepsOnlySingleEntry() {
+    void addCabinCrew_duplicateCrewId_keepsOnlySingleEntry() {
         Flight flight = FlightTestData.scheduledFlight();
 
-        flight.addEmployee(9);
-        flight.addEmployee(9);
+        flight.addCabinCrew(9);
+        flight.addCabinCrew(9);
 
-        assertEquals(List.of(9), flight.getEmployeeIds());
+        assertEquals(List.of(103, 104, 9), flight.getCabinCrewIds());
     }
 
     @Test
