@@ -107,13 +107,13 @@ class AirportFacadeTest {
     }
 
     @Test
-    void addRandomWaitingPassengers_delegatesToService() {
-        when(airportService.addRandomWaitingPassengers(1)).thenReturn(BRQ_DTO);
+    void addWaitingPassengers_delegatesToService() {
+        when(airportService.addWaitingPassengers(1, 4)).thenReturn(BRQ_DTO);
 
-        AirportDto result = airportFacade.addRandomWaitingPassengers(1);
+        AirportDto result = airportFacade.addWaitingPassengers(1, 4);
 
         assertThat(result).isEqualTo(BRQ_DTO);
-        verify(airportService).addRandomWaitingPassengers(1);
+        verify(airportService).addWaitingPassengers(1, 4);
     }
 
     @Test

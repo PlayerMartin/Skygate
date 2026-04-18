@@ -61,9 +61,9 @@ public class AirportController {
         return ResponseEntity.ok(airportFacade.update(id, RequestMapper.toDto(request)));
     }
 
-    @PatchMapping("/{id}/waiting-passengers/add-random")
-    public ResponseEntity<AirportDto> addRandomWaitingPassengers(@PathVariable int id) {
-        return ResponseEntity.ok(airportFacade.addRandomWaitingPassengers(id));
+    @PatchMapping("/{id}/waiting-passengers/add")
+    public ResponseEntity<AirportDto> addWaitingPassengers(@PathVariable int id, @RequestParam int n) {
+        return ResponseEntity.ok(airportFacade.addWaitingPassengers(id, n));
     }
 
     @PatchMapping("/{id}/waiting-passengers/reset")

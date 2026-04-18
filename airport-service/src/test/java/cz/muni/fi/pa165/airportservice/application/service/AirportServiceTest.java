@@ -170,14 +170,14 @@ class AirportServiceTest {
     }
 
     @Test
-    void addRandomWaitingPassengers_airportFound_increasesCountByOneToTen() {
+    void addWaitingPassengers_airportFound_increasesCountByRequestedAmount() {
         BRQ.setWaitingPassengerCount(5);
         when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
         when(airportRepository.update(any(Integer.class), any(Airport.class))).thenAnswer(invocation -> invocation.getArgument(1));
 
-        AirportDto result = airportService.addRandomWaitingPassengers(1);
+        AirportDto result = airportService.addWaitingPassengers(1, 4);
 
-        assertThat(result.waitingPassengerCount()).isBetween(6, 15);
+        assertThat(result.waitingPassengerCount()).isEqualTo(9);
     }
 
     @Test

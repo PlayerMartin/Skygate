@@ -42,8 +42,8 @@ public class AirportFacade {
         return airportService.getLocalTime(id);
     }
 
-    public AirportDto addRandomWaitingPassengers(int id) {
-        return airportService.addRandomWaitingPassengers(id);
+    public AirportDto addWaitingPassengers(int id, int n) {
+        return airportService.addWaitingPassengers(id, n);
     }
 
     public AirportDto resetWaitingPassengers(int id) {

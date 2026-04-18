@@ -153,13 +153,14 @@ class AirportControllerTest {
     }
 
     @Test
-    void addRandomWaitingPassengers_existingId_returnsOkWithUpdatedAirport() throws Exception {
+    void addWaitingPassengers_existingId_returnsOkWithUpdatedAirport() throws Exception {
         AirportDto updatedAirport = new AirportDto(
                 1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 9
         );
-        when(airportFacade.addRandomWaitingPassengers(1)).thenReturn(updatedAirport);
+        when(airportFacade.addWaitingPassengers(1, 4)).thenReturn(updatedAirport);
 
-        String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/add-random", 1)
+        String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/add", 1)
+                        .param("n", "4")
                         .accept(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
                 .andReturn()

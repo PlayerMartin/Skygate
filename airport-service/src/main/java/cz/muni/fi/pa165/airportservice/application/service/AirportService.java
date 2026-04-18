@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class AirportService {
@@ -69,10 +68,9 @@ public class AirportService {
         );
     }
 
-    public AirportDto addRandomWaitingPassengers(int id) {
+    public AirportDto addWaitingPassengers(int id, int n) {
         Airport airport = getAirportByIdOrThrow(id);
-        int passengersToAdd = ThreadLocalRandom.current().nextInt(1, 11);
-        airport.setWaitingPassengerCount(airport.getWaitingPassengerCount() + passengersToAdd);
+        airport.setWaitingPassengerCount(airport.getWaitingPassengerCount() + n);
 
         return AirportMapper.toDto(airportRepository.update(id, airport));
     }
