@@ -3,8 +3,10 @@ package cz.muni.fi.pa165.airportservice.application.service;
 import cz.muni.fi.pa165.airportservice.application.dto.*;
 import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
 import cz.muni.fi.pa165.airportservice.application.mapper.AirportMapper;
+import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublisher;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
+import cz.muni.fi.pa165.shared.messaging.events.AirportCreatedEvent;
 import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
@@ -13,13 +15,24 @@ import java.util.List;
 @Service
 public class AirportService {
     private final AirportRepository airportRepository;
+    private final AirportEventPublisher publisher;
 
-    public AirportService(AirportRepository airportRepository) {
+    public AirportService(AirportRepository airportRepository, AirportEventPublisher publisher) {
         this.airportRepository = airportRepository;
+        this.publisher = publisher;
     }
 
     public AirportDto create(CreateAirportDto airportDto) {
-        return AirportMapper.toDto(airportRepository.create(AirportMapper.toDomain(airportDto)));
+        var airport = airportRepository.create(AirportMapper.toDomain(airportDto));
+        publisher.publishAirportCreatedEvent(
+                new AirportCreatedEvent(
+                        airport.getId(),
+                        airport.getAirportCode(),
+                        airport.getCity(),
+                        airport.getCountry()
+                )
+        );
+        return AirportMapper.toDto(airport);
     }
 
     public AirportDto update(int id, UpdateAirportDto airportDto) {
