@@ -70,7 +70,7 @@ class FlightControllerTest {
 
         mockMvc.perform(post("/api/flights")
                 .contentType(APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(FlightTestData.createDto())))
+                .content(objectMapper.writeValueAsString(FlightTestData.createRequest())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(42))
                 .andExpect(jsonPath("$.originId").value(1))
@@ -91,7 +91,7 @@ class FlightControllerTest {
 
         mockMvc.perform(post("/api/flights")
                 .contentType(APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(FlightTestData.createDto())))
+                .content(objectMapper.writeValueAsString(FlightTestData.createRequest())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$['Argument-Error:']").value("bad input"));
     }

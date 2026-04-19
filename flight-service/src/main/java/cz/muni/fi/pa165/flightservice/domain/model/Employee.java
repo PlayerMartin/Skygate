@@ -1,16 +1,33 @@
 package cz.muni.fi.pa165.flightservice.domain.model;
 
 
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.Objects;
 
+@Entity
 @Getter
+@Setter
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@Table(name = "employee")
 public class Employee {
-    private final int id;
-    private final String firstName;
-    private final String lastName;
-    private final Role role;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Setter(lombok.AccessLevel.NONE)
+    private int id;
+
+    @Column(name = "first_name", nullable = false)
+    private String firstName;
+
+    @Column(name = "last_name", nullable = false)
+    private String lastName;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     public Employee(int id, String firstName, String lastName, Role role) {
         Objects.requireNonNull(id, "Employee ID is required");
@@ -19,10 +36,6 @@ public class Employee {
         this.firstName = firstName;
         this.lastName = lastName;
         this.role = role;
-    }
-
-    public String getFullName() {
-        return firstName + " " + lastName;
     }
 
     @Override

@@ -4,15 +4,16 @@ import cz.muni.fi.pa165.flightservice.domain.model.Flight;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface FlightRepository {
     List<Flight> get(SearchFilter filter);
 
-    Flight get(int id);
+    Optional<Flight> get(int id);
 
-    boolean add(Flight flight);
+    Optional<Flight> create(Flight flight);
 
-    boolean update(int id, Flight flight);
+    Optional<Flight> update(Flight flight);
 
     boolean delete(int id);
 }
