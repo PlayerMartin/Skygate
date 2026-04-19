@@ -2,8 +2,10 @@ package cz.muni.fi.pa165.airportservice.application.service;
 
 import cz.muni.fi.pa165.airportservice.application.dto.*;
 import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
+import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublisher;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
+import cz.muni.fi.pa165.shared.messaging.events.AirportCreatedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,6 +19,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,6 +36,8 @@ class AirportServiceTest {
     );
     @Mock
     private AirportRepository airportRepository;
+    @Mock
+    private AirportEventPublisher publisher;
     @InjectMocks
     private AirportService airportService;
 
@@ -49,6 +54,12 @@ class AirportServiceTest {
         assertThat(result.id()).isEqualTo(1);
         assertThat(result.airportCode()).isEqualTo("BRQ");
         verify(airportRepository).create(any(Airport.class));
+        verify(publisher).publishAirportCreatedEvent(argThat((AirportCreatedEvent event) ->
+                event.airportId().equals(1)
+                        && event.airportCode().equals("BRQ")
+                        && event.city().equals("Brno")
+                        && event.country().equals("Czech Republic")
+        ));
     }
 
     @Test
