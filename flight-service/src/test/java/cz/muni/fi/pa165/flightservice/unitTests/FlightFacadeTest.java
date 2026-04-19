@@ -2,7 +2,7 @@ package cz.muni.fi.pa165.flightservice.unitTests;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightCreateDTO;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
-import cz.muni.fi.pa165.flightservice.application.facade.DefaultFlightFacade;
+import cz.muni.fi.pa165.flightservice.application.facade.FlightFacade;
 import cz.muni.fi.pa165.flightservice.application.service.FlightService;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
 import org.junit.jupiter.api.Test;
@@ -12,19 +12,21 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class DefaultFlightFacadeTest {
+class FlightFacadeTest {
 
     @Mock
     private FlightService flightService;
 
     @InjectMocks
-    private DefaultFlightFacade flightFacade;
+    private FlightFacade flightFacade;
 
     @Test
     void get_filterProvided_delegatesToService() {
@@ -41,11 +43,12 @@ class DefaultFlightFacadeTest {
     @Test
     void get_idProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.get(42)).thenReturn(expected);
+        when(flightService.get(42)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.get(42);
+        Optional<FlightDTO> result = flightFacade.get(42);
 
-        assertSame(expected, result);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
         verify(flightService).get(42);
     }
 
@@ -64,112 +67,122 @@ class DefaultFlightFacadeTest {
     @Test
     void depart_idProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.depart(42)).thenReturn(expected);
+        when(flightService.depart(42)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.depart(42);
+        Optional<FlightDTO> result = flightFacade.depart(42);
 
-        assertSame(expected, result);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
         verify(flightService).depart(42);
     }
 
     @Test
     void delay_idProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.delay(42)).thenReturn(expected);
+        when(flightService.delay(42)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.delay(42);
+        Optional<FlightDTO> result = flightFacade.delay(42);
 
-        assertSame(expected, result);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
         verify(flightService).delay(42);
     }
 
     @Test
     void complete_idProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.complete(42)).thenReturn(expected);
+        when(flightService.complete(42)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.complete(42);
+        Optional<FlightDTO> result = flightFacade.complete(42);
 
-        assertSame(expected, result);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
         verify(flightService).complete(42);
     }
 
     @Test
     void cancel_idProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.cancel(42)).thenReturn(expected);
+        when(flightService.cancel(42)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.cancel(42);
+        Optional<FlightDTO> result = flightFacade.cancel(42);
 
-        assertSame(expected, result);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
         verify(flightService).cancel(42);
     }
 
     @Test
-    void addEmployees_idsProvided_delegatesToService() {
+    void addCabinCrew_idsProvided_delegatesToService() {
         List<Integer> employeeIds = List.of(9, 10);
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.addEmployees(42, employeeIds)).thenReturn(expected);
+        when(flightService.addCabinCrew(42, employeeIds)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.addEmployees(42, employeeIds);
+        Optional<FlightDTO> result = flightFacade.addCabinCrew(42, employeeIds);
 
-        assertSame(expected, result);
-        verify(flightService).addEmployees(42, employeeIds);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
+        verify(flightService).addCabinCrew(42, employeeIds);
     }
 
     @Test
-    void removeEmployees_idsProvided_delegatesToService() {
+    void removeCabinCrew_idsProvided_delegatesToService() {
         List<Integer> employeeIds = List.of(9, 10);
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.removeEmployees(42, employeeIds)).thenReturn(expected);
+        when(flightService.removeCabinCrew(42, employeeIds)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.removeEmployees(42, employeeIds);
+        Optional<FlightDTO> result = flightFacade.removeCabinCrew(42, employeeIds);
 
-        assertSame(expected, result);
-        verify(flightService).removeEmployees(42, employeeIds);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
+        verify(flightService).removeCabinCrew(42, employeeIds);
     }
 
     @Test
     void reassignAircraft_idsProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.reassignAircraft(42, 777)).thenReturn(expected);
+        when(flightService.reassignAircraft(42, 777)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.reassignAircraft(42, 777);
+        Optional<FlightDTO> result = flightFacade.reassignAircraft(42, 777);
 
-        assertSame(expected, result);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
         verify(flightService).reassignAircraft(42, 777);
     }
 
     @Test
     void setOrigin_idsProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.setOrigin(42, 1)).thenReturn(expected);
+        when(flightService.setOrigin(42, 1)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.setOrigin(42, 1);
+        Optional<FlightDTO> result = flightFacade.setOrigin(42, 1);
 
-        assertSame(expected, result);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
         verify(flightService).setOrigin(42, 1);
     }
 
     @Test
     void setDestination_idsProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.setDestination(42, 2)).thenReturn(expected);
+        when(flightService.setDestination(42, 2)).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.setDestination(42, 2);
+        Optional<FlightDTO> result = flightFacade.setDestination(42, 2);
 
-        assertSame(expected, result);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
         verify(flightService).setDestination(42, 2);
     }
 
     @Test
     void setGateCode_valueProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.setGateCode(42, "B12")).thenReturn(expected);
+        when(flightService.setGateCode(42, "B12")).thenReturn(Optional.of(expected));
 
-        FlightDTO result = flightFacade.setGateCode(42, "B12");
+        Optional<FlightDTO> result = flightFacade.setGateCode(42, "B12");
 
-        assertSame(expected, result);
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
         verify(flightService).setGateCode(42, "B12");
     }
 

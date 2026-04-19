@@ -11,8 +11,10 @@ import java.util.*;
 @Getter
 public class Flight {
     @Getter(lombok.AccessLevel.NONE)
-    private final List<Integer> employeeIds = new ArrayList<>();
+    private final List<Integer> cabinCrewIds = new ArrayList<>();
     private int id;
+    private int captainId;
+    private int firstOfficerId;
     private Airport origin;
     private Airport destination;
     private String gateCode;
@@ -31,7 +33,10 @@ public class Flight {
             String gateCode,
             Instant scheduledDeparture,
             Instant scheduledArrival,
-            int aircraftId
+            int aircraftId,
+            int captainId,
+            int firstOfficerId,
+            List<Integer> cabinCrewIds
     ) {
         Objects.requireNonNull(origin, "Origin airport is required");
         Objects.requireNonNull(destination, "Destination airport is required");
@@ -42,6 +47,8 @@ public class Flight {
             throw new IllegalArgumentException("Arrival must be after departure");
 
         this.id = 0;
+        this.captainId = captainId;
+        this.firstOfficerId = firstOfficerId;
         this.origin = origin;
         this.destination = destination;
         this.gateCode = gateCode;
@@ -49,6 +56,19 @@ public class Flight {
         this.scheduledArrival = scheduledArrival;
         this.aircraftId = aircraftId;
         this.status = FlightStatus.SCHEDULED;
+        cabinCrewIds.forEach(id -> {
+            if (id != null) this.cabinCrewIds.add(id);
+        });
+    }
+
+    public void setCaptainId(int captainId) {
+        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        this.captainId = captainId;
+    }
+
+    public void setFirstOfficerId(int firstOfficerId) {
+        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        this.firstOfficerId = firstOfficerId;
     }
 
     public void depart(Instant at) {
@@ -109,16 +129,18 @@ public class Flight {
         return actualArrival.atZone(destination.getTimeZoneId());
     }
 
-    public void addEmployee(int crewId) {
-        if (!employeeIds.contains(crewId)) employeeIds.add(crewId);
+    public void addCabinCrew(int employeeId) {
+        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        if (!cabinCrewIds.contains(employeeId)) cabinCrewIds.add(employeeId);
     }
 
-    public void removeEmployee(Integer crewId) {
-        employeeIds.remove(crewId);
+    public void removeCabinCrew(Integer employeeId) {
+        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        cabinCrewIds.remove(employeeId);
     }
 
-    public List<Integer> getEmployeeIds() {
-        return Collections.unmodifiableList(employeeIds);
+    public List<Integer> getCabinCrewIds() {
+        return Collections.unmodifiableList(cabinCrewIds);
     }
 
     public void reassignAircraft(int newAircraftId) {

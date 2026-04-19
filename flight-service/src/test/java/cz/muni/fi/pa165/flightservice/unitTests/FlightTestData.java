@@ -21,11 +21,13 @@ public final class FlightTestData {
     }
 
     public static Airport prague(int id) {
-        return new Airport(id, "PRG", "Vaclav Havel Airport Prague", "Prague", "Czech Republic", ZoneId.of("Europe/Prague"));
+        return new Airport(id, "PRG", "Vaclav Havel Airport Prague", "Prague", "Czech Republic",
+                ZoneId.of("Europe/Prague"));
     }
 
     public static Airport newYork(int id) {
-        return new Airport(id, "JFK", "John F. Kennedy International Airport", "New York", "United States", ZoneId.of("America/New_York"));
+        return new Airport(id, "JFK", "John F. Kennedy International Airport", "New York", "United States",
+                ZoneId.of("America/New_York"));
     }
 
     public static Flight scheduledFlight() {
@@ -35,8 +37,10 @@ public final class FlightTestData {
                 "A10",
                 SCHEDULED_DEPARTURE,
                 SCHEDULED_ARRIVAL,
-                100
-        );
+                100,
+                101,
+                102,
+                new java.util.ArrayList<>(java.util.List.of(103, 104)));
         flight.setID(42);
         return flight;
     }
@@ -48,8 +52,10 @@ public final class FlightTestData {
                 "A10",
                 SCHEDULED_DEPARTURE,
                 SCHEDULED_ARRIVAL,
-                100
-        );
+                100,
+                101,
+                102,
+                java.util.List.of(103, 104));
     }
 
     public static FlightDTO dto() {

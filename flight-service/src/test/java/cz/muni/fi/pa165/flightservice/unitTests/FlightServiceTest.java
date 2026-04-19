@@ -1,7 +1,7 @@
 package cz.muni.fi.pa165.flightservice.unitTests;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
-import cz.muni.fi.pa165.flightservice.application.service.DefaultFlightService;
+import cz.muni.fi.pa165.flightservice.application.service.FlightService;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
 import cz.muni.fi.pa165.flightservice.domain.repository.FlightRepository;
 import cz.muni.fi.pa165.flightservice.domain.utils.FlightStatus;
@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,13 +25,13 @@ import static org.mockito.Mockito.*;
  * @author Vladimir Borek
  */
 @ExtendWith(MockitoExtension.class)
-class DefaultFlightServiceTest {
+class FlightServiceTest {
 
     @Mock
     private FlightRepository flightRepository;
 
     @InjectMocks
-    private DefaultFlightService flightService;
+    private FlightService flightService;
 
     @Test
     void get_filterProvided_returnsMappedFlights() {
@@ -46,12 +47,12 @@ class DefaultFlightServiceTest {
     }
 
     @Test
-    void get_flightMissing_returnsNull() {
+    void get_flightMissing_returnsEmpty() {
         when(flightRepository.get(42)).thenReturn(null);
 
-        FlightDTO result = flightService.get(42);
+        Optional<FlightDTO> result = flightService.get(42);
 
-        assertNull(result);
+        assertTrue(result.isEmpty());
         verify(flightRepository).get(42);
     }
 
@@ -82,20 +83,19 @@ class DefaultFlightServiceTest {
 
         IllegalStateException ex = assertThrows(
                 IllegalStateException.class,
-                () -> flightService.create(FlightTestData.createDto())
-        );
+                () -> flightService.create(FlightTestData.createDto()));
 
         assertEquals("Failed to create flight", ex.getMessage());
         verify(flightRepository).add(any(Flight.class));
     }
 
     @Test
-    void depart_flightMissing_returnsNull() {
+    void depart_flightMissing_returnsEmpty() {
         when(flightRepository.get(42)).thenReturn(null);
 
-        FlightDTO result = flightService.depart(42);
+        Optional<FlightDTO> result = flightService.depart(42);
 
-        assertNull(result);
+        assertTrue(result.isEmpty());
         verify(flightRepository).get(42);
         verify(flightRepository, never()).update(anyInt(), any(Flight.class));
     }
@@ -106,10 +106,11 @@ class DefaultFlightServiceTest {
         when(flightRepository.get(42)).thenReturn(flight);
         when(flightRepository.update(42, flight)).thenReturn(true);
 
-        FlightDTO result = flightService.depart(42);
+        Optional<FlightDTO> result = flightService.depart(42);
 
-        assertEquals(FlightStatus.IN_PROGRESS, result.getStatus());
-        assertNotNull(result.getActualDeparture());
+        assertTrue(result.isPresent());
+        assertEquals(FlightStatus.IN_PROGRESS, result.get().getStatus());
+        assertNotNull(result.get().getActualDeparture());
         verify(flightRepository).update(42, flight);
     }
 
@@ -119,9 +120,10 @@ class DefaultFlightServiceTest {
         when(flightRepository.get(42)).thenReturn(flight);
         when(flightRepository.update(42, flight)).thenReturn(true);
 
-        FlightDTO result = flightService.delay(42);
+        Optional<FlightDTO> result = flightService.delay(42);
 
-        assertEquals(FlightStatus.DELAYED, result.getStatus());
+        assertTrue(result.isPresent());
+        assertEquals(FlightStatus.DELAYED, result.get().getStatus());
         verify(flightRepository).update(42, flight);
     }
 
@@ -132,10 +134,11 @@ class DefaultFlightServiceTest {
         when(flightRepository.get(42)).thenReturn(flight);
         when(flightRepository.update(42, flight)).thenReturn(true);
 
-        FlightDTO result = flightService.complete(42);
+        Optional<FlightDTO> result = flightService.complete(42);
 
-        assertEquals(FlightStatus.COMPLETED, result.getStatus());
-        assertNotNull(result.getActualArrival());
+        assertTrue(result.isPresent());
+        assertEquals(FlightStatus.COMPLETED, result.get().getStatus());
+        assertNotNull(result.get().getActualArrival());
         verify(flightRepository).update(42, flight);
     }
 
@@ -147,8 +150,7 @@ class DefaultFlightServiceTest {
 
         IllegalStateException ex = assertThrows(
                 IllegalStateException.class,
-                () -> flightService.depart(42)
-        );
+                () -> flightService.depart(42));
 
         assertEquals("Failed to update flight", ex.getMessage());
     }
@@ -161,35 +163,36 @@ class DefaultFlightServiceTest {
 
         IllegalStateException ex = assertThrows(
                 IllegalStateException.class,
-                () -> flightService.cancel(42)
-        );
+                () -> flightService.cancel(42));
 
         assertTrue(ex.getMessage().contains("Operation not allowed"));
         verify(flightRepository, never()).update(anyInt(), any(Flight.class));
     }
 
     @Test
-    void addEmployees_flightExists_addsCrewMembersAndPersistsChanges() {
+    void addCabinCrew_flightExists_addsCrewMembersAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
         when(flightRepository.get(42)).thenReturn(flight);
         when(flightRepository.update(42, flight)).thenReturn(true);
 
-        FlightDTO result = flightService.addEmployees(42, List.of(9));
+        Optional<FlightDTO> result = flightService.addCabinCrew(42, List.of(9));
 
-        assertEquals(List.of(9), result.getCrewIds());
+        assertTrue(result.isPresent());
+        assertEquals(List.of(103, 104, 9), result.get().getCabinCrewIds());
         verify(flightRepository).update(42, flight);
     }
 
     @Test
-    void removeEmployees_flightExists_removesCrewMembersAndPersistsChanges() {
+    void removeCabinCrew_flightExists_removesCrewMembersAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
-        flight.addEmployee(9);
+        flight.addCabinCrew(9);
         when(flightRepository.get(42)).thenReturn(flight);
         when(flightRepository.update(42, flight)).thenReturn(true);
 
-        FlightDTO result = flightService.removeEmployees(42, List.of(9));
+        Optional<FlightDTO> result = flightService.removeCabinCrew(42, List.of(9, 103, 104));
 
-        assertTrue(result.getCrewIds().isEmpty());
+        assertTrue(result.isPresent());
+        assertTrue(result.get().getCabinCrewIds().isEmpty());
         verify(flightRepository).update(42, flight);
     }
 
@@ -199,9 +202,10 @@ class DefaultFlightServiceTest {
         when(flightRepository.get(42)).thenReturn(flight);
         when(flightRepository.update(42, flight)).thenReturn(true);
 
-        FlightDTO result = flightService.reassignAircraft(42, 777);
+        Optional<FlightDTO> result = flightService.reassignAircraft(42, 777);
 
-        assertEquals(777, result.getAircraftId());
+        assertTrue(result.isPresent());
+        assertEquals(777, result.get().getAircraftId());
         verify(flightRepository).update(42, flight);
     }
 
@@ -211,9 +215,10 @@ class DefaultFlightServiceTest {
         when(flightRepository.get(42)).thenReturn(flight);
         when(flightRepository.update(42, flight)).thenReturn(true);
 
-        FlightDTO result = flightService.setOrigin(42, 99);
+        Optional<FlightDTO> result = flightService.setOrigin(42, 99);
 
-        assertEquals(99, result.getOriginId());
+        assertTrue(result.isPresent());
+        assertEquals(99, result.get().getOriginId());
         verify(flightRepository).update(42, flight);
     }
 
@@ -223,9 +228,10 @@ class DefaultFlightServiceTest {
         when(flightRepository.get(42)).thenReturn(flight);
         when(flightRepository.update(42, flight)).thenReturn(true);
 
-        FlightDTO result = flightService.setDestination(42, 88);
+        Optional<FlightDTO> result = flightService.setDestination(42, 88);
 
-        assertEquals(88, result.getDestinationId());
+        assertTrue(result.isPresent());
+        assertEquals(88, result.get().getDestinationId());
         verify(flightRepository).update(42, flight);
     }
 
@@ -235,9 +241,10 @@ class DefaultFlightServiceTest {
         when(flightRepository.get(42)).thenReturn(flight);
         when(flightRepository.update(42, flight)).thenReturn(true);
 
-        FlightDTO result = flightService.setGateCode(42, "B12");
+        Optional<FlightDTO> result = flightService.setGateCode(42, "B12");
 
-        assertEquals("B12", result.getGateCode());
+        assertTrue(result.isPresent());
+        assertEquals("B12", result.get().getGateCode());
         verify(flightRepository).update(42, flight);
     }
 
