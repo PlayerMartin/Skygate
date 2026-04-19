@@ -1,8 +1,6 @@
 package cz.muni.fi.pa165.airportservice.application.facade;
 
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
+import cz.muni.fi.pa165.airportservice.application.dto.*;
 import cz.muni.fi.pa165.airportservice.application.service.AirportService;
 import org.springframework.stereotype.Component;
 
@@ -16,11 +14,11 @@ public class AirportFacade {
         this.airportService = airportService;
     }
 
-    public AirportDto create(AirportDto airportDto) {
+    public AirportDto create(CreateAirportDto airportDto) {
         return airportService.create(airportDto);
     }
 
-    public AirportDto update(int id, AirportDto airportDto) {
+    public AirportDto update(int id, UpdateAirportDto airportDto) {
         return airportService.update(id, airportDto);
     }
 
@@ -42,5 +40,13 @@ public class AirportFacade {
 
     public AirportLocalTimeDto getLocalTime(int id) {
         return airportService.getLocalTime(id);
+    }
+
+    public AirportDto addWaitingPassengers(int id, int n) {
+        return airportService.addWaitingPassengers(id, n);
+    }
+
+    public AirportDto resetWaitingPassengers(int id) {
+        return airportService.resetWaitingPassengers(id);
     }
 }

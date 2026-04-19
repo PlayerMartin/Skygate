@@ -3,6 +3,8 @@ package cz.muni.fi.pa165.airportservice.application.facade;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
+import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.UpdateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.service.AirportService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,27 +28,33 @@ class AirportFacadeTest {
     private AirportFacade airportFacade;
 
     private static final AirportDto BRQ_DTO = new AirportDto(
+            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 4
+    );
+    private static final CreateAirportDto CREATE_BRQ_DTO = new CreateAirportDto(
+            "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
+    );
+    private static final UpdateAirportDto UPDATE_BRQ_DTO = new UpdateAirportDto(
             1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
     );
 
     @Test
     void create_validDto_delegatesToService() {
-        when(airportService.create(BRQ_DTO)).thenReturn(BRQ_DTO);
+        when(airportService.create(CREATE_BRQ_DTO)).thenReturn(BRQ_DTO);
 
-        AirportDto result = airportFacade.create(BRQ_DTO);
+        AirportDto result = airportFacade.create(CREATE_BRQ_DTO);
 
         assertThat(result).isEqualTo(BRQ_DTO);
-        verify(airportService).create(BRQ_DTO);
+        verify(airportService).create(CREATE_BRQ_DTO);
     }
 
     @Test
     void update_validDto_delegatesToService() {
-        when(airportService.update(1, BRQ_DTO)).thenReturn(BRQ_DTO);
+        when(airportService.update(1, UPDATE_BRQ_DTO)).thenReturn(BRQ_DTO);
 
-        AirportDto result = airportFacade.update(1, BRQ_DTO);
+        AirportDto result = airportFacade.update(1, UPDATE_BRQ_DTO);
 
         assertThat(result).isEqualTo(BRQ_DTO);
-        verify(airportService).update(1, BRQ_DTO);
+        verify(airportService).update(1, UPDATE_BRQ_DTO);
     }
 
     @Test
@@ -96,5 +104,25 @@ class AirportFacadeTest {
 
         assertThat(result).isEqualTo(localTimeDto);
         verify(airportService).getLocalTime(1);
+    }
+
+    @Test
+    void addWaitingPassengers_delegatesToService() {
+        when(airportService.addWaitingPassengers(1, 4)).thenReturn(BRQ_DTO);
+
+        AirportDto result = airportFacade.addWaitingPassengers(1, 4);
+
+        assertThat(result).isEqualTo(BRQ_DTO);
+        verify(airportService).addWaitingPassengers(1, 4);
+    }
+
+    @Test
+    void resetWaitingPassengers_delegatesToService() {
+        when(airportService.resetWaitingPassengers(1)).thenReturn(BRQ_DTO);
+
+        AirportDto result = airportFacade.resetWaitingPassengers(1);
+
+        assertThat(result).isEqualTo(BRQ_DTO);
+        verify(airportService).resetWaitingPassengers(1);
     }
 }

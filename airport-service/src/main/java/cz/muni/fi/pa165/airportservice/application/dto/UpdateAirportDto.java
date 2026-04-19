@@ -1,6 +1,6 @@
-package cz.muni.fi.pa165.airportservice.presentation.rest;
+package cz.muni.fi.pa165.airportservice.application.dto;
 
-public record AirportRequest(
+public record UpdateAirportDto(
         Integer id,
         String country,
         String city,

@@ -7,6 +7,7 @@ public record AirportDto(
         String airportCode,
         String timeZone,
         int xCoordinate,
-        int yCoordinate
+        int yCoordinate,
+        int waitingPassengerCount
 ) {
 }

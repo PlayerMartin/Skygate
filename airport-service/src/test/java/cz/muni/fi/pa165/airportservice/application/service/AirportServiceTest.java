@@ -1,8 +1,7 @@
 package cz.muni.fi.pa165.airportservice.application.service;
 
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
+import cz.muni.fi.pa165.airportservice.application.dto.*;
+import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
 import org.junit.jupiter.api.Test;
@@ -24,21 +23,18 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class AirportServiceTest {
 
-    @Mock
-    private AirportRepository airportRepository;
-
-    @InjectMocks
-    private AirportService airportService;
-
     private static final Airport BRQ = new Airport(
             1, "Czech Republic", "Brno", "BRQ",
             ZoneId.of("Europe/Prague"), 120, 340
     );
-
     private static final Airport VIE = new Airport(
             2, "Austria", "Vienna", "VIE",
             ZoneId.of("Europe/Vienna"), 180, 310
     );
+    @Mock
+    private AirportRepository airportRepository;
+    @InjectMocks
+    private AirportService airportService;
 
     // CRUD
 
@@ -47,7 +43,7 @@ class AirportServiceTest {
         when(airportRepository.create(any(Airport.class))).thenReturn(BRQ);
 
         AirportDto result = airportService.create(
-                new AirportDto(null, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
+                new CreateAirportDto("Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
         );
 
         assertThat(result.id()).isEqualTo(1);
@@ -81,16 +77,17 @@ class AirportServiceTest {
         when(airportRepository.getById(99)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> airportService.getById(99))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(AirportNotFoundException.class)
                 .hasMessageContaining("99");
     }
 
     @Test
     void update_validAirport_returnsUpdatedDto() {
+        when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
         when(airportRepository.update(any(Integer.class), any(Airport.class))).thenReturn(BRQ);
 
         AirportDto result = airportService.update(1,
-                new AirportDto(1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
+                new UpdateAirportDto(1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
         );
 
         assertThat(result.airportCode()).isEqualTo("BRQ");
@@ -105,7 +102,7 @@ class AirportServiceTest {
     }
 
     // Non-CRUD
-    
+
     @Test
     void getDistanceBetween_bothExist_returnsCorrectDistance() {
         when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
@@ -124,7 +121,7 @@ class AirportServiceTest {
         when(airportRepository.getById(99)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> airportService.getDistanceBetween(99, 2))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(AirportNotFoundException.class)
                 .hasMessageContaining("99");
     }
 
@@ -134,7 +131,7 @@ class AirportServiceTest {
         when(airportRepository.getById(99)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> airportService.getDistanceBetween(1, 99))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(AirportNotFoundException.class)
                 .hasMessageContaining("99");
     }
 
@@ -155,7 +152,42 @@ class AirportServiceTest {
         when(airportRepository.getById(99)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> airportService.getLocalTime(99))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(AirportNotFoundException.class)
                 .hasMessageContaining("99");
+    }
+
+    @Test
+    void update_preservesWaitingPassengerCount() {
+        BRQ.setWaitingPassengerCount(6);
+        when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
+        when(airportRepository.update(any(Integer.class), any(Airport.class))).thenAnswer(invocation -> invocation.getArgument(1));
+
+        AirportDto result = airportService.update(1,
+                new UpdateAirportDto(1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340)
+        );
+
+        assertThat(result.waitingPassengerCount()).isEqualTo(6);
+    }
+
+    @Test
+    void addWaitingPassengers_airportFound_increasesCountByRequestedAmount() {
+        BRQ.setWaitingPassengerCount(5);
+        when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
+        when(airportRepository.update(any(Integer.class), any(Airport.class))).thenAnswer(invocation -> invocation.getArgument(1));
+
+        AirportDto result = airportService.addWaitingPassengers(1, 4);
+
+        assertThat(result.waitingPassengerCount()).isEqualTo(9);
+    }
+
+    @Test
+    void resetWaitingPassengers_airportFound_setsCountToZero() {
+        BRQ.setWaitingPassengerCount(8);
+        when(airportRepository.getById(1)).thenReturn(Optional.of(BRQ));
+        when(airportRepository.update(any(Integer.class), any(Airport.class))).thenAnswer(invocation -> invocation.getArgument(1));
+
+        AirportDto result = airportService.resetWaitingPassengers(1);
+
+        assertThat(result.waitingPassengerCount()).isZero();
     }
 }
