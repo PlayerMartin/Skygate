@@ -4,9 +4,11 @@ import cz.muni.fi.pa165.planeservice.application.dto.PlaneDto;
 import cz.muni.fi.pa165.planeservice.application.dto.PlaneLandedDto;
 import cz.muni.fi.pa165.planeservice.application.dto.PlaneRangeCheckDto;
 import cz.muni.fi.pa165.planeservice.application.facade.PlaneFacade;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,8 +20,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
+@Validated
 @RestController
 @RequestMapping("/api/planes")
 public class PlaneController {
@@ -41,13 +43,13 @@ public class PlaneController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PlaneDto create(@RequestBody PlaneRequest request) {
-        return planeFacade.create(toDto(request));
+    public PlaneDto create(@Valid @RequestBody PlaneRequest request) {
+        return planeFacade.create(request.registrationCode(), request.modelId());
     }
 
     @PutMapping("/{id}")
-    public PlaneDto update(@PathVariable int id, @RequestBody PlaneRequest request) {
-        return planeFacade.update(id, toDto(request));
+    public PlaneDto update(@PathVariable int id, @Valid @RequestBody PlaneRequest request) {
+        return planeFacade.update(id, request.registrationCode(), request.modelId());
     }
 
     @DeleteMapping("/{id}")
@@ -57,7 +59,8 @@ public class PlaneController {
     }
 
     @GetMapping("/{id}/can-reach")
-    public PlaneRangeCheckDto canReach(@PathVariable int id, @RequestParam int distanceKm) {
+    public PlaneRangeCheckDto canReach(@PathVariable int id,
+                                       @RequestParam @Positive(message = "distanceKm must be positive") int distanceKm) {
         return planeFacade.canReach(id, distanceKm);
     }
 
@@ -71,23 +74,4 @@ public class PlaneController {
         return planeFacade.landed(id);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handleIllegalArgument(IllegalArgumentException exception) {
-        return Map.of("error", exception.getMessage());
-    }
-
-    private PlaneDto toDto(PlaneRequest request) {
-        return new PlaneDto(
-                request.id(),
-                request.name(),
-                request.manufacturer(),
-                request.model(),
-                request.capacity(),
-                request.rangeKm(),
-                request.speedKmh(),
-                "AVAILABLE",
-                null
-        );
-    }
 }

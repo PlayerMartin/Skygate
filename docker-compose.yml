@@ -43,8 +43,32 @@ services:
   plane-service:
     build:
       context: ./plane-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://plane-db:5432/plane_service
+      SPRING_DATASOURCE_USERNAME: plane
+      SPRING_DATASOURCE_PASSWORD: plane
+    depends_on:
+      plane-db:
+        condition: service_healthy
     ports:
       - "8084:8084"
 
+  plane-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: plane_service
+      POSTGRES_USER: plane
+      POSTGRES_PASSWORD: plane
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plane -d plane_service"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5434:5432"
+    volumes:
+      - plane-db-data:/var/lib/postgresql/data
+
 volumes:
   airport-db-data:
+  plane-db-data:

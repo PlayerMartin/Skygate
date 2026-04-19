@@ -8,7 +8,7 @@ import java.util.Optional;
 public interface PlaneRepository {
     Plane create(Plane plane);
 
-    Plane update(int id, Plane plane);
+    Plane update(Plane plane);
 
     void delete(int id);
 

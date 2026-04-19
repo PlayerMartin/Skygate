@@ -1,6 +1,8 @@
 package cz.muni.fi.pa165.planeservice.application.service;
 
+import cz.muni.fi.pa165.planeservice.domain.exception.PlaneNotFoundException;
 import cz.muni.fi.pa165.planeservice.domain.model.Plane;
+import cz.muni.fi.pa165.planeservice.domain.model.PlaneModel;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneStatus;
 import cz.muni.fi.pa165.planeservice.domain.repository.PlaneRepository;
 import org.springframework.stereotype.Service;
@@ -24,29 +26,28 @@ public class PlaneService {
         this.random = new Random();
     }
 
-    public Plane create(Plane plane) {
+    public Plane create(String registrationCode, PlaneModel model) {
+        Plane plane = new Plane(null, registrationCode, model, PlaneStatus.AVAILABLE, null);
         return planeRepository.create(plane);
     }
 
-    public Plane update(int id, Plane plane) {
+    public Plane update(int id, String registrationCode, PlaneModel model) {
         Plane existing = planeRepository.getById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Plane with id " + id + " does not exist"));
+                .orElseThrow(() -> new PlaneNotFoundException(id));
 
         Plane updated = new Plane(
                 id,
-                plane.getName(),
-                plane.getManufacturer(),
-                plane.getModel(),
-                plane.getCapacity(),
-                plane.getRangeKm(),
-                plane.getSpeedKmh(),
+                registrationCode,
+                model,
                 existing.getStatus(),
                 existing.getMaintenanceUntil()
         );
-        return planeRepository.update(id, updated);
+        return planeRepository.update(updated);
     }
 
     public void delete(int id) {
+        planeRepository.getById(id)
+                .orElseThrow(() -> new PlaneNotFoundException(id));
         planeRepository.delete(id);
     }
 
@@ -58,24 +59,23 @@ public class PlaneService {
 
     public Plane getById(int id) {
         Plane plane = planeRepository.getById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Plane with id " + id + " does not exist"));
+                .orElseThrow(() -> new PlaneNotFoundException(id));
         return resolveMaintenanceStatus(plane);
     }
 
-    public boolean canReach(int id, int distanceKm) {
-        Plane plane = getById(id);
-        return plane.getRangeKm() >= distanceKm;
+    public boolean canReach(Plane plane, int distanceKm) {
+        return plane.getModel().getRangeKm() >= distanceKm;
     }
 
     public Plane takeOff(int id) {
         Plane plane = resolveMaintenanceStatus(
                 planeRepository.getById(id)
-                        .orElseThrow(() -> new IllegalArgumentException("Plane with id " + id + " does not exist")));
+                        .orElseThrow(() -> new PlaneNotFoundException(id)));
 
         return switch (plane.getStatus()) {
             case AVAILABLE -> {
                 Plane updated = plane.withStatus(PlaneStatus.IN_USE, null);
-                planeRepository.update(id, updated);
+                planeRepository.update(updated);
                 yield updated;
             }
             case IN_USE -> throw new IllegalArgumentException("Plane with id " + id + " is already in use");
@@ -86,10 +86,10 @@ public class PlaneService {
 
     public Plane landed(int id) {
         Plane plane = planeRepository.getById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Plane with id " + id + " does not exist"));
+                .orElseThrow(() -> new PlaneNotFoundException(id));
 
-        if (plane.getStatus() == PlaneStatus.CRASHED) {
-            throw new IllegalArgumentException("Plane with id " + id + " is crashed and cannot land");
+        if (plane.getStatus() != PlaneStatus.IN_USE) {
+            throw new IllegalArgumentException("Plane with id " + id + " is not in use and cannot land");
         }
 
         boolean maintenanceTriggered = random.nextDouble() < MAINTENANCE_PROBABILITY;
@@ -103,7 +103,7 @@ public class PlaneService {
             updatedPlane = plane.withStatus(PlaneStatus.AVAILABLE, null);
         }
 
-        planeRepository.update(id, updatedPlane);
+        planeRepository.update(updatedPlane);
         return updatedPlane;
     }
 
@@ -112,7 +112,7 @@ public class PlaneService {
                 && plane.getMaintenanceUntil() != null
                 && Instant.now().isAfter(plane.getMaintenanceUntil())) {
             Plane resolved = plane.withStatus(PlaneStatus.AVAILABLE, null);
-            planeRepository.update(plane.getId(), resolved);
+            planeRepository.update(resolved);
             return resolved;
         }
         return plane;
