@@ -1,9 +1,13 @@
 package cz.muni.fi.pa165.planeservice.application.dto;
 
+import cz.muni.fi.pa165.planeservice.domain.model.PlaneStatus;
+
+import java.time.Instant;
+
 public record PlaneLandedDto(
         int planeId,
-        String status,
+        PlaneStatus status,
         boolean maintenanceTriggered,
-        String maintenanceUntil
+        Instant maintenanceUntil
 ) {
 }

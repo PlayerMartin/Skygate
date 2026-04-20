@@ -2,23 +2,25 @@ package cz.muni.fi.pa165.planeservice.presentation.rest;
 
 import cz.muni.fi.pa165.planeservice.application.dto.PlaneDto;
 import cz.muni.fi.pa165.planeservice.application.dto.PlaneLandedDto;
+import cz.muni.fi.pa165.planeservice.application.dto.PlaneModelDto;
 import cz.muni.fi.pa165.planeservice.application.dto.PlaneRangeCheckDto;
 import cz.muni.fi.pa165.planeservice.application.facade.PlaneFacade;
+import cz.muni.fi.pa165.planeservice.domain.exception.PlaneModelNotFoundException;
+import cz.muni.fi.pa165.planeservice.domain.exception.PlaneNotFoundException;
+import cz.muni.fi.pa165.planeservice.domain.model.PlaneStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -32,6 +34,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ExtendWith(MockitoExtension.class)
 class PlaneControllerTest {
 
+    private static final PlaneModelDto BOEING_737_DTO = new PlaneModelDto(1, "Boeing", "737-800", 189, 5400, 840);
+    private static final PlaneModelDto AIRBUS_A320_DTO = new PlaneModelDto(2, "Airbus", "A320", 180, 6100, 830);
+
     @Mock
     private PlaneFacade planeFacade;
 
@@ -40,100 +45,85 @@ class PlaneControllerTest {
     @BeforeEach
     void setUp() {
         PlaneController controller = new PlaneController(planeFacade);
-        mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @Test
     void getAllReturnsPlaneDtos() throws Exception {
         when(planeFacade.getAll()).thenReturn(List.of(
-                new PlaneDto(1, "Boeing 737-800", "Boeing", "737-800", 189, 5400, 840, "AVAILABLE", null),
-                new PlaneDto(2, "Airbus A320", "Airbus", "A320", 180, 6100, 830, "IN_USE", null)
+                new PlaneDto(1, "OK-ABC", BOEING_737_DTO, PlaneStatus.AVAILABLE, null),
+                new PlaneDto(2, "D-AIZY", AIRBUS_A320_DTO, PlaneStatus.IN_USE, null)
         ));
 
         mockMvc.perform(get("/api/planes"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].registrationCode").value("OK-ABC"))
+                .andExpect(jsonPath("$[0].model.manufacturer").value("Boeing"))
                 .andExpect(jsonPath("$[0].status").value("AVAILABLE"))
-                .andExpect(jsonPath("$[0].name").value("Boeing 737-800"))
                 .andExpect(jsonPath("$[1].id").value(2))
-                .andExpect(jsonPath("$[1].status").value("IN_USE"))
-                .andExpect(jsonPath("$[1].name").value("Airbus A320"));
-
-
+                .andExpect(jsonPath("$[1].registrationCode").value("D-AIZY"))
+                .andExpect(jsonPath("$[1].status").value("IN_USE"));
     }
 
     @Test
     void getByIdReturnsPlaneDto() throws Exception {
         when(planeFacade.getById(1)).thenReturn(
-                new PlaneDto(1, "Boeing 737-800", "Boeing", "737-800", 189, 5400, 840, "AVAILABLE", null)
+                new PlaneDto(1, "OK-ABC", BOEING_737_DTO, PlaneStatus.AVAILABLE, null)
         );
 
         mockMvc.perform(get("/api/planes/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.status").value("AVAILABLE"))
-                .andExpect(jsonPath("$.name").value("Boeing 737-800"));
+                .andExpect(jsonPath("$.registrationCode").value("OK-ABC"))
+                .andExpect(jsonPath("$.model.manufacturer").value("Boeing"))
+                .andExpect(jsonPath("$.model.name").value("737-800"))
+                .andExpect(jsonPath("$.status").value("AVAILABLE"));
     }
 
-
     @Test
-    void createReturnsCreatedAndMapsRequestToAvailablePlaneDto() throws Exception {
-        PlaneDto response = new PlaneDto(5, "Airbus A320", "Airbus", "A320", 180, 6100, 830, "AVAILABLE", null);
-        String requestBody = """
-                {
-                  "id": null,
-                  "name": "Airbus A320",
-                  "manufacturer": "Airbus",
-                  "model": "A320",
-                  "capacity": 180,
-                  "rangeKm": 6100,
-                  "speedKmh": 830
-                }
-                """;
+    void createReturnsCreatedPlane() throws Exception {
+        PlaneDto response = new PlaneDto(5, "OK-NEW", AIRBUS_A320_DTO, PlaneStatus.AVAILABLE, null);
 
-        when(planeFacade.create(org.mockito.ArgumentMatchers.any(PlaneDto.class))).thenReturn(response);
+        when(planeFacade.create("OK-NEW", 2)).thenReturn(response);
 
         mockMvc.perform(post("/api/planes")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestBody))
+                        .content("""
+                                {
+                                  "registrationCode": "OK-NEW",
+                                  "modelId": 2
+                                }
+                                """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(5))
-                .andExpect(jsonPath("$.name").value("Airbus A320"))
+                .andExpect(jsonPath("$.registrationCode").value("OK-NEW"))
+                .andExpect(jsonPath("$.model.manufacturer").value("Airbus"))
                 .andExpect(jsonPath("$.status").value("AVAILABLE"));
 
-        ArgumentCaptor<PlaneDto> dtoCaptor = ArgumentCaptor.forClass(PlaneDto.class);
-        verify(planeFacade).create(dtoCaptor.capture());
-        PlaneDto sentToFacade = dtoCaptor.getValue();
-        assertNull(sentToFacade.id());
-        assertEquals("AVAILABLE", sentToFacade.status());
-        assertEquals("Airbus A320", sentToFacade.name());
-        assertNull(sentToFacade.maintenanceUntil());
+        verify(planeFacade).create("OK-NEW", 2);
     }
 
     @Test
     void updateReturnsUpdatedPlane() throws Exception {
-        PlaneDto response = new PlaneDto(7, "Updated Plane", "Boeing", "787", 250, 12000, 900, "IN_USE", null);
-        String requestBody = """
-                {
-                  "id": 7,
-                  "name": "Updated Plane",
-                  "manufacturer": "Boeing",
-                  "model": "787",
-                  "capacity": 250,
-                  "rangeKm": 12000,
-                  "speedKmh": 900
-                }
-                """;
+        PlaneDto response = new PlaneDto(7, "D-UPDT", BOEING_737_DTO, PlaneStatus.IN_USE, null);
 
-        when(planeFacade.update(org.mockito.ArgumentMatchers.eq(7), org.mockito.ArgumentMatchers.any(PlaneDto.class)))
-                .thenReturn(response);
+        when(planeFacade.update(7, "D-UPDT", 1)).thenReturn(response);
 
         mockMvc.perform(put("/api/planes/7")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestBody))
+                        .content("""
+                                {
+                                  "registrationCode": "D-UPDT",
+                                  "modelId": 1
+                                }
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.registrationCode").value("D-UPDT"))
                 .andExpect(jsonPath("$.status").value("IN_USE"));
     }
 
@@ -159,7 +149,8 @@ class PlaneControllerTest {
 
     @Test
     void landedReturnsLandingResult() throws Exception {
-        when(planeFacade.landed(6)).thenReturn(new PlaneLandedDto(6, "IN_MAINTENANCE", true, "2030-01-01T10:15:30Z"));
+        Instant maintenanceUntil = Instant.parse("2030-01-01T10:15:30Z");
+        when(planeFacade.landed(6)).thenReturn(new PlaneLandedDto(6, PlaneStatus.IN_MAINTENANCE, true, maintenanceUntil));
 
         mockMvc.perform(post("/api/planes/6/landed"))
                 .andExpect(status().isOk())
@@ -170,12 +161,39 @@ class PlaneControllerTest {
     }
 
     @Test
-    void illegalArgumentIsReturnedAsBadRequest() throws Exception {
-        doThrow(new IllegalArgumentException("Plane with id 99 does not exist"))
+    void notFoundIsReturned404() throws Exception {
+        doThrow(new PlaneNotFoundException(99))
                 .when(planeFacade).getById(99);
 
         mockMvc.perform(get("/api/planes/99"))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("Plane with id 99 does not exist"));
+    }
+
+    @Test
+    void planeModelNotFoundIsReturned404() throws Exception {
+        when(planeFacade.create("OK-NEW", 999))
+                .thenThrow(new PlaneModelNotFoundException(999));
+
+        mockMvc.perform(post("/api/planes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "registrationCode": "OK-NEW",
+                                  "modelId": 999
+                                }
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Plane model with id 999 does not exist"));
+    }
+
+    @Test
+    void illegalArgumentIsReturnedAsBadRequest() throws Exception {
+        doThrow(new IllegalArgumentException("Plane with id 1 is already in use"))
+                .when(planeFacade).takeOff(1);
+
+        mockMvc.perform(post("/api/planes/1/take-off"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Plane with id 1 is already in use"));
     }
 }
