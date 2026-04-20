@@ -1,11 +1,17 @@
 package cz.muni.fi.pa165.planeservice.application.service;
 
+import cz.muni.fi.pa165.planeservice.application.messaging.PlaneEventPublisher;
 import cz.muni.fi.pa165.planeservice.domain.exception.PlaneNotFoundException;
 import cz.muni.fi.pa165.planeservice.domain.model.Plane;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneModel;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneStatus;
+import cz.muni.fi.pa165.planeservice.domain.model.PublishedMessage;
 import cz.muni.fi.pa165.planeservice.domain.repository.PlaneRepository;
+import cz.muni.fi.pa165.planeservice.infrastructure.persistence.PublishedMessageJpaRepository;
+import cz.muni.fi.pa165.shared.messaging.config.MessagingQueues;
+import cz.muni.fi.pa165.shared.messaging.events.PlaneEvent;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -19,18 +25,28 @@ public class PlaneService {
     private static final int MAX_MAINTENANCE_HOURS = 12;
 
     private final PlaneRepository planeRepository;
+    private final PlaneEventPublisher eventPublisher;
+    private final PublishedMessageJpaRepository messageRepository;
     private final Random random;
 
-    public PlaneService(PlaneRepository planeRepository) {
+    public PlaneService(PlaneRepository planeRepository,
+                        PlaneEventPublisher eventPublisher,
+                        PublishedMessageJpaRepository messageRepository) {
         this.planeRepository = planeRepository;
+        this.eventPublisher = eventPublisher;
+        this.messageRepository = messageRepository;
         this.random = new Random();
     }
 
+    @Transactional
     public Plane create(String registrationCode, PlaneModel model) {
         Plane plane = new Plane(null, registrationCode, model, PlaneStatus.AVAILABLE, null);
-        return planeRepository.create(plane);
+        Plane saved = planeRepository.create(plane);
+        publishEvent(saved, PlaneEvent.EventType.CREATED);
+        return saved;
     }
 
+    @Transactional
     public Plane update(int id, String registrationCode, PlaneModel model) {
         Plane existing = planeRepository.getById(id)
                 .orElseThrow(() -> new PlaneNotFoundException(id));
@@ -42,7 +58,9 @@ public class PlaneService {
                 existing.getStatus(),
                 existing.getMaintenanceUntil()
         );
-        return planeRepository.update(updated);
+        Plane saved = planeRepository.update(updated);
+        publishEvent(saved, PlaneEvent.EventType.UPDATED);
+        return saved;
     }
 
     public void delete(int id) {
@@ -116,5 +134,23 @@ public class PlaneService {
             return resolved;
         }
         return plane;
+    }
+
+    private void publishEvent(Plane plane, PlaneEvent.EventType eventType) {
+        PlaneEvent event = new PlaneEvent(
+                eventType,
+                plane.getId(),
+                plane.getRegistrationCode(),
+                plane.getModel().getId()
+        );
+
+        messageRepository.save(new PublishedMessage(
+                MessagingQueues.PLANE_EVENTS_QUEUE,
+                eventType.name(),
+                event.toString(),
+                Instant.now()
+        ));
+
+        eventPublisher.publish(event);
     }
 }

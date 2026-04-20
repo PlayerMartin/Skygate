@@ -64,8 +64,13 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://plane-db:5432/plane_service
       SPRING_DATASOURCE_USERNAME: plane
       SPRING_DATASOURCE_PASSWORD: plane
+      SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
+      SPRING_ARTEMIS_USER: airport
+      SPRING_ARTEMIS_PASSWORD: airport
     depends_on:
       plane-db:
+        condition: service_healthy
+      jms-broker:
         condition: service_healthy
     ports:
       - "8084:8084"
