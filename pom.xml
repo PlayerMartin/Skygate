@@ -15,6 +15,7 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <modules>
+        <module>shared-messaging</module>
         <module>flight-service</module>
         <module>airport-service</module>
         <module>plane-service</module>

@@ -6,27 +6,16 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://airport-db:5432/airport_service
       SPRING_DATASOURCE_USERNAME: airport
       SPRING_DATASOURCE_PASSWORD: airport
+      SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
+      SPRING_ARTEMIS_USER: airport
+      SPRING_ARTEMIS_PASSWORD: airport
     depends_on:
       airport-db:
         condition: service_healthy
+      jms-broker:
+        condition: service_healthy
     ports:
       - "8081:8081"
-
-  airport-db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_DB: airport_service
-      POSTGRES_USER: airport
-      POSTGRES_PASSWORD: airport
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U airport -d airport_service"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    ports:
-      - "5432:5432"
-    volumes:
-      - airport-db-data:/var/lib/postgresql/data
 
   employee-service:
     build:
@@ -41,8 +30,13 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://flight-db:5432/flight_service
       SPRING_DATASOURCE_USERNAME: flight
       SPRING_DATASOURCE_PASSWORD: flight
+      SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
+      SPRING_ARTEMIS_USER: airport
+      SPRING_ARTEMIS_PASSWORD: airport
     depends_on:
       flight-db:
+        condition: service_healthy
+      jms-broker:
         condition: service_healthy
     ports:
       - "8083:8083"
@@ -92,7 +86,38 @@ services:
     volumes:
       - plane-db-data:/var/lib/postgresql/data
 
+  airport-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: airport_service
+      POSTGRES_USER: airport
+      POSTGRES_PASSWORD: airport
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airport -d airport_service"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+    volumes:
+      - airport-db-data:/var/lib/postgresql/data
+
+  jms-broker:
+    image: apache/activemq-artemis:2.44.0-alpine
+    environment:
+      ARTEMIS_USER: airport
+      ARTEMIS_PASSWORD: airport
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 61616"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+
 volumes:
   airport-db-data:
-  plane-db-data:
   flight-db-data:
+  plane-db-data:
