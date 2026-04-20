@@ -37,8 +37,31 @@ services:
   flight-service:
     build:
       context: ./flight-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://flight-db:5432/flight_service
+      SPRING_DATASOURCE_USERNAME: flight
+      SPRING_DATASOURCE_PASSWORD: flight
+    depends_on:
+      flight-db:
+        condition: service_healthy
     ports:
       - "8083:8083"
+
+  flight-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: flight_service
+      POSTGRES_USER: flight
+      POSTGRES_PASSWORD: flight
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flight -d flight_service"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5433:5432"
+    volumes:
+      - flight-db-data:/var/lib/postgresql/data
 
   plane-service:
     build:
@@ -72,3 +95,4 @@ services:
 volumes:
   airport-db-data:
   plane-db-data:
+  flight-db-data:

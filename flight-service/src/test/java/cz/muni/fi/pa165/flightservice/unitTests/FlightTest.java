@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.flightservice.unitTests;
 
+import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
 import cz.muni.fi.pa165.flightservice.domain.utils.FlightStatus;
 import org.junit.jupiter.api.Test;
@@ -29,10 +30,10 @@ class FlightTest {
                         "A10",
                         FlightTestData.SCHEDULED_ARRIVAL,
                         FlightTestData.SCHEDULED_DEPARTURE,
-                        100,
-                        101,
-                        102,
-                        java.util.List.of()));
+                        FlightTestData.aircraft(100),
+                        FlightTestData.pilot(101),
+                        FlightTestData.coPilot(102),
+                        List.of(FlightTestData.flightAttendant(103))));
 
         assertEquals("Arrival must be after departure", ex.getMessage());
     }
@@ -71,17 +72,19 @@ class FlightTest {
         Flight flight = FlightTestData.scheduledFlight();
         flight.depart(Instant.parse("2026-03-27T10:20:00Z"));
 
-        assertThrows(IllegalStateException.class, () -> flight.reassignAircraft(777));
+        assertThrows(IllegalStateException.class, () -> flight.reassignAircraft(FlightTestData.aircraft(777)));
     }
 
     @Test
-    void addCabinCrew_duplicateCrewId_keepsOnlySingleEntry() {
+    void addCabinCrew_duplicateCrewMember_keepsOnlySingleEntry() {
         Flight flight = FlightTestData.scheduledFlight();
+        Employee emp9 = FlightTestData.flightAttendant(9);
 
-        flight.addCabinCrew(9);
-        flight.addCabinCrew(9);
+        flight.addCabinCrew(emp9);
+        flight.addCabinCrew(emp9);
 
-        assertEquals(List.of(103, 104, 9), flight.getCabinCrewIds());
+        assertEquals(3, flight.getCabinCrew().size());
+        assertEquals(9, flight.getCabinCrew().get(2).getId());
     }
 
     @Test
@@ -98,10 +101,10 @@ class FlightTest {
     }
 
     @Test
-    void setOrigin_scheduledFlight_changesOriginId() {
+    void setOrigin_scheduledFlight_changesOrigin() {
         Flight flight = FlightTestData.scheduledFlight();
 
-        flight.setOrigin(99);
+        flight.setOrigin(FlightTestData.prague(99));
 
         assertEquals(99, flight.getOrigin().getId());
     }

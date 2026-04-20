@@ -12,11 +12,13 @@ import java.util.List;
 @AllArgsConstructor
 public class FlightDTO {
     private int id;
-    private int captainId;
-    private int firstOfficerId;
+    private int pilotId;
+    private int coPilotId;
     private int originId;
-    private String originCode;
     private int destinationId;
+    private int aircraftId;
+    private List<Integer> cabinCrewIds;
+    private String originCode;
     private String destinationCode;
     private String gateCode;
     private Instant scheduledDeparture;
@@ -25,7 +27,5 @@ public class FlightDTO {
     private Instant actualArrival;
     private ZonedDateTime localActualDeparture;
     private ZonedDateTime localActualArrival;
-    private List<Integer> cabinCrewIds;
     private FlightStatus status;
-    private int aircraftId;
 }

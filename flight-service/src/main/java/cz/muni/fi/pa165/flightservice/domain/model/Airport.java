@@ -1,18 +1,38 @@
 package cz.muni.fi.pa165.flightservice.domain.model;
 
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.ZoneId;
 import java.util.Objects;
 
+@Entity
 @Getter
+@Setter
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@Table(name = "airport")
 public class Airport {
-    private final int id;
-    private final String code;
-    private final String name;
-    private final String city;
-    private final String country;
-    private final ZoneId timeZoneId;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Setter(lombok.AccessLevel.NONE)
+    private int id;
+
+    @Column(nullable = false)
+    private String code;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private String city;
+
+    @Column(nullable = false)
+    private String country;
+
+    @Column(nullable = false)
+    private ZoneId timeZoneId;
 
     public Airport(int id) {
         this.id = id;
