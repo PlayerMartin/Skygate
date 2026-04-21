@@ -75,7 +75,7 @@ class EmployeeFacadeTest {
         List<EmployeeSummaryDto> result = employeeFacade.getAllEmployees();
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).firstName()).isEqualTo("John");
+        assertThat(result.getFirst().firstName()).isEqualTo("John");
     }
 
     @Test
