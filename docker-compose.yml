@@ -48,7 +48,7 @@ services:
       POSTGRES_USER: flight
       POSTGRES_PASSWORD: flight
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U flight -d flight_service"]
+      test: [ "CMD-SHELL", "pg_isready -U flight -d flight_service" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -82,7 +82,7 @@ services:
       POSTGRES_USER: plane
       POSTGRES_PASSWORD: plane
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U plane -d plane_service"]
+      test: [ "CMD-SHELL", "pg_isready -U plane -d plane_service" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -98,7 +98,7 @@ services:
       POSTGRES_USER: airport
       POSTGRES_PASSWORD: airport
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U airport -d airport_service"]
+      test: [ "CMD-SHELL", "pg_isready -U airport -d airport_service" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -113,7 +113,7 @@ services:
       ARTEMIS_USER: airport
       ARTEMIS_PASSWORD: airport
     healthcheck:
-      test: ["CMD-SHELL", "nc -z localhost 61616"]
+      test: [ "CMD-SHELL", "nc -z localhost 61616" ]
       interval: 5s
       timeout: 5s
       retries: 20
