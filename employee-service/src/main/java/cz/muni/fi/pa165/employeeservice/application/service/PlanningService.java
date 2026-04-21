@@ -42,8 +42,9 @@ public class PlanningService {
 
         return employee.isTimeSlotFree(timeSlotReservation);
     }
-    private boolean isEligibleEmployee( Employee employee, Role requiredRole,
-            Set<Qualification> requiredQualifications, Set<Language> requiredLanguages
+
+    private boolean isEligibleEmployee(Employee employee, Role requiredRole,
+                                       Set<Qualification> requiredQualifications, Set<Language> requiredLanguages
     ) {
         Objects.requireNonNull(employee, "employee must not be null");
         Objects.requireNonNull(requiredQualifications, "requiredQualifications must not be null");
@@ -69,7 +70,7 @@ public class PlanningService {
 
         List<Employee> pilots = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(), Role.PILOT,
                 crewRequirements.pilotQualifications(), crewRequirements.crewLanguages());
-        List<Employee> flightAttendants = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(),Role.FLIGHT_ATTENDANT,
+        List<Employee> flightAttendants = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(), Role.FLIGHT_ATTENDANT,
                 crewRequirements.pilotQualifications(), crewRequirements.crewLanguages());
 
         return new Crew(pilots, flightAttendants);

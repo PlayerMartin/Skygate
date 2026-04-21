@@ -11,8 +11,8 @@ import java.util.Set;
  * @author Vladimir Borek
  */
 public record CrewRequirements(
-    TimeSlotReservation timeSlotReservation,
-    Set<Qualification> pilotQualifications,
-    Set<Qualification> flightAttendantQualifications,
-    Set<Language> crewLanguages){
+        TimeSlotReservation timeSlotReservation,
+        Set<Qualification> pilotQualifications,
+        Set<Qualification> flightAttendantQualifications,
+        Set<Language> crewLanguages) {
 }

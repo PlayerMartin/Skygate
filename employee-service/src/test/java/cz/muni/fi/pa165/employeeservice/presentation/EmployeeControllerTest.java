@@ -36,11 +36,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(EmployeeController.class)
 class EmployeeControllerTest {
 
+    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
     @Autowired
     private MockMvc mockMvc;
-
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-
     @MockitoBean
     private EmployeeFacade employeeFacade;
 

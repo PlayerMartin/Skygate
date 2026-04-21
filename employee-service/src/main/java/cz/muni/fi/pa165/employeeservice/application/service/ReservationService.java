@@ -30,7 +30,7 @@ public class ReservationService {
         Objects.requireNonNull(employeeId, "employeeId must not be null");
         Objects.requireNonNull(newTimeSlotReservation, "newTimeSlotReservation must not be null");
 
-        Employee employee =  employeeRepository.getById(employeeId)
+        Employee employee = employeeRepository.getById(employeeId)
                 .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
 
         if (!employee.isTimeSlotFree(newTimeSlotReservation)) {
@@ -44,8 +44,8 @@ public class ReservationService {
 
         employee.addTimeSlotReservation(newTimeSlotReservation);
 
-        if (isWorkRelated(newTimeSlotReservation.reason())){
-            addMandatoryRestReservation(newTimeSlotReservation,employee);
+        if (isWorkRelated(newTimeSlotReservation.reason())) {
+            addMandatoryRestReservation(newTimeSlotReservation, employee);
         }
         return employeeRepository.update(employeeId, employee);
     }
@@ -61,6 +61,7 @@ public class ReservationService {
                 .filter(existing -> !existing.to().isAfter(newReservation.from()))
                 .max(Comparator.comparing(TimeSlotReservation::to));
     }
+
     private Optional<TimeSlotReservation> findClosestNextReservation(
             Employee employee, TimeSlotReservation newReservation
     ) {

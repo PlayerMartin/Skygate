@@ -51,12 +51,11 @@ class EmployeeFacadeTest {
             defaultReason
     );
     @Mock
+    ReservationService reservationService;
+    @Mock
     private EmployeeService employeeService;
     @Mock
     private PlanningService planningService;
-    @Mock
-    ReservationService reservationService;
-
     @InjectMocks
     private EmployeeFacade employeeFacade;
     private Employee defaultEmployee;
