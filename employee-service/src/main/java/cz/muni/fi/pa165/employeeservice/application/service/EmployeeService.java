@@ -2,17 +2,10 @@ package cz.muni.fi.pa165.employeeservice.application.service;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
-import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
-import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 
 /**
  *
