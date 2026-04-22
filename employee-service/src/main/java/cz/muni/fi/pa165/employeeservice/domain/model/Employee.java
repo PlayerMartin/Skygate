@@ -2,14 +2,10 @@ package cz.muni.fi.pa165.employeeservice.domain.model;
 
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
-import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  *

@@ -5,9 +5,9 @@ import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
-import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
