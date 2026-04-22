@@ -13,7 +13,7 @@ public class FlightMapper {
 
         return new FlightDTO(
                 flight.getId(),
-                flight.getPilot().getId(),
+                flight.getCaptain().getId(),
                 flight.getCoPilot().getId(),
                 flight.getOrigin().getId(),
                 flight.getDestination().getId(),
@@ -47,7 +47,7 @@ public class FlightMapper {
                 createDto.getScheduledDeparture(),
                 createDto.getScheduledArrival(),
                 createDto.getAircraft(),
-                createDto.getPilot(),
+                createDto.getCaptain(),
                 createDto.getCoPilot(),
                 createDto.getCabinCrew());
     }

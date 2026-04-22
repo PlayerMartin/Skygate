@@ -8,6 +8,7 @@ import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -44,16 +45,16 @@ public final class FlightTestData {
         return new Aircraft(id, "OK-123", "Boeing 737", 180);
     }
 
-    public static Employee pilot(int id) {
-        return new Employee(id, "John", "Doe", Employee.Role.PILOT);
+    public static Employee captain(int id) {
+        return new Employee(id, "John", "Doe", Role.CAPTAIN);
     }
 
     public static Employee coPilot(int id) {
-        return new Employee(id, "Jane", "Smith", Employee.Role.CO_PILOT);
+        return new Employee(id, "Jane", "Smith", Role.COPILOT);
     }
 
     public static Employee flightAttendant(int id) {
-        return new Employee(id, "Alice", "Brown", Employee.Role.FLIGHT_ATTENDANT);
+        return new Employee(id, "Alice", "Brown", Role.FLIGHT_ATTENDANT);
     }
 
     public static Flight scheduledFlight() {
@@ -64,7 +65,7 @@ public final class FlightTestData {
                 SCHEDULED_DEPARTURE,
                 SCHEDULED_ARRIVAL,
                 aircraft(100),
-                pilot(101),
+                captain(101),
                 coPilot(102),
                 List.of(flightAttendant(103), flightAttendant(104)));
         setId(flight, 42);

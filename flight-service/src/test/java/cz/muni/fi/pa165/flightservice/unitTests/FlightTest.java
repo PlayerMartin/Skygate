@@ -2,7 +2,7 @@ package cz.muni.fi.pa165.flightservice.unitTests;
 
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
-import cz.muni.fi.pa165.flightservice.domain.utils.FlightStatus;
+import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -31,7 +31,7 @@ class FlightTest {
                         FlightTestData.SCHEDULED_ARRIVAL,
                         FlightTestData.SCHEDULED_DEPARTURE,
                         FlightTestData.aircraft(100),
-                        FlightTestData.pilot(101),
+                        FlightTestData.captain(101),
                         FlightTestData.coPilot(102),
                         List.of(FlightTestData.flightAttendant(103))));
 

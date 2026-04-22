@@ -1,6 +1,6 @@
 package cz.muni.fi.pa165.flightservice.application.dto;
 
-import cz.muni.fi.pa165.flightservice.domain.utils.FlightStatus;
+import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -12,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 public class FlightDTO {
     private int id;
-    private int pilotId;
+    private int captainId;
     private int coPilotId;
     private int originId;
     private int destinationId;
