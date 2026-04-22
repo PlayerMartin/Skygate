@@ -71,7 +71,7 @@ public class PlanningService {
         List<Employee> pilots = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(), Role.PILOT,
                 crewRequirements.pilotQualifications(), crewRequirements.crewLanguages());
         List<Employee> flightAttendants = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(), Role.FLIGHT_ATTENDANT,
-                crewRequirements.pilotQualifications(), crewRequirements.crewLanguages());
+                crewRequirements.flightAttendantQualifications(), crewRequirements.crewLanguages());
 
         return new Crew(pilots, flightAttendants);
     }
