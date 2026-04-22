@@ -1,4 +1,6 @@
-package cz.muni.fi.pa165.shared.messaging.events;
+package cz.muni.fi.pa165.shared.messaging.events.airport;
+
+import cz.muni.fi.pa165.shared.messaging.events.DomainEvent;
 
 public record AirportCreatedEvent(
         Integer airportId,
