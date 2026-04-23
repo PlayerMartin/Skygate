@@ -7,6 +7,7 @@ import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotReservationDto;
+import cz.muni.fi.pa165.employeeservice.application.mapper.TimeSlotReservationMapper;
 import cz.muni.fi.pa165.employeeservice.application.service.EmployeeService;
 import cz.muni.fi.pa165.employeeservice.application.service.PlanningService;
 import cz.muni.fi.pa165.employeeservice.application.service.ReservationService;
@@ -133,14 +134,14 @@ class EmployeeFacadeTest {
 
         EmployeeDetailDto result = employeeFacade.addTimeReservation(1, defaultSlotDto);
 
-        assertThat(result.unavailabilitySlots()).hasSize(1);
+        assertThat(result.timeSlotReservationDtos()).hasSize(1);
         verify(reservationService).addTimeReservation(eq(1), any(TimeSlotReservation.class));
     }
 
     @Test
     void findEligibleCrewMembers_validRequirements_delegatesToPlanningService() {
         CrewRequirementsDto reqDto = new CrewRequirementsDto(
-                new TimeSlotReservation(
+                new TimeSlotReservationDto(
                         LocalDateTime.of(2023, 10, 10, 10, 0),
                         LocalDateTime.of(2023, 10, 10, 12, 0),
                         Reason.TRAINING
@@ -151,7 +152,7 @@ class EmployeeFacadeTest {
         );
 
         CrewRequirements mappedRequirements = new CrewRequirements(
-                reqDto.timeSlotReservation(),
+                TimeSlotReservationMapper.fromReservationDto(reqDto.timeSlotReservationDto()),
                 reqDto.pilotQualifications(),
                 reqDto.flightAttendantQualifications(),
                 reqDto.crewLanguages()

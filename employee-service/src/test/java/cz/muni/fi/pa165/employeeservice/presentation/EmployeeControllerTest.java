@@ -161,8 +161,10 @@ class EmployeeControllerTest {
     @Test
     void findEligibleCrewMembers_returnsCrewDto() throws Exception {
         CrewRequirementsRequest request = new CrewRequirementsRequest(
-                LocalDateTime.now(),
-                LocalDateTime.now().plusHours(2),
+                new TimeSlotReservationRequest(
+                        LocalDateTime.now(),
+                        LocalDateTime.now().plusHours(2),
+                        Reason.VACATION),
                 Set.of(Qualification.SAFETY_TRAINING),
                 Set.of(Qualification.SAFETY_TRAINING),
                 Set.of(Language.ENGLISH)

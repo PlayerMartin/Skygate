@@ -25,7 +25,8 @@ public class CrewMapper {
     }
 
     public static CrewRequirements toCrewRequirements(CrewRequirementsDto crewRequirementsDto) {
-        return new CrewRequirements(crewRequirementsDto.timeSlotReservation(),
+        return new CrewRequirements(
+                TimeSlotReservationMapper.fromReservationDto(crewRequirementsDto.timeSlotReservationDto()),
                 crewRequirementsDto.pilotQualifications(),
                 crewRequirementsDto.flightAttendantQualifications(),
                 crewRequirementsDto.crewLanguages());

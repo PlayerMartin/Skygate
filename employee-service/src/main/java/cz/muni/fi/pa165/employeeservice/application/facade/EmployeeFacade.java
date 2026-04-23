@@ -61,7 +61,7 @@ public class EmployeeFacade {
     }
 
     public EmployeeDetailDto addTimeReservation(Integer employeeId, TimeSlotReservationDto dto) {
-        TimeSlotReservation slot = TimeSlotReservationMapper.fromUnavailabilitySlotDto(dto);
+        TimeSlotReservation slot = TimeSlotReservationMapper.fromReservationDto(dto);
         Employee updated = reservationService.addTimeReservation(employeeId, slot);
         return EmployeeMapper.toEmployeeDetailDto(updated);
     }
@@ -73,7 +73,7 @@ public class EmployeeFacade {
 
     public AvailabilityCheckDto checkAvailability(Integer employeeId, TimeSlotReservationDto dto) {
         boolean available = planningService.isEmployeeAvailableInTimeSlot(employeeId,
-                TimeSlotReservationMapper.fromUnavailabilitySlotDto(dto));
+                TimeSlotReservationMapper.fromReservationDto(dto));
         return new AvailabilityCheckDto(available);
     }
 }

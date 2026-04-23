@@ -20,6 +20,6 @@ public record EmployeeDetailDto(
         Status status,
         Set<Qualification> qualifications,
         Set<Language> languages,
-        List<TimeSlotReservationDto> unavailabilitySlots
+        List<TimeSlotReservationDto> timeSlotReservationDtos
 ) {
 }
