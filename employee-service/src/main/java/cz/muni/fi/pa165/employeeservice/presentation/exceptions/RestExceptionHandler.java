@@ -1,6 +1,7 @@
 package cz.muni.fi.pa165.employeeservice.presentation.exceptions;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
+import cz.muni.fi.pa165.employeeservice.application.exceptions.ReservationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -44,4 +45,11 @@ public class RestExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ApiError(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Unexpected server error"));
     }
+
+    @ExceptionHandler(ReservationException.class)
+    public ResponseEntity<ApiError> handleReservationException(ReservationException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ApiError(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
+    }
+
 }

@@ -145,7 +145,8 @@ class EmployeeControllerTest {
                 LocalDateTime.now().plusHours(2),
                 Reason.SICK_LEAVE
         );
-        AvailabilityCheckDto availabilityCheckDto = new AvailabilityCheckDto(true);
+        AvailabilityCheckDto availabilityCheckDto = new AvailabilityCheckDto(true, null);
+
         when(employeeFacade.checkAvailability(eq(1), any())).thenReturn(availabilityCheckDto);
 
         mockMvc.perform(post("/api/employees/{id}/availability", 1)
@@ -153,10 +154,12 @@ class EmployeeControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.available").value(true));
+                .andExpect(jsonPath("$.available").value(true))
+                .andExpect(jsonPath("$.violationReason").doesNotExist());
 
         verify(employeeFacade).checkAvailability(eq(1), any());
     }
+
 
     @Test
     void findEligibleCrewMembers_returnsCrewDto() throws Exception {

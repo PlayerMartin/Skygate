@@ -1,11 +1,17 @@
 package cz.muni.fi.pa165.employeeservice.application.service;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
+import cz.muni.fi.pa165.employeeservice.application.service.model.AvailabilityCheck;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+import static cz.muni.fi.pa165.employeeservice.application.service.ReservationService.findReservationViolation;
 
 /**
  *
@@ -49,5 +55,17 @@ public class EmployeeService {
         if (!deleted) {
             throw new EmployeeNotFoundException(employeeId);
         }
+    }
+
+    public AvailabilityCheck checkEmployeeAvailability(Integer employeeId, TimeSlotReservation timeSlotReservation) {
+        Objects.requireNonNull(employeeId, "employee must not be null");
+        Objects.requireNonNull(timeSlotReservation, "timeSlot must not be null");
+
+        Employee employee = employeeRepository.getById(employeeId)
+                .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
+
+        Optional<String> violation = findReservationViolation(employee, timeSlotReservation);
+
+        return new AvailabilityCheck(violation.isEmpty(), violation.orElse(null));
     }
 }
