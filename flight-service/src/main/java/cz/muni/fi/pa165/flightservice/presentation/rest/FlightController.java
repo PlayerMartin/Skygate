@@ -95,8 +95,8 @@ public class FlightController {
     }
 
     @PatchMapping("/{id}/captain")
-    public ResponseEntity<FlightDTO> setPilot(@PathVariable int id, @RequestParam int pilotId) {
-        return flightFacade.setPilot(id, pilotId)
+    public ResponseEntity<FlightDTO> setCaptain(@PathVariable int id, @RequestParam int captainId) {
+        return flightFacade.setCaptain(id, captainId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

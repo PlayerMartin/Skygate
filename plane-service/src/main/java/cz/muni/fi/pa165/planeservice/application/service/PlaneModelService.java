@@ -7,7 +7,7 @@ import cz.muni.fi.pa165.planeservice.domain.model.PublishedMessage;
 import cz.muni.fi.pa165.planeservice.domain.repository.PlaneModelRepository;
 import cz.muni.fi.pa165.planeservice.infrastructure.persistence.PublishedMessageJpaRepository;
 import cz.muni.fi.pa165.shared.messaging.config.MessagingQueues;
-import cz.muni.fi.pa165.shared.messaging.events.PlaneModelEvent;
+import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneModelEvent;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

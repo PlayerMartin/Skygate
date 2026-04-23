@@ -1,6 +1,7 @@
 package cz.muni.fi.pa165.flightservice.domain.model;
 
 
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -53,12 +54,5 @@ public class Employee {
     @Override
     public String toString() {
         return "Employee[" + id + " " + role + "]";
-    }
-
-    public enum Role {
-        PILOT,
-        CO_PILOT,
-        FLIGHT_ATTENDANT,
-        GROUND_CREW,
     }
 }

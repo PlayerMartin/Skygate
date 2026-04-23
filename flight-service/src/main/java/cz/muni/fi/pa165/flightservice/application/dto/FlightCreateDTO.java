@@ -19,7 +19,7 @@ public class FlightCreateDTO {
     private Instant scheduledDeparture;
     private Instant scheduledArrival;
     private int aircraftId;
-    private int pilotId;
+    private int captainId;
     private int coPilotId;
     private List<Integer> cabinCrewIds;
     @Setter
@@ -29,7 +29,7 @@ public class FlightCreateDTO {
     @Setter
     private Aircraft aircraft;
     @Setter
-    private Employee pilot;
+    private Employee captain;
     @Setter
     private Employee coPilot;
     @Setter
@@ -42,7 +42,7 @@ public class FlightCreateDTO {
             Instant scheduledDeparture,
             Instant scheduledArrival,
             int aircraftId,
-            int pilotId,
+            int captainId,
             int coPilotId,
             List<Integer> cabinCrewIds) {
         this.originId = originId;
@@ -51,7 +51,7 @@ public class FlightCreateDTO {
         this.scheduledDeparture = scheduledDeparture;
         this.scheduledArrival = scheduledArrival;
         this.aircraftId = aircraftId;
-        this.pilotId = pilotId;
+        this.captainId = captainId;
         this.coPilotId = coPilotId;
         this.cabinCrewIds = cabinCrewIds;
     }

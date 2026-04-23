@@ -2,8 +2,8 @@ package cz.muni.fi.pa165.employeeservice.presentation.requests;
 
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
-import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

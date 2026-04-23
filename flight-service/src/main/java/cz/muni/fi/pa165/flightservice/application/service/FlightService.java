@@ -2,7 +2,9 @@ package cz.muni.fi.pa165.flightservice.application.service;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightCreateDTO;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
+import cz.muni.fi.pa165.flightservice.application.mapper.FlightEventMapper;
 import cz.muni.fi.pa165.flightservice.application.mapper.FlightMapper;
+import cz.muni.fi.pa165.flightservice.application.messaging.FlightEventPublisher;
 import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
@@ -28,16 +30,19 @@ public class FlightService {
     private final AircraftRepository aircraftRepository;
     private final AirportRepository airportRepository;
     private final EmployeeRepository employeeRepository;
+    private final FlightEventPublisher eventPublisher;
 
     public FlightService(
             FlightRepository flightRepository,
             AircraftRepository aircraftRepository,
             AirportRepository airportRepository,
-            EmployeeRepository employeeRepository) {
+            EmployeeRepository employeeRepository,
+            FlightEventPublisher eventPublisher) {
         this.flightRepository = flightRepository;
         this.aircraftRepository = aircraftRepository;
         this.airportRepository = airportRepository;
         this.employeeRepository = employeeRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -60,8 +65,8 @@ public class FlightService {
                 .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.getDestinationId()));
         Aircraft aircraft = aircraftRepository.get(dto.getAircraftId())
                 .orElseThrow(() -> new EntityNotFoundException("Aircraft not found: " + dto.getAircraftId()));
-        Employee pilot = employeeRepository.get(dto.getPilotId())
-                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getPilotId()));
+        Employee captain = employeeRepository.get(dto.getCaptainId())
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getCaptainId()));
         Employee coPilot = employeeRepository.get(dto.getCoPilotId())
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getCoPilotId()));
         List<Employee> cabinCrew = dto.getCabinCrewIds().stream()
@@ -69,16 +74,17 @@ public class FlightService {
                         .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + crewId)))
                 .toList();
 
-        dto.setPilot(pilot);
+        dto.setCaptain(captain);
         dto.setCoPilot(coPilot);
         dto.setCabinCrew(cabinCrew);
         dto.setAircraft(aircraft);
         dto.setOrigin(origin);
         dto.setDestination(destination);
 
-        return flightRepository.create(FlightMapper.fromCreateDto(dto))
-                .map(FlightMapper::toDto)
+        Flight created = flightRepository.create(FlightMapper.fromCreateDto(dto))
                 .orElseThrow(() -> new IllegalStateException("Failed to create flight"));
+        eventPublisher.flightCreated(FlightEventMapper.toCreatedEvent(created));
+        return FlightMapper.toDto(created);
     }
 
     @Transactional
@@ -102,10 +108,10 @@ public class FlightService {
     }
 
     @Transactional
-    public Optional<FlightDTO> setPilot(int id, int pilotId) {
-        Employee pilot = employeeRepository.get(pilotId)
-                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + pilotId));
-        return updateFlight(id, f -> f.setPilot(pilot));
+    public Optional<FlightDTO> setCaptain(int id, int captainId) {
+        Employee captain = employeeRepository.get(captainId)
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + captainId));
+        return updateFlight(id, f -> f.setCaptain(captain));
     }
 
     @Transactional
@@ -164,7 +170,10 @@ public class FlightService {
                     return f;
                 })
                 .flatMap(flightRepository::update)
-                .map(FlightMapper::toDto);
+                .map(f -> {
+                    eventPublisher.flightUpdated(FlightEventMapper.toUpdatedEvent(f));
+                    return FlightMapper.toDto(f);
+                });
     }
 
     private List<Employee> resolveEmployees(List<Integer> ids) {

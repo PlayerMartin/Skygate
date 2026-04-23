@@ -1,8 +1,8 @@
 package cz.muni.fi.pa165.flightservice.unitTests;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
+import cz.muni.fi.pa165.flightservice.application.messaging.FlightEventPublisher;
 import cz.muni.fi.pa165.flightservice.application.service.FlightService;
-import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
@@ -10,8 +10,10 @@ import cz.muni.fi.pa165.flightservice.domain.repository.AircraftRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.AirportRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.FlightRepository;
-import cz.muni.fi.pa165.flightservice.domain.utils.FlightStatus;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
+import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
+import cz.muni.fi.pa165.shared.messaging.events.flight.FlightCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.flight.FlightUpdatedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -43,6 +45,9 @@ class FlightServiceTest {
 
     @Mock
     private EmployeeRepository employeeRepository;
+
+    @Mock
+    private FlightEventPublisher flightEventPublisher;
 
     @InjectMocks
     private FlightService flightService;
@@ -83,6 +88,7 @@ class FlightServiceTest {
         assertEquals(FlightStatus.SCHEDULED, result.getStatus());
 
         verify(flightRepository).create(any(Flight.class));
+        verify(flightEventPublisher).flightCreated(any(FlightCreatedEvent.class));
     }
 
     @Test
@@ -121,6 +127,7 @@ class FlightServiceTest {
         assertEquals(FlightStatus.IN_PROGRESS, result.get().getStatus());
         assertNotNull(result.get().getActualDeparture());
         verify(flightRepository).update(flight);
+        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -134,6 +141,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(FlightStatus.DELAYED, result.get().getStatus());
         verify(flightRepository).update(flight);
+        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -149,6 +157,7 @@ class FlightServiceTest {
         assertEquals(FlightStatus.COMPLETED, result.get().getStatus());
         assertNotNull(result.get().getActualArrival());
         verify(flightRepository).update(flight);
+        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -188,6 +197,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertTrue(result.get().getCabinCrewIds().contains(9));
         verify(flightRepository).update(flight);
+        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -206,6 +216,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertTrue(result.get().getCabinCrewIds().isEmpty());
         verify(flightRepository).update(flight);
+        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -220,6 +231,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(777, result.get().getAircraftId());
         verify(flightRepository).update(flight);
+        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -235,6 +247,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(99, result.get().getOriginId());
         verify(flightRepository).update(flight);
+        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -250,6 +263,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(88, result.get().getDestinationId());
         verify(flightRepository).update(flight);
+        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -263,6 +277,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals("B12", result.get().getGateCode());
         verify(flightRepository).update(flight);
+        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -279,7 +294,7 @@ class FlightServiceTest {
         when(airportRepository.get(1)).thenReturn(Optional.of(FlightTestData.prague(1)));
         when(airportRepository.get(2)).thenReturn(Optional.of(FlightTestData.newYork(2)));
         when(aircraftRepository.get(100)).thenReturn(Optional.of(FlightTestData.aircraft(100)));
-        when(employeeRepository.get(101)).thenReturn(Optional.of(FlightTestData.pilot(101)));
+        when(employeeRepository.get(101)).thenReturn(Optional.of(FlightTestData.captain(101)));
         when(employeeRepository.get(102)).thenReturn(Optional.of(FlightTestData.coPilot(102)));
         when(employeeRepository.get(103)).thenReturn(Optional.of(FlightTestData.flightAttendant(103)));
         when(employeeRepository.get(104)).thenReturn(Optional.of(FlightTestData.flightAttendant(104)));

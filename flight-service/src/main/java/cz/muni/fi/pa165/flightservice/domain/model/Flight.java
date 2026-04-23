@@ -1,6 +1,6 @@
 package cz.muni.fi.pa165.flightservice.domain.model;
 
-import cz.muni.fi.pa165.flightservice.domain.utils.FlightStatus;
+import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,8 +28,8 @@ public class Flight {
     private int id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "pilot_id", nullable = false)
-    private Employee pilot;
+    @JoinColumn(name = "captain_id", nullable = false)
+    private Employee captain;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "co_pilot_id", nullable = false)
@@ -73,13 +73,13 @@ public class Flight {
             Instant scheduledDeparture,
             Instant scheduledArrival,
             Aircraft aircraft,
-            Employee pilot,
+            Employee captain,
             Employee coPilot,
             List<Employee> cabinCrew) {
         Objects.requireNonNull(origin, "Origin airport is required");
         Objects.requireNonNull(destination, "Destination airport is required");
         Objects.requireNonNull(aircraft, "Aircraft is required");
-        Objects.requireNonNull(pilot, "Pilot is required");
+        Objects.requireNonNull(captain, "Captain is required");
         Objects.requireNonNull(coPilot, "Co-pilot is required");
         Objects.requireNonNull(gateCode, "Gate code is required");
         Objects.requireNonNull(scheduledDeparture, "Scheduled departure is required");
@@ -91,7 +91,7 @@ public class Flight {
             throw new IllegalArgumentException("Arrival must be after departure");
 
         this.id = 0;
-        this.pilot = pilot;
+        this.captain = captain;
         this.coPilot = coPilot;
         this.origin = origin;
         this.destination = destination;
@@ -105,9 +105,9 @@ public class Flight {
                 .forEach(this.cabinCrew::add);
     }
 
-    public void setPilot(Employee pilot) {
+    public void setCaptain(Employee captain) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
-        this.pilot = pilot;
+        this.captain = captain;
     }
 
     public void setCoPilot(Employee coPilot) {

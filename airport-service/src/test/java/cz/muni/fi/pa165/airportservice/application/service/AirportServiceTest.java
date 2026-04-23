@@ -5,7 +5,7 @@ import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundExce
 import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublisher;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
-import cz.muni.fi.pa165.shared.messaging.events.AirportCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.airport.AirportCreatedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

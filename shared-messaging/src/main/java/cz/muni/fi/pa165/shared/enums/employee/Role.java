@@ -1,4 +1,4 @@
-package cz.muni.fi.pa165.employeeservice.domain.model.enums;
+package cz.muni.fi.pa165.shared.enums.employee;
 
 /**
  *

@@ -6,7 +6,7 @@ import cz.muni.fi.pa165.airportservice.application.mapper.AirportMapper;
 import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublisher;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
-import cz.muni.fi.pa165.shared.messaging.events.AirportCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.airport.AirportCreatedEvent;
 import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
