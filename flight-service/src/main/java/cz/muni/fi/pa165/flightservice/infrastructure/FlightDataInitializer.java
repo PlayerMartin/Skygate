@@ -39,8 +39,8 @@ public class FlightDataInitializer {
                     .save(new Airport(0, "LHR", "London Heathrow Airport", "London",
                             "United Kingdom", ZoneId.of("Europe/London")));
 
-            Aircraft a320 = aircraftJpaRepository.save(new Aircraft(0, "OK-ABC", "Airbus A320", 180));
-            Aircraft b737 = aircraftJpaRepository.save(new Aircraft(0, "OK-DEF", "Boeing 737", 160));
+            Aircraft a320 = aircraftJpaRepository.save(new Aircraft(1, "OK-ABC", "Airbus A320", 180, 10, 10));
+            Aircraft b737 = aircraftJpaRepository.save(new Aircraft(1, "OK-DEF", "Boeing 737", 160, 10, 10));
 
             Employee captain1 = employeeJpaRepository
                     .save(new Employee(0, "John", "Doe", Role.PILOT));

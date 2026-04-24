@@ -54,7 +54,7 @@ public class FlightService {
 
     @Transactional(readOnly = true)
     public Optional<FlightDTO> get(int id) {
-        return flightRepository.get(id).map(FlightMapper::toDto);
+        return flightRepository.getByForeignId(id).map(FlightMapper::toDto);
     }
 
     @Transactional
@@ -63,7 +63,7 @@ public class FlightService {
                 .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.getOriginId()));
         Airport destination = airportRepository.get(dto.getDestinationId())
                 .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.getDestinationId()));
-        Aircraft aircraft = aircraftRepository.get(dto.getAircraftId())
+        Aircraft aircraft = aircraftRepository.getByForeignId(dto.getAircraftId())
                 .orElseThrow(() -> new EntityNotFoundException("Aircraft not found: " + dto.getAircraftId()));
         Employee captain = employeeRepository.get(dto.getCaptainId())
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getCaptainId()));
@@ -135,7 +135,7 @@ public class FlightService {
 
     @Transactional
     public Optional<FlightDTO> reassignAircraft(int id, int aircraftId) {
-        Aircraft aircraft = aircraftRepository.get(aircraftId)
+        Aircraft aircraft = aircraftRepository.getByForeignId(aircraftId)
                 .orElseThrow(() -> new EntityNotFoundException("Aircraft not found: " + aircraftId));
         return updateFlight(id, f -> f.reassignAircraft(aircraft));
     }
@@ -164,7 +164,7 @@ public class FlightService {
     }
 
     private Optional<FlightDTO> updateFlight(int id, Consumer<Flight> action) {
-        return flightRepository.get(id)
+        return flightRepository.getByForeignId(id)
                 .map(f -> {
                     action.accept(f);
                     return f;

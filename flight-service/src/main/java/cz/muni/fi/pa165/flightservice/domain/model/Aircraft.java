@@ -19,23 +19,35 @@ public class Aircraft {
     @Setter(lombok.AccessLevel.NONE)
     private int id;
 
+    @Setter(lombok.AccessLevel.NONE)
+    @Column(nullable = false)
+    private int foreignId;
+
     @Column(name = "registration_number", nullable = false)
     private String registrationNumber;
 
     @Column(nullable = false)
-    private String model;
+    private String modelName;
 
-    @Column(name = "total_seats", nullable = false)
-    private int totalSeats;
+    @Column(name = "capacity", nullable = false)
+    private int capacity;
 
-    public Aircraft(int id, String registrationNumber, String model, int totalSeats) {
+    @Column(name = "speed", nullable = false)
+    private int speed;
+
+    @Column(name = "range", nullable = false)
+    private int range;
+
+    public Aircraft(int foreignId, String registrationNumber, String modelName, int capacity, int speed, int range) {
         Objects.requireNonNull(registrationNumber, "Registration number is required");
-        Objects.requireNonNull(model, "Model is required");
-        if (totalSeats <= 0) throw new IllegalArgumentException("Total seats must be positive");
-        this.id = id;
+        Objects.requireNonNull(modelName, "Model is required");
+        if (capacity <= 0) throw new IllegalArgumentException("Total seats must be positive");
+        this.foreignId = foreignId;
         this.registrationNumber = registrationNumber;
-        this.model = model;
-        this.totalSeats = totalSeats;
+        this.modelName = modelName;
+        this.capacity = capacity;
+        this.speed = speed;
+        this.range = range;
     }
 
     @Override
@@ -52,6 +64,6 @@ public class Aircraft {
 
     @Override
     public String toString() {
-        return "Aircraft[" + registrationNumber + " " + model + "]";
+        return "Aircraft[" + registrationNumber + " " + modelName + "]";
     }
 }

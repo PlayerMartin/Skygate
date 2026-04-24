@@ -52,7 +52,7 @@ class FlightJpaRepositoryTest {
         em.createQuery("DELETE FROM Aircraft").executeUpdate();
         em.flush();
 
-        aircraft = new Aircraft(0, "OK-XYZ", "Boeing 737", 180);
+        aircraft = new Aircraft(1, "OK-XYZ", "Boeing 737", 180, 10, 10);
         em.persist(aircraft);
 
         origin = new Airport(0, "PRG", "Václav Havel Airport", "Prague", "Czechia", ZoneId.of("Europe/Prague"));
@@ -102,7 +102,7 @@ class FlightJpaRepositoryTest {
     void get_filterByAircraftId_returnsOnlyMatchingFlights() {
         em.persist(buildFlight());
 
-        Aircraft other = new Aircraft(0, "OK-ABC", "Airbus A320", 150);
+        Aircraft other = new Aircraft(1, "OK-ABC", "Airbus A320", 150, 10, 10);
         em.persist(other);
 
         Airport otherOrigin = new Airport(0, "BRQ", "Brno Airport", "Brno", "Czechia", ZoneId.of("Europe/Prague"));

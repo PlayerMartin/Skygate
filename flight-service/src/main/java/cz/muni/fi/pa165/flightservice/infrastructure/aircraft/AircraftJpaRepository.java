@@ -15,7 +15,7 @@ public interface AircraftJpaRepository extends JpaRepository<Aircraft, Integer> 
         return findAll();
     }
 
-    default Optional<Aircraft> get(int id) {
+    default Optional<Aircraft> getByForeignId(int id) {
         return findById(id);
     }
 

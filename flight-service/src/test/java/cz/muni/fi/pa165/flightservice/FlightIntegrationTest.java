@@ -76,7 +76,7 @@ class FlightIntegrationTest {
         ).orElseThrow();
 
         aircraft = aircraftRepository.create(
-                new Aircraft(0, "OK-001", "A320", 180)
+                new Aircraft(1, "OK-001", "A320", 180, 10, 10)
         ).orElseThrow();
 
         captain = employeeRepository.create(
@@ -238,7 +238,7 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         Aircraft newAircraft = aircraftRepository.create(
-                new Aircraft(0, "OK-999", "B737", 160)
+                new Aircraft(1, "OK-999", "B737", 160, 10, 10)
         ).orElseThrow();
 
         mockMvc.perform(patch("/api/flights/" + id + "/aircraft/" + newAircraft.getId()))

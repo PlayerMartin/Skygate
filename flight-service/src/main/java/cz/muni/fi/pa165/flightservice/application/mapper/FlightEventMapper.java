@@ -46,7 +46,10 @@ public class FlightEventMapper {
                 event.id(),
                 event.registrationCode(),
                 event.modelName(),
-                event.capacity());
+                event.capacity(),
+                0,
+                0 // TODO
+        );
     }
 
     public static FlightCreatedEvent toCreatedEvent(Flight flight) {

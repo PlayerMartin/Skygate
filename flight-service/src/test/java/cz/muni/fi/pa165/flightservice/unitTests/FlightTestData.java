@@ -34,15 +34,8 @@ public final class FlightTestData {
         return new NewYorkWithId(id);
     }
 
-    private static class NewYorkWithId extends Airport {
-        public NewYorkWithId(int id) {
-            super(id, "JFK", "John F. Kennedy International Airport", "New York", "United States",
-                    ZoneId.of("America/New_York"));
-        }
-    }
-
     public static Aircraft aircraft(int id) {
-        return new Aircraft(id, "OK-123", "Boeing 737", 180);
+        return new Aircraft(id, "OK-123", "Boeing 737", 180, 10, 10);
     }
 
     public static Employee captain(int id) {
@@ -122,5 +115,12 @@ public final class FlightTestData {
 
     public static FlightDTO dto() {
         return FlightMapper.toDto(scheduledFlight());
+    }
+
+    private static class NewYorkWithId extends Airport {
+        public NewYorkWithId(int id) {
+            super(id, "JFK", "John F. Kennedy International Airport", "New York", "United States",
+                    ZoneId.of("America/New_York"));
+        }
     }
 }
