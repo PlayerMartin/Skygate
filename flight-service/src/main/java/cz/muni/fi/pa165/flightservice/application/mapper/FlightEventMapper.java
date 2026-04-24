@@ -10,8 +10,6 @@ import cz.muni.fi.pa165.shared.messaging.events.flight.FlightCreatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.flight.FlightUpdatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneCreatedEvent;
 
-import java.time.ZoneId;
-
 public class FlightEventMapper {
 
     public static Airport toAirport(AirportCreatedEvent event) {
@@ -19,12 +17,13 @@ public class FlightEventMapper {
             return null;
         }
         return new Airport(
+                0,
                 event.id(),
                 event.airportCode(),
                 event.airportCode(),
                 event.city(),
                 event.country(),
-                ZoneId.of("UTC"));
+                event.zoneId());
     }
 
     public static Employee toEmployee(EmployeeCreatedEvent event) {
@@ -46,7 +45,10 @@ public class FlightEventMapper {
                 event.id(),
                 event.registrationCode(),
                 event.modelName(),
-                event.capacity());
+                event.capacity(),
+                event.speed(),
+                event.rangeKm()
+        );
     }
 
     public static FlightCreatedEvent toCreatedEvent(Flight flight) {
@@ -56,15 +58,15 @@ public class FlightEventMapper {
 
         return new FlightCreatedEvent(
                 flight.getId(),
-                flight.getOrigin().getId(),
-                flight.getDestination().getId(),
+                flight.getOrigin().getForeignId(),
+                flight.getDestination().getForeignId(),
                 flight.getGateCode(),
                 flight.getScheduledDeparture(),
                 flight.getScheduledArrival(),
-                flight.getAircraft().getId(),
-                flight.getCaptain().getId(),
-                flight.getCoPilot().getId(),
-                flight.getCabinCrew().stream().map(Employee::getId).toList());
+                flight.getAircraft().getForeignId(),
+                flight.getCaptain().getForeignId(),
+                flight.getCoPilot().getForeignId(),
+                flight.getCabinCrew().stream().map(Employee::getForeignId).toList());
     }
 
     public static FlightUpdatedEvent toUpdatedEvent(Flight flight) {
@@ -74,16 +76,16 @@ public class FlightEventMapper {
 
         return new FlightUpdatedEvent(
                 flight.getId(),
-                flight.getOrigin().getId(),
-                flight.getDestination().getId(),
+                flight.getOrigin().getForeignId(),
+                flight.getDestination().getForeignId(),
                 flight.getGateCode(),
                 flight.getScheduledDeparture(),
                 flight.getScheduledArrival(),
-                flight.getAircraft().getId(),
-                flight.getCaptain().getId(),
-                flight.getCoPilot().getId(),
-                flight.getCabinCrew().stream().map(Employee::getId).toList(),
-                0, // TODO
+                flight.getAircraft().getForeignId(),
+                flight.getCaptain().getForeignId(),
+                flight.getCoPilot().getForeignId(),
+                flight.getCabinCrew().stream().map(Employee::getForeignId).toList(),
+                flight.getPassangerCount(),
                 flight.getStatus()
         );
     }

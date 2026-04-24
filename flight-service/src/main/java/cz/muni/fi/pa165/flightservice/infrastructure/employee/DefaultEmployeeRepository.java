@@ -23,8 +23,8 @@ public class DefaultEmployeeRepository implements EmployeeRepository {
     }
 
     @Override
-    public Optional<Employee> get(int id) {
-        return employeeJpaRepository.get(id);
+    public Optional<Employee> getByForeignId(int id) {
+        return employeeJpaRepository.getByForeignId(id);
     }
 
     @Override

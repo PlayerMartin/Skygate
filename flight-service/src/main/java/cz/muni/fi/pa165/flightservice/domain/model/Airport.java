@@ -19,6 +19,10 @@ public class Airport {
     @Setter(lombok.AccessLevel.NONE)
     private int id;
 
+    @Setter(lombok.AccessLevel.NONE)
+    @Column(nullable = false, unique = true)
+    private int foreignId;
+
     @Column(nullable = false)
     private String code;
 
@@ -34,19 +38,12 @@ public class Airport {
     @Column(nullable = false)
     private ZoneId timeZoneId;
 
-    public Airport(int id) {
-        this.id = id;
-        code = null;
-        name = null;
-        city = null;
-        country = null;
-        timeZoneId = null;
-    }
 
-    public Airport(int id, String code, String name, String city, String country, ZoneId timeZoneId) {
+    public Airport(int id, int foreignId, String code, String name, String city, String country, ZoneId timeZoneId) {
         Objects.requireNonNull(code, "Airport code required");
         Objects.requireNonNull(timeZoneId, "Time zone is required");
         this.id = id;
+        this.foreignId = foreignId;
         this.code = code.toUpperCase();
         this.name = name;
         this.city = city;
@@ -58,12 +55,12 @@ public class Airport {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Airport)) return false;
-        return code.equals(((Airport) o).code);
+        return foreignId == ((Airport) o).foreignId;
     }
 
     @Override
     public int hashCode() {
-        return code.hashCode();
+        return Integer.hashCode(foreignId);
     }
 
     @Override

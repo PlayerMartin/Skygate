@@ -38,9 +38,9 @@ public class FlightController {
         return ResponseEntity.status(HttpStatus.CREATED).body(flightFacade.create(RequestMapper.toDto(request)));
     }
 
-    @PatchMapping("/{id}/depart")
-    public ResponseEntity<FlightDTO> depart(@PathVariable int id) {
-        return flightFacade.depart(id)
+    @PostMapping("/{id}/depart")
+    public ResponseEntity<FlightDTO> depart(@PathVariable int id, @RequestParam int passangerCount) {
+        return flightFacade.depart(id, passangerCount)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

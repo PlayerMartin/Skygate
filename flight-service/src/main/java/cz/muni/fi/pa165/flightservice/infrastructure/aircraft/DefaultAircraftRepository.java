@@ -23,8 +23,8 @@ public class DefaultAircraftRepository implements AircraftRepository {
     }
 
     @Override
-    public Optional<Aircraft> get(int id) {
-        return aircraftJpaRepository.get(id);
+    public Optional<Aircraft> getByForeignId(int id) {
+        return aircraftJpaRepository.getByForeignId(id);
     }
 
     @Override

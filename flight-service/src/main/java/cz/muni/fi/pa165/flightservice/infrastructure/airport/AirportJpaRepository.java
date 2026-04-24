@@ -10,13 +10,14 @@ import java.util.Optional;
 
 @Repository
 public interface AirportJpaRepository extends JpaRepository<Airport, Integer> {
+    Optional<Airport> findByForeignId(int foreignId);
 
     default List<Airport> get() {
         return findAll();
     }
 
-    default Optional<Airport> get(int id) {
-        return findById(id);
+    default Optional<Airport> getByForeignId(int id) {
+        return findByForeignId(id);
     }
 
     default Airport create(Airport airport) {

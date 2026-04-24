@@ -66,44 +66,50 @@ class FlightIntegrationTest {
     void setup() {
         flightRepository.get(new SearchFilter())
                 .forEach(f -> flightRepository.delete(f.getId()));
+        employeeRepository.get()
+                .forEach(e -> employeeRepository.delete(e.getId()));
+        airportRepository.get()
+                .forEach(a -> airportRepository.delete(a.getId()));
+        aircraftRepository.get()
+                .forEach(a -> aircraftRepository.delete(a.getId()));
 
         origin = airportRepository.create(
-                new Airport(0, "VIE", "Vienna", "Vienna", "AT", ZoneId.of("Europe/Vienna"))
+                new Airport(0, 1, "VIE", "Vienna", "Vienna", "AT", ZoneId.of("Europe/Vienna"))
         ).orElseThrow();
 
         destination = airportRepository.create(
-                new Airport(0, "PRG", "Prague", "Prague", "CZ", ZoneId.of("Europe/Prague"))
+                new Airport(0, 2, "PRG", "Prague", "Prague", "CZ", ZoneId.of("Europe/Prague"))
         ).orElseThrow();
 
         aircraft = aircraftRepository.create(
-                new Aircraft(0, "OK-001", "A320", 180)
+                new Aircraft(1, "OK-001", "A320", 180, 10, 10)
         ).orElseThrow();
 
         captain = employeeRepository.create(
-                new Employee(0, "John", "Doe", Role.PILOT)
+                new Employee(1, "John", "Doe", Role.PILOT)
         ).orElseThrow();
 
         coPilot = employeeRepository.create(
-                new Employee(0, "Jane", "Doe", Role.PILOT)
+                new Employee(2, "Jane", "Doe", Role.PILOT)
         ).orElseThrow();
 
         crew = employeeRepository.create(
-                new Employee(0, "Crew", "One", Role.FLIGHT_ATTENDANT)
+                new Employee(3, "Crew", "One", Role.FLIGHT_ATTENDANT)
         ).orElseThrow();
     }
 
     @Test
     void createFlight_thenGet() throws Exception {
         CreateFlightRequest request = new CreateFlightRequest(
-                origin.getId(),
-                destination.getId(),
+                origin.getForeignId(),
+                destination.getForeignId(),
                 "A1",
                 Instant.now().plusSeconds(3600),
                 Instant.now().plusSeconds(7200),
-                aircraft.getId(),
-                captain.getId(),
-                coPilot.getId(),
-                List.of(crew.getId())
+                aircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
         );
 
         String response = mockMvc.perform(post("/api/flights")
@@ -126,22 +132,23 @@ class FlightIntegrationTest {
     void departFlight() throws Exception {
         int id = createFlight();
 
-        mockMvc.perform(patch("/api/flights/" + id + "/depart"))
+        mockMvc.perform(post("/api/flights/" + id + "/depart")
+                        .param("passangerCount", "0"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
     }
 
     private int createFlight() throws Exception {
         CreateFlightRequest request = new CreateFlightRequest(
-                origin.getId(),
-                destination.getId(),
+                origin.getForeignId(),
+                destination.getForeignId(),
                 "A1",
                 Instant.now().plusSeconds(3600),
                 Instant.now().plusSeconds(7200),
-                aircraft.getId(),
-                captain.getId(),
-                coPilot.getId(),
-                List.of(crew.getId())
+                aircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
         );
 
         String response = mockMvc.perform(post("/api/flights")
@@ -191,15 +198,15 @@ class FlightIntegrationTest {
     @Test
     void createFlight_invalidInput_shouldReturn400() throws Exception {
         CreateFlightRequest request = new CreateFlightRequest(
-                origin.getId(),
-                destination.getId(),
+                origin.getForeignId(),
+                destination.getForeignId(),
                 "", // invalid
                 Instant.now().plusSeconds(3600),
                 Instant.now().plusSeconds(7200),
-                aircraft.getId(),
-                captain.getId(),
-                coPilot.getId(),
-                List.of(crew.getId())
+                aircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
         );
 
         mockMvc.perform(post("/api/flights")
@@ -213,11 +220,11 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         Employee crew2 = employeeRepository.create(
-                new Employee(0, "Crew", "Two", Role.FLIGHT_ATTENDANT)
+                new Employee(4, "Crew", "Two", Role.FLIGHT_ATTENDANT)
         ).orElseThrow();
 
         mockMvc.perform(post("/api/flights/" + id + "/cabin-crew")
-                        .param("cabinCrewIds", String.valueOf(crew2.getId())))
+                        .param("cabinCrewIds", String.valueOf(crew2.getForeignId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cabinCrewIds.length()").value(2));
     }
@@ -227,7 +234,7 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         mockMvc.perform(delete("/api/flights/" + id + "/cabin-crew")
-                        .param("cabinCrewIds", String.valueOf(crew.getId())))
+                        .param("cabinCrewIds", String.valueOf(crew.getForeignId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cabinCrewIds.length()").value(0));
     }
@@ -237,12 +244,12 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         Aircraft newAircraft = aircraftRepository.create(
-                new Aircraft(0, "OK-999", "B737", 160)
+                new Aircraft(2, "OK-999", "B737", 160, 10, 10)
         ).orElseThrow();
 
-        mockMvc.perform(patch("/api/flights/" + id + "/aircraft/" + newAircraft.getId()))
+        mockMvc.perform(patch("/api/flights/" + id + "/aircraft/" + newAircraft.getForeignId()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.aircraftId").value(newAircraft.getId()));
+                .andExpect(jsonPath("$.aircraftId").value(newAircraft.getForeignId()));
     }
 
     @Test

@@ -39,6 +39,17 @@ public class PlaneService {
         this.random = new Random();
     }
 
+    private static PlaneCreatedEvent toPlaneCreatedEvent(Plane plane) {
+        return new PlaneCreatedEvent(
+                plane.getId(),
+                plane.getRegistrationCode(),
+                plane.getModel().getName(),
+                plane.getModel().getCapacity(),
+                plane.getModel().getRangeKm(),
+                plane.getModel().getSpeedKmh()
+        );
+    }
+
     @Transactional
     public Plane create(String registrationCode, PlaneModel model) {
         Plane plane = new Plane(null, registrationCode, model, PlaneStatus.AVAILABLE, null);
@@ -179,16 +190,5 @@ public class PlaneService {
         ));
 
         eventPublisher.publishUpdated(event);
-    }
-
-    private static PlaneCreatedEvent toPlaneCreatedEvent(Plane plane) {
-        return new PlaneCreatedEvent(
-                plane.getId(),
-                plane.getRegistrationCode(),
-                plane.getModel().getName(),
-                plane.getModel().getCapacity(),
-                plane.getModel().getRangeKm(),
-                plane.getModel().getSpeedKmh()
-        );
     }
 }

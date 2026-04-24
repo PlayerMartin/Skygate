@@ -15,7 +15,7 @@ public class PlaneEventHandler {
         this.planeService = planeService;
     }
 
-    @JmsListener(destination = MessagingQueues.FLIGHT_EVENTS_QUEUE)
+    @JmsListener(destination = MessagingQueues.FLIGHT_PLANE_EVENTS_QUEUE)
     public void onFlightUpdated(FlightUpdatedEvent event) {
         int aircraftId = event.aircraftId();
         FlightStatus status = event.status();

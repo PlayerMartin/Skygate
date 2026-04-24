@@ -52,22 +52,22 @@ class FlightJpaRepositoryTest {
         em.createQuery("DELETE FROM Aircraft").executeUpdate();
         em.flush();
 
-        aircraft = new Aircraft(0, "OK-XYZ", "Boeing 737", 180);
+        aircraft = new Aircraft(1, "OK-XYZ", "Boeing 737", 180, 10, 10);
         em.persist(aircraft);
 
-        origin = new Airport(0, "PRG", "Václav Havel Airport", "Prague", "Czechia", ZoneId.of("Europe/Prague"));
+        origin = new Airport(0, 1, "PRG", "Václav Havel Airport", "Prague", "Czechia", ZoneId.of("Europe/Prague"));
         em.persist(origin);
 
-        destination = new Airport(0, "VIE", "Vienna Airport", "Vienna", "Austria", ZoneId.of("Europe/Vienna"));
+        destination = new Airport(0, 2, "VIE", "Vienna Airport", "Vienna", "Austria", ZoneId.of("Europe/Vienna"));
         em.persist(destination);
 
-        captain = new Employee(0, "John", "Doe", Role.PILOT);
+        captain = new Employee(1, "John", "Doe", Role.PILOT);
         em.persist(captain);
 
-        coPilot = new Employee(0, "Jane", "Smith", Role.PILOT);
+        coPilot = new Employee(2, "Jane", "Smith", Role.PILOT);
         em.persist(coPilot);
 
-        crewMember = new Employee(0, "Alice", "Brown", Role.FLIGHT_ATTENDANT);
+        crewMember = new Employee(3, "Alice", "Brown", Role.FLIGHT_ATTENDANT);
         em.persist(crewMember);
 
         em.flush();
@@ -102,10 +102,10 @@ class FlightJpaRepositoryTest {
     void get_filterByAircraftId_returnsOnlyMatchingFlights() {
         em.persist(buildFlight());
 
-        Aircraft other = new Aircraft(0, "OK-ABC", "Airbus A320", 150);
+        Aircraft other = new Aircraft(2, "OK-ABC", "Airbus A320", 150, 10, 10);
         em.persist(other);
 
-        Airport otherOrigin = new Airport(0, "BRQ", "Brno Airport", "Brno", "Czechia", ZoneId.of("Europe/Prague"));
+        Airport otherOrigin = new Airport(0, 3, "BRQ", "Brno Airport", "Brno", "Czechia", ZoneId.of("Europe/Prague"));
         em.persist(otherOrigin);
 
         Flight otherFlight = new Flight(otherOrigin, destination, "B5", DEPARTURE, ARRIVAL,
@@ -113,10 +113,10 @@ class FlightJpaRepositoryTest {
         em.persist(otherFlight);
         em.flush();
 
-        List<Flight> result = flightJpaRepository.get(filterWith(aircraft.getId(), null, null, null, null));
+        List<Flight> result = flightJpaRepository.get(filterWith(aircraft.getForeignId(), null, null, null, null));
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getAircraft().getId()).isEqualTo(aircraft.getId());
+        assertThat(result.get(0).getAircraft().getForeignId()).isEqualTo(aircraft.getForeignId());
     }
 
     @Test
@@ -146,7 +146,7 @@ class FlightJpaRepositoryTest {
     @Test
     void update_persistsChanges() {
         Flight created = flightJpaRepository.create(buildFlight());
-        Airport newDest = new Airport(0, "BTS", "Bratislava Airport", "Bratislava", "Slovakia", ZoneId.of("Europe/Bratislava"));
+        Airport newDest = new Airport(0, 4, "BTS", "Bratislava Airport", "Bratislava", "Slovakia", ZoneId.of("Europe/Bratislava"));
         em.persist(newDest);
         em.flush();
 

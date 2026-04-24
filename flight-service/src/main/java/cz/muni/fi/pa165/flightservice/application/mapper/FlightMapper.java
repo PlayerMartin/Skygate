@@ -13,12 +13,12 @@ public class FlightMapper {
 
         return new FlightDTO(
                 flight.getId(),
-                flight.getCaptain().getId(),
-                flight.getCoPilot().getId(),
-                flight.getOrigin().getId(),
-                flight.getDestination().getId(),
-                flight.getAircraft().getId(),
-                flight.getCabinCrew().stream().map(Employee::getId).toList(),
+                flight.getCaptain().getForeignId(),
+                flight.getCoPilot().getForeignId(),
+                flight.getOrigin().getForeignId(),
+                flight.getDestination().getForeignId(),
+                flight.getAircraft().getForeignId(),
+                flight.getCabinCrew().stream().map(Employee::getForeignId).toList(),
                 flight.getOrigin().getCode(),
                 flight.getDestination().getCode(),
                 flight.getGateCode(),

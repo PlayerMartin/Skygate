@@ -8,7 +8,7 @@ import java.util.Optional;
 public interface AircraftRepository {
     List<Aircraft> get();
 
-    Optional<Aircraft> get(int id);
+    Optional<Aircraft> getByForeignId(int id);
 
     Optional<Aircraft> create(Aircraft aircraft);
 

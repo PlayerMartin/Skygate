@@ -15,6 +15,6 @@ public record CreateFlightRequest(
         @NotNull(message = "scheduledArrival must not be null") Instant scheduledArrival,
         @Positive(message = "aircraftId must be positive") int aircraftId,
         @Positive(message = "captainId must be positive") int captainId,
-        @Positive(message = "firstOfficerId must be positive") int firstOfficerId,
+        @Positive(message = "copilotId must be positive") int copilotId,
         @NotNull(message = "cabinCrewIds must not be null") List<Integer> cabinCrewIds) {
 }

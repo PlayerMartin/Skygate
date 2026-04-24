@@ -66,6 +66,9 @@ public class Flight {
     @Enumerated(EnumType.STRING)
     private FlightStatus status;
 
+    @Column(nullable = false)
+    private int passangerCount;
+
     public Flight(
             Airport origin,
             Airport destination,
@@ -91,6 +94,7 @@ public class Flight {
             throw new IllegalArgumentException("Arrival must be after departure");
 
         this.id = 0;
+        this.passangerCount = 0;
         this.captain = captain;
         this.coPilot = coPilot;
         this.origin = origin;
@@ -115,10 +119,14 @@ public class Flight {
         this.coPilot = coPilot;
     }
 
-    public void depart(Instant at) {
+    public void depart(Instant at, int passangerCount) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        if (passangerCount > aircraft.getCapacity())
+            throw new IllegalArgumentException("Passanger count cannot be larger than plane capacity");
+    
         this.actualDeparture = Objects.requireNonNull(at);
         this.status = FlightStatus.IN_PROGRESS;
+        this.passangerCount = passangerCount;
     }
 
     public void delay() {

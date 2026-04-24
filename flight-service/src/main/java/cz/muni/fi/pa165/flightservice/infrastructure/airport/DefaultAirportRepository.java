@@ -23,8 +23,8 @@ public class DefaultAirportRepository implements AirportRepository {
     }
 
     @Override
-    public Optional<Airport> get(int id) {
-        return airportJpaRepository.get(id);
+    public Optional<Airport> getByForeignId(int id) {
+        return airportJpaRepository.getByForeignId(id);
     }
 
     @Override

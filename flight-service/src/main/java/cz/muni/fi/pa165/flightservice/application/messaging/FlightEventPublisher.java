@@ -15,10 +15,15 @@ public class FlightEventPublisher {
     }
 
     public void flightCreated(FlightCreatedEvent payload) {
-        jmsTemplate.convertAndSend(MessagingQueues.FLIGHT_EVENTS_QUEUE, payload);
+        publishToConsumers(payload);
     }
 
     public void flightUpdated(FlightUpdatedEvent payload) {
-        jmsTemplate.convertAndSend(MessagingQueues.FLIGHT_EVENTS_QUEUE, payload);
+        publishToConsumers(payload);
+    }
+
+    private void publishToConsumers(Object payload) {
+        jmsTemplate.convertAndSend(MessagingQueues.FLIGHT_AIRPORT_EVENTS_QUEUE, payload);
+        jmsTemplate.convertAndSend(MessagingQueues.FLIGHT_PLANE_EVENTS_QUEUE, payload);
     }
 }

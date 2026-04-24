@@ -12,7 +12,7 @@ public class RequestMapper {
                 request.scheduledArrival(),
                 request.aircraftId(),
                 request.captainId(),
-                request.firstOfficerId(),
+                request.copilotId(),
                 request.cabinCrewIds()
         );
     }

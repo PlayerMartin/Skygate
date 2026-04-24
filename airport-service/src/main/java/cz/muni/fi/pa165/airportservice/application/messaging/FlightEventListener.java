@@ -15,7 +15,7 @@ public class FlightEventListener {
         this.airportService = airportService;
     }
 
-    @JmsListener(destination = MessagingQueues.FLIGHT_EVENTS_QUEUE)
+    @JmsListener(destination = MessagingQueues.FLIGHT_AIRPORT_EVENTS_QUEUE)
     public void onFlightUpdated(FlightUpdatedEvent event) {
         if (!isDepartureEvent(event)) {
             return;
