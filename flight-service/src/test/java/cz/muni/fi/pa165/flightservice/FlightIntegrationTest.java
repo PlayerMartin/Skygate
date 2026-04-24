@@ -80,11 +80,11 @@ class FlightIntegrationTest {
         ).orElseThrow();
 
         captain = employeeRepository.create(
-                new Employee(0, "John", "Doe", Role.CAPTAIN)
+                new Employee(0, "John", "Doe", Role.PILOT)
         ).orElseThrow();
 
         coPilot = employeeRepository.create(
-                new Employee(0, "Jane", "Doe", Role.COPILOT)
+                new Employee(0, "Jane", "Doe", Role.PILOT)
         ).orElseThrow();
 
         crew = employeeRepository.create(

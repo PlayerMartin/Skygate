@@ -3,9 +3,10 @@ package cz.muni.fi.pa165.shared.messaging.events.plane;
 import cz.muni.fi.pa165.shared.messaging.events.DomainEvent;
 
 public record PlaneCreatedEvent(
-        Integer planeId,
+        int id,
         String registrationCode,
-        Integer modelId,
-        String model,
-        Integer capacity) implements DomainEvent {
+        String modelName,
+        int capacity,
+        int speed
+) implements DomainEvent {
 }

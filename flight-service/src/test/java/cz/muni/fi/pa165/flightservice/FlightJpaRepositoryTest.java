@@ -61,10 +61,10 @@ class FlightJpaRepositoryTest {
         destination = new Airport(0, "VIE", "Vienna Airport", "Vienna", "Austria", ZoneId.of("Europe/Vienna"));
         em.persist(destination);
 
-        captain = new Employee(0, "John", "Doe", Role.CAPTAIN);
+        captain = new Employee(0, "John", "Doe", Role.PILOT);
         em.persist(captain);
 
-        coPilot = new Employee(0, "Jane", "Smith", Role.COPILOT);
+        coPilot = new Employee(0, "Jane", "Smith", Role.PILOT);
         em.persist(coPilot);
 
         crewMember = new Employee(0, "Alice", "Brown", Role.FLIGHT_ATTENDANT);

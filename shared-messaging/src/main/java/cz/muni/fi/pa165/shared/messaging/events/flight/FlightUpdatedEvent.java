@@ -17,6 +17,7 @@ public record FlightUpdatedEvent(
         int captainId,
         int coPilotId,
         List<Integer> cabinCrewIds,
+        int passengerCount,
         FlightStatus status
 ) implements DomainEvent {
 }
