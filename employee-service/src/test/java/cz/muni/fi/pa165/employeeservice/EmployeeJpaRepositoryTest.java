@@ -169,4 +169,116 @@ class EmployeeJpaRepositoryTest {
     void delete_nonExistingEmployee_returnsFalse() {
         assertThat(employeeRepository.delete(999999)).isFalse();
     }
+
+    @Test
+    void getById_nonExistingEmployee_returnsEmpty() {
+        Optional<Employee> result = employeeRepository.getById(999999);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void create_persistsMultipleLanguagesAndQualifications() {
+        Employee employee = buildEmployee("Eva", "Stone", Status.ACTIVE, Role.FLIGHT_ATTENDANT);
+        employee.addQualification(Qualification.CPR_CERTIFICATION);
+        employee.addLanguage(Language.GERMAN);
+
+        Employee created = employeeRepository.create(employee);
+
+        em.flush();
+        em.clear();
+
+        Employee persisted = em.find(Employee.class, created.getId());
+        assertThat(persisted.getQualifications())
+                .containsExactlyInAnyOrder(Qualification.SAFETY_TRAINING, Qualification.CPR_CERTIFICATION);
+        assertThat(persisted.getLanguages())
+                .containsExactlyInAnyOrder(Language.ENGLISH, Language.GERMAN);
+    }
+
+    @Test
+    void create_withNullEmployee_throwsNullPointerException() {
+        assertThatThrownBy(() -> employeeRepository.create(null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("employee must not be null");
+    }
+    
+    @Test
+    void update_withNullEmployee_throwsNullPointerException() {
+        Employee created = employeeRepository.create(buildEmployee("John", "Doe", Status.ACTIVE, Role.PILOT));
+        Integer employeeId = created.getId();
+
+        assertThatThrownBy(() -> employeeRepository.update(employeeId, null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("employee must not be null");
+    }
+
+    @Test
+    void update_withNullId_throwsNullPointerException() {
+        Employee employee = new Employee(1, "John", "Doe", Status.ACTIVE, Role.PILOT);
+
+        assertThatThrownBy(() -> employeeRepository.update(null, employee))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("id must not be null");
+    }
+
+    @Test
+    void update_withNullPayloadId_throwsInvalidDataAccessApiUsageException() {
+        Employee created = employeeRepository.create(buildEmployee("John", "Doe", Status.ACTIVE, Role.PILOT));
+        Integer employeeId = created.getId();
+
+        Employee payload = new Employee("Jane", "Roe", Status.ACTIVE, Role.FLIGHT_ATTENDANT);
+
+        assertThatThrownBy(() -> employeeRepository.update(employeeId, payload))
+                .isInstanceOf(InvalidDataAccessApiUsageException.class)
+                .hasRootCauseInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Employee id in payload must not be null");
+    }
+
+    @Test
+    void delete_thenGetAll_doesNotContainDeletedEmployee() {
+        Employee first = employeeRepository.create(buildEmployee("John", "Doe", Status.ACTIVE, Role.PILOT));
+        Employee second = employeeRepository.create(buildEmployee("Alice", "Smith", Status.ACTIVE, Role.FLIGHT_ATTENDANT));
+
+        boolean deleted = employeeRepository.delete(first.getId());
+
+        assertThat(deleted).isTrue();
+        em.flush();
+        em.clear();
+
+        List<Employee> result = employeeRepository.getAll();
+        assertThat(result).extracting(Employee::getId).containsExactly(second.getId());
+    }
+
+    @Test
+    void delete_withNullId_throwsInvalidDataAccessApiUsageException() {
+        assertThatThrownBy(() -> employeeRepository.delete(null))
+                .isInstanceOf(InvalidDataAccessApiUsageException.class);
+    }
+
+    @Test
+    void saveAndLoad_preservesTimeSlotReservations() {
+        Employee employee = buildEmployee("Mia", "Taylor", Status.ACTIVE, Role.PILOT);
+        employee.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2026, 7, 1, 8, 0),
+                LocalDateTime.of(2026, 7, 1, 12, 0),
+                Reason.WORK
+        ));
+        employee.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2026, 7, 2, 8, 0),
+                LocalDateTime.of(2026, 7, 2, 10, 0),
+                Reason.VACATION
+        ));
+
+        Employee created = employeeRepository.create(employee);
+
+        em.flush();
+        em.clear();
+
+        Employee persisted = employeeRepository.getById(created.getId()).orElseThrow();
+        assertThat(persisted.getTimeSlotReservations()).hasSize(2);
+        assertThat(persisted.getTimeSlotReservations())
+                .extracting(TimeSlotReservation::reason)
+                .containsExactlyInAnyOrder(Reason.WORK, Reason.VACATION);
+    }
+
 }

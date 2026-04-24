@@ -198,4 +198,163 @@ class EmployeeIntegrationTest {
                 .andExpect(jsonPath("$.flightAttendants.length()").value(1))
                 .andExpect(jsonPath("$.flightAttendants[0].id").value(flightAttendant.getId()));
     }
+
+    @Test
+    void getEmployeeById_nonExistingEmployee_returns404() throws Exception {
+        mockMvc.perform(get("/api/employees/{id}", 999999))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Employee with id 999999 does not exist"));
+    }
+
+    @Test
+    void updateEmployee_nonExistingEmployee_returns404() throws Exception {
+        EmployeeRequest request = new EmployeeRequest(
+                "Janet",
+                "Updated",
+                Role.FLIGHT_ATTENDANT,
+                Status.ON_LEAVE,
+                Set.of(Qualification.CPR_CERTIFICATION),
+                Set.of(Language.GERMAN)
+        );
+
+        mockMvc.perform(put("/api/employees/{id}", 999999)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Employee with id 999999 does not exist"));
+    }
+
+    @Test
+    void deleteEmployee_nonExistingEmployee_returns404() throws Exception {
+        mockMvc.perform(delete("/api/employees/{id}", 999999))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Employee with id 999999 does not exist"));
+    }
+
+    @Test
+    void createEmployee_invalidRequest_returns400() throws Exception {
+        String invalidJson = """
+                {
+                  "firstName": "",
+                  "lastName": "Doe",
+                  "role": "PILOT",
+                  "status": "ACTIVE",
+                  "qualifications": [],
+                  "languages": ["ENGLISH"]
+                }
+                """;
+
+        mockMvc.perform(post("/api/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Validation failed"));
+    }
+
+    @Test
+    void createEmployee_invalidEnum_returns400() throws Exception {
+        String invalidJson = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "role": "INVALID_ROLE",
+                  "status": "ACTIVE",
+                  "qualifications": ["SAFETY_TRAINING"],
+                  "languages": ["ENGLISH"]
+                }
+                """;
+
+        mockMvc.perform(post("/api/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Malformed request body or invalid enum value"));
+    }
+
+    @Test
+    void addTimeReservation_overlappingReservation_returns400() throws Exception {
+        flightAttendant.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2026, 6, 3, 9, 0),
+                LocalDateTime.of(2026, 6, 3, 11, 0),
+                Reason.SICK_LEAVE
+        ));
+        flightAttendant = employeeJpaRepository.save(flightAttendant);
+
+        TimeSlotReservationRequest request = new TimeSlotReservationRequest(
+                LocalDateTime.of(2026, 6, 3, 10, 0),
+                LocalDateTime.of(2026, 6, 3, 12, 0),
+                Reason.WORK
+        );
+
+        mockMvc.perform(post("/api/employees/{id}/time-reservation", flightAttendant.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("This time slot is already reserved for this employee"));
+    }
+
+    @Test
+    void checkAvailability_terminatedEmployee_returnsUnavailable() throws Exception {
+        TimeSlotReservationRequest request = new TimeSlotReservationRequest(
+                LocalDateTime.of(2026, 6, 10, 8, 0),
+                LocalDateTime.of(2026, 6, 10, 12, 0),
+                Reason.WORK
+        );
+
+        mockMvc.perform(post("/api/employees/{id}/availability", terminatedPilot.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.available").value(false))
+                .andExpect(jsonPath("$.violationReason").value("Employee is terminated"));
+    }
+
+    @Test
+    void addTimeReservation_nonExistingEmployee_returns404() throws Exception {
+        TimeSlotReservationRequest request = new TimeSlotReservationRequest(
+                LocalDateTime.of(2026, 6, 3, 8, 0),
+                LocalDateTime.of(2026, 6, 3, 12, 0),
+                Reason.WORK
+        );
+
+        mockMvc.perform(post("/api/employees/{id}/time-reservation", 999999)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Employee with id 999999 does not exist"));
+    }
+
+    @Test
+    void findEligibleCrewMembers_excludesBusyEmployees() throws Exception {
+        pilot.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2026, 6, 5, 9, 30),
+                LocalDateTime.of(2026, 6, 5, 10, 30),
+                Reason.SICK_LEAVE
+        ));
+        pilot = employeeJpaRepository.save(pilot);
+
+        CrewRequirementsRequest request = new CrewRequirementsRequest(
+                new TimeSlotReservationRequest(
+                        LocalDateTime.of(2026, 6, 5, 9, 0),
+                        LocalDateTime.of(2026, 6, 5, 11, 0),
+                        Reason.VACATION
+                ),
+                Set.of(Qualification.SAFETY_TRAINING),
+                Set.of(Qualification.SAFETY_TRAINING),
+                Set.of(Language.ENGLISH)
+        );
+
+        mockMvc.perform(post("/api/employees/eligible-crew-members")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pilots.length()").value(0))
+                .andExpect(jsonPath("$.flightAttendants.length()").value(1))
+                .andExpect(jsonPath("$.flightAttendants[0].id").value(flightAttendant.getId()));
+    }
+
 }
