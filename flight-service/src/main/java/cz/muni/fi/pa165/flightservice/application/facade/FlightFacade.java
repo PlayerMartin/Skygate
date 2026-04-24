@@ -45,8 +45,8 @@ public class FlightFacade {
         return flightService.cancel(id);
     }
 
-    public Optional<FlightDTO> setCaptain(int id, int captainId) {
-        return flightService.setCaptain(id, captainId);
+    public Optional<FlightDTO> setPilot(int id, int pilotId) {
+        return flightService.setPilot(id, pilotId);
     }
 
     public Optional<FlightDTO> setCoPilot(int id, int firstOfficerId) {
