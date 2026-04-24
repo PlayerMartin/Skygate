@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -78,4 +79,50 @@ class EmployeeTest {
 
         assertThat(employee.getLanguages()).containsExactly(Language.ENGLISH);
     }
+
+    @Test
+    void createEmployee_withoutId_success() {
+        Employee created = new Employee("Jane", "Doe", Status.ACTIVE, Role.FLIGHT_ATTENDANT);
+
+        assertThat(created.getId()).isNull();
+        assertThat(created.getFirstName()).isEqualTo("Jane");
+        assertThat(created.getRole()).isEqualTo(Role.FLIGHT_ATTENDANT);
+    }
+
+    @Test
+    void removeTimeSlotReservation_existingReservation_removesReservation() {
+        employee.addTimeSlotReservation(slot1);
+
+        employee.removeTimeSlotReservations(slot1);
+
+        assertThat(employee.getTimeSlotReservations()).isEmpty();
+    }
+
+    @Test
+    void replaceQualifications_replacesExistingQualifications() {
+        employee.addQualification(Qualification.SAFETY_TRAINING);
+
+        employee.replaceQualifications(Set.of(Qualification.CPR_CERTIFICATION));
+
+        assertThat(employee.getQualifications()).containsExactly(Qualification.CPR_CERTIFICATION);
+    }
+
+    @Test
+    void replaceLanguages_replacesExistingLanguages() {
+        employee.addLanguage(Language.ENGLISH);
+
+        employee.replaceLanguages(Set.of(Language.GERMAN));
+
+        assertThat(employee.getLanguages()).containsExactly(Language.GERMAN);
+    }
+
+    @Test
+    void isTimeSlotReserved_overlappingReservation_returnsTrue() {
+        employee.addTimeSlotReservation(slot1);
+
+        boolean reserved = employee.isTimeSlotReserved(overlappingSlot);
+
+        assertThat(reserved).isTrue();
+    }
+
 }

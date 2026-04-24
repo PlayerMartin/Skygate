@@ -179,4 +179,16 @@ class EmployeeFacadeTest {
         assertThat(result.available()).isTrue();
         verify(employeeService).checkEmployeeAvailability(1, defaultSlot);
     }
+
+    @Test
+    void checkAvailability_violationIsMappedToDto() {
+        AvailabilityCheck availabilityCheck = new AvailabilityCheck(false, "Employee is terminated");
+        when(employeeService.checkEmployeeAvailability(1, defaultSlot)).thenReturn(availabilityCheck);
+
+        AvailabilityCheckDto result = employeeFacade.checkAvailability(1, defaultSlotDto);
+
+        assertThat(result.available()).isFalse();
+        assertThat(result.violationReason()).isEqualTo("Employee is terminated");
+    }
+
 }

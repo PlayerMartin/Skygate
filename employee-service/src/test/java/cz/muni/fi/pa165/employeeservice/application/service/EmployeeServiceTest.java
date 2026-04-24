@@ -4,6 +4,8 @@ import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundE
 import cz.muni.fi.pa165.employeeservice.application.service.model.AvailabilityCheck;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
@@ -18,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -25,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
 
 @ExtendWith(MockitoExtension.class)
 class EmployeeServiceTest {
@@ -178,6 +182,68 @@ class EmployeeServiceTest {
 
         assertThatThrownBy(() -> employeeService.checkEmployeeAvailability(1, defaultSlot))
                 .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
+    @Test
+    void update_copiesCollectionsAndReservations() {
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
+        when(employeeRepository.update(eq(1), any(Employee.class))).thenAnswer(invocation -> invocation.getArgument(1));
+
+        Employee updateData = new Employee("Johnny", "Roe", Status.ON_LEAVE, Role.FLIGHT_ATTENDANT);
+        updateData.replaceQualifications(Set.of(Qualification.CPR_CERTIFICATION));
+        updateData.replaceLanguages(Set.of(Language.GERMAN));
+        TimeSlotReservation vacation = new TimeSlotReservation(
+                LocalDateTime.of(2023, 10, 11, 8, 0),
+                LocalDateTime.of(2023, 10, 11, 12, 0),
+                Reason.VACATION
+        );
+        updateData.addTimeSlotReservation(vacation);
+
+        Employee result = employeeService.update(1, updateData);
+
+        assertThat(result.getId()).isEqualTo(1);
+        assertThat(result.getFirstName()).isEqualTo("Johnny");
+        assertThat(result.getLastName()).isEqualTo("Roe");
+        assertThat(result.getStatus()).isEqualTo(Status.ON_LEAVE);
+        assertThat(result.getRole()).isEqualTo(Role.FLIGHT_ATTENDANT);
+        assertThat(result.getQualifications()).containsExactly(Qualification.CPR_CERTIFICATION);
+        assertThat(result.getLanguages()).containsExactly(Language.GERMAN);
+        assertThat(result.getTimeSlotReservations()).containsExactly(vacation);
+    }
+
+    @Test
+    void checkEmployeeAvailability_missingMandatoryRest_returnsViolation() {
+        defaultEmployee.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2023, 10, 10, 0, 0),
+                LocalDateTime.of(2023, 10, 10, 8, 0),
+                Reason.WORK
+        ));
+        TimeSlotReservation nextWork = new TimeSlotReservation(
+                LocalDateTime.of(2023, 10, 10, 15, 0),
+                LocalDateTime.of(2023, 10, 10, 18, 0),
+                Reason.WORK
+        );
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
+
+        AvailabilityCheck result = employeeService.checkEmployeeAvailability(1, nextWork);
+
+        assertThat(result.available()).isFalse();
+        assertThat(result.violationReason())
+                .isEqualTo("Employee does not have required mandatory rest before this reservation");
+    }
+
+    @Test
+    void checkEmployeeAvailability_nullEmployeeId_throwsNullPointerException() {
+        assertThatThrownBy(() -> employeeService.checkEmployeeAvailability(null, defaultSlot))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("employee must not be null");
+    }
+
+    @Test
+    void checkEmployeeAvailability_nullReservation_throwsNullPointerException() {
+        assertThatThrownBy(() -> employeeService.checkEmployeeAvailability(1, null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("timeSlot must not be null");
     }
 
 }
