@@ -69,4 +69,27 @@ class TimeSlotTest {
 
         assertThat(overlaps).isFalse();
     }
+
+    @Test
+    void createTimeSlot_nullReason_throwsNullPointerException() {
+        assertThatThrownBy(() -> new TimeSlotReservation(defaultFrom, defaultTo, null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("reason must not be null");
+    }
+
+    @Test
+    void overlaps_nullOther_throwsNullPointerException() {
+        assertThatThrownBy(() -> defaultSlot.overlaps(null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("other must not be null");
+    }
+
+    @Test
+    void equalsAndHashCode_sameValues_areEqual() {
+        TimeSlotReservation same = new TimeSlotReservation(defaultFrom, defaultTo, defaultReason);
+
+        assertThat(same).isEqualTo(defaultSlot);
+        assertThat(same.hashCode()).isEqualTo(defaultSlot.hashCode());
+    }
+
 }

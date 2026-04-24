@@ -5,6 +5,8 @@ import cz.muni.fi.pa165.employeeservice.application.dto.AvailabilityCheckDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
+import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
+import cz.muni.fi.pa165.employeeservice.application.exceptions.ReservationException;
 import cz.muni.fi.pa165.employeeservice.application.facade.EmployeeFacade;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
@@ -32,6 +34,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 
 @WebMvcTest(EmployeeController.class)
 class EmployeeControllerTest {
@@ -187,6 +190,86 @@ class EmployeeControllerTest {
                 .andExpect(jsonPath("$.pilots[0].id").value(summaryDto.id()));
 
         verify(employeeFacade).findEligibleCrewMembers(any());
+    }
+
+    @Test
+    void getEmployeeById_nonExistingEmployee_returns404() throws Exception {
+        when(employeeFacade.getEmployeeById(999)).thenThrow(new EmployeeNotFoundException(999));
+
+        mockMvc.perform(get("/api/employees/{id}", 999))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Employee with id 999 does not exist"));
+    }
+
+    @Test
+    void createEmployee_invalidRequest_returns400() throws Exception {
+        EmployeeRequest invalidRequest = new EmployeeRequest(
+                "",
+                "Doe",
+                Role.PILOT,
+                Status.ACTIVE,
+                Set.of(),
+                Set.of(Language.ENGLISH)
+        );
+
+        mockMvc.perform(post("/api/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation failed"));
+    }
+
+    @Test
+    void createEmployee_invalidEnum_returns400() throws Exception {
+        String invalidEnumJson = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "role": "NOT_A_ROLE",
+                  "status": "ACTIVE",
+                  "qualifications": ["SAFETY_TRAINING"],
+                  "languages": ["ENGLISH"]
+                }
+                """;
+
+        mockMvc.perform(post("/api/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidEnumJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Malformed request body or invalid enum value"));
+    }
+
+    @Test
+    void addTimeReservation_invalidInterval_returns400() throws Exception {
+        TimeSlotReservationRequest request = new TimeSlotReservationRequest(
+                LocalDateTime.of(2026, 6, 1, 12, 0),
+                LocalDateTime.of(2026, 6, 1, 8, 0),
+                Reason.WORK
+        );
+
+        mockMvc.perform(post("/api/employees/{id}/time-reservation", 1)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation failed"));
+    }
+
+    @Test
+    void addTimeReservation_reservationConflict_returns400() throws Exception {
+        TimeSlotReservationRequest request = new TimeSlotReservationRequest(
+                LocalDateTime.of(2026, 6, 1, 8, 0),
+                LocalDateTime.of(2026, 6, 1, 12, 0),
+                Reason.WORK
+        );
+        when(employeeFacade.addTimeReservation(eq(1), any()))
+                .thenThrow(new ReservationException("This time slot is already reserved for this employee"));
+
+        mockMvc.perform(post("/api/employees/{id}/time-reservation", 1)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("This time slot is already reserved for this employee"));
     }
 
 }
