@@ -21,7 +21,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -81,7 +82,8 @@ class FlightControllerTest {
     void depart_flightMissing_returns404() throws Exception {
         when(flightFacade.depart(42, 0)).thenReturn(Optional.empty());
 
-        mockMvc.perform(post("/api/flights/42/depart").content("0"))
+        mockMvc.perform(post("/api/flights/42/depart")
+                        .param("passangerCount", "0"))
                 .andExpect(status().isNotFound());
     }
 
@@ -100,7 +102,8 @@ class FlightControllerTest {
     void depart_serviceThrowsIllegalState_returns409() throws Exception {
         when(flightFacade.depart(42, 0)).thenThrow(new IllegalStateException("invalid transition"));
 
-        mockMvc.perform(patch("/api/flights/42/depart"))
+        mockMvc.perform(post("/api/flights/42/depart")
+                        .param("passangerCount", "0"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$['State-Error']").value("invalid transition"));
     }
