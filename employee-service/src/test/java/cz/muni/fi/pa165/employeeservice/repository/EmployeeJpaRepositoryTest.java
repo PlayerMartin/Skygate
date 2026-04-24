@@ -1,4 +1,4 @@
-package cz.muni.fi.pa165.employeeservice;
+package cz.muni.fi.pa165.employeeservice.repository;
 
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
@@ -201,7 +201,7 @@ class EmployeeJpaRepositoryTest {
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("employee must not be null");
     }
-    
+
     @Test
     void update_withNullEmployee_throwsNullPointerException() {
         Employee created = employeeRepository.create(buildEmployee("John", "Doe", Status.ACTIVE, Role.PILOT));
