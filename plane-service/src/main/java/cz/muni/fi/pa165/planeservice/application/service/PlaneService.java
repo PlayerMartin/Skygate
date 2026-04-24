@@ -9,7 +9,8 @@ import cz.muni.fi.pa165.planeservice.domain.model.PublishedMessage;
 import cz.muni.fi.pa165.planeservice.domain.repository.PlaneRepository;
 import cz.muni.fi.pa165.planeservice.infrastructure.persistence.PublishedMessageJpaRepository;
 import cz.muni.fi.pa165.shared.messaging.config.MessagingQueues;
-import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneEvent;
+import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneUpdatedEvent;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,7 +43,7 @@ public class PlaneService {
     public Plane create(String registrationCode, PlaneModel model) {
         Plane plane = new Plane(null, registrationCode, model, PlaneStatus.AVAILABLE, null);
         Plane saved = planeRepository.create(plane);
-        publishEvent(saved, PlaneEvent.EventType.CREATED);
+        publishPlaneCreatedEvent(saved);
         return saved;
     }
 
@@ -58,9 +59,7 @@ public class PlaneService {
                 existing.getStatus(),
                 existing.getMaintenanceUntil()
         );
-        Plane saved = planeRepository.update(updated);
-        publishEvent(saved, PlaneEvent.EventType.UPDATED);
-        return saved;
+        return planeRepository.update(updated);
     }
 
     public void delete(int id) {
@@ -102,6 +101,14 @@ public class PlaneService {
         };
     }
 
+    public void releaseIfInUse(int id) {
+        planeRepository.getById(id).ifPresent(plane -> {
+            if (plane.getStatus() == PlaneStatus.IN_USE) {
+                planeRepository.update(plane.withStatus(PlaneStatus.AVAILABLE, null));
+            }
+        });
+    }
+
     public Plane landed(int id) {
         Plane plane = planeRepository.getById(id)
                 .orElseThrow(() -> new PlaneNotFoundException(id));
@@ -136,21 +143,52 @@ public class PlaneService {
         return plane;
     }
 
-    private void publishEvent(Plane plane, PlaneEvent.EventType eventType) {
-        PlaneEvent event = new PlaneEvent(
-                eventType,
-                plane.getId(),
-                plane.getRegistrationCode(),
-                plane.getModel().getId()
-        );
+    public void publishPlaneUpdatedForModel(int modelId) {
+        planeRepository.getAll().stream()
+                .filter(p -> p.getModel().getId().equals(modelId))
+                .forEach(this::publishPlaneUpdatedEvent);
+    }
+
+    private void publishPlaneCreatedEvent(Plane plane) {
+        PlaneCreatedEvent event = toPlaneCreatedEvent(plane);
 
         messageRepository.save(new PublishedMessage(
                 MessagingQueues.PLANE_EVENTS_QUEUE,
-                eventType.name(),
+                "CREATED",
                 event.toString(),
                 Instant.now()
         ));
 
-        eventPublisher.publish(event);
+        eventPublisher.publishCreated(event);
+    }
+
+    private void publishPlaneUpdatedEvent(Plane plane) {
+        PlaneUpdatedEvent event = new PlaneUpdatedEvent(
+                plane.getId(),
+                plane.getModel().getName(),
+                plane.getModel().getCapacity(),
+                plane.getModel().getRangeKm(),
+                plane.getModel().getSpeedKmh()
+        );
+
+        messageRepository.save(new PublishedMessage(
+                MessagingQueues.PLANE_EVENTS_QUEUE,
+                "UPDATED",
+                event.toString(),
+                Instant.now()
+        ));
+
+        eventPublisher.publishUpdated(event);
+    }
+
+    private static PlaneCreatedEvent toPlaneCreatedEvent(Plane plane) {
+        return new PlaneCreatedEvent(
+                plane.getId(),
+                plane.getRegistrationCode(),
+                plane.getModel().getName(),
+                plane.getModel().getCapacity(),
+                plane.getModel().getRangeKm(),
+                plane.getModel().getSpeedKmh()
+        );
     }
 }

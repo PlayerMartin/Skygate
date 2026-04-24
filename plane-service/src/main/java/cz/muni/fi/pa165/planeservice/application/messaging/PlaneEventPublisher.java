@@ -1,8 +1,8 @@
 package cz.muni.fi.pa165.planeservice.application.messaging;
 
 import cz.muni.fi.pa165.shared.messaging.config.MessagingQueues;
-import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneEvent;
-import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneModelEvent;
+import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneUpdatedEvent;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Component;
 
@@ -14,11 +14,11 @@ public class PlaneEventPublisher {
         this.jmsTemplate = jmsTemplate;
     }
 
-    public void publish(PlaneEvent event) {
+    public void publishCreated(PlaneCreatedEvent event) {
         jmsTemplate.convertAndSend(MessagingQueues.PLANE_EVENTS_QUEUE, event);
     }
 
-    public void publishModel(PlaneModelEvent event) {
+    public void publishUpdated(PlaneUpdatedEvent event) {
         jmsTemplate.convertAndSend(MessagingQueues.PLANE_EVENTS_QUEUE, event);
     }
 }

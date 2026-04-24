@@ -26,7 +26,8 @@ public class PlaneListener {
     @JmsListener(destination = MessagingQueues.PLANE_EVENTS_QUEUE)
     public void onAircraftUpdated(PlaneUpdatedEvent event) {
         aircraftRepository.get(event.id()).ifPresent(aircraft -> {
-            aircraft.setRegistrationNumber(event.registrationCode());
+            aircraft.setModel(event.modelName());
+            aircraft.setTotalSeats(event.capacity());
             aircraftRepository.update(aircraft);
         });
     }
