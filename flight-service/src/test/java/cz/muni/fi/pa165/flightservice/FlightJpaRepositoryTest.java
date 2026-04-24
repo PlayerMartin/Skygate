@@ -23,7 +23,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@SpringBootTest(properties = {"spring.jms.listener.auto-startup=false"})
 @Transactional
 @ActiveProfiles("test")
 class FlightJpaRepositoryTest {
@@ -51,7 +51,7 @@ class FlightJpaRepositoryTest {
         em.createQuery("DELETE FROM Airport").executeUpdate();
         em.createQuery("DELETE FROM Aircraft").executeUpdate();
         em.flush();
-        
+
         aircraft = new Aircraft(0, "OK-XYZ", "Boeing 737", 180);
         em.persist(aircraft);
 
