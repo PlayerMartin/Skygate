@@ -29,7 +29,10 @@ public class AirportService {
                         airport.getId(),
                         airport.getAirportCode(),
                         airport.getCity(),
-                        airport.getCountry()
+                        airport.getCountry(),
+                        airport.getTimeZone(),
+                        airport.getXCoordinate(),
+                        airport.getYCoordinate()
                 )
         );
         return AirportMapper.toDto(airport);

@@ -55,7 +55,7 @@ class AirportServiceTest {
         assertThat(result.airportCode()).isEqualTo("BRQ");
         verify(airportRepository).create(any(Airport.class));
         verify(publisher).publishAirportCreatedEvent(argThat((AirportCreatedEvent event) ->
-                event.airportId().equals(1)
+                event.id() == 1
                         && event.airportCode().equals("BRQ")
                         && event.city().equals("Brno")
                         && event.country().equals("Czech Republic")

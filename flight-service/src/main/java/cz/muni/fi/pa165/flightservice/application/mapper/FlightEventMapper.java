@@ -19,7 +19,7 @@ public class FlightEventMapper {
             return null;
         }
         return new Airport(
-                event.airportId(),
+                event.id(),
                 event.airportCode(),
                 event.airportCode(),
                 event.city(),
@@ -43,9 +43,9 @@ public class FlightEventMapper {
             return null;
         }
         return new Aircraft(
-                event.planeId(),
+                event.id(),
                 event.registrationCode(),
-                event.model(),
+                event.modelName(),
                 event.capacity());
     }
 
@@ -83,6 +83,8 @@ public class FlightEventMapper {
                 flight.getCaptain().getId(),
                 flight.getCoPilot().getId(),
                 flight.getCabinCrew().stream().map(Employee::getId).toList(),
-                flight.getStatus());
+                0, // TODO
+                flight.getStatus()
+        );
     }
 }
