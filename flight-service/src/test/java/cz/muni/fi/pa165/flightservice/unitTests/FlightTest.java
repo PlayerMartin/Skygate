@@ -43,7 +43,7 @@ class FlightTest {
         Flight flight = FlightTestData.scheduledFlight();
         Instant departure = Instant.parse("2026-03-27T10:30:00Z");
 
-        flight.depart(departure);
+        flight.depart(departure, 0);
 
         assertEquals(FlightStatus.IN_PROGRESS, flight.getStatus());
         assertEquals(departure, flight.getActualDeparture());
@@ -52,7 +52,7 @@ class FlightTest {
     @Test
     void delay_inProgressFlight_throwsIllegalStateException() {
         Flight flight = FlightTestData.scheduledFlight();
-        flight.depart(Instant.parse("2026-03-27T10:20:00Z"));
+        flight.depart(Instant.parse("2026-03-27T10:20:00Z"), 0);
 
         assertThrows(IllegalStateException.class, flight::delay);
     }
@@ -70,7 +70,7 @@ class FlightTest {
     @Test
     void reassignAircraft_inProgressFlight_throwsIllegalStateException() {
         Flight flight = FlightTestData.scheduledFlight();
-        flight.depart(Instant.parse("2026-03-27T10:20:00Z"));
+        flight.depart(Instant.parse("2026-03-27T10:20:00Z"), 0);
 
         assertThrows(IllegalStateException.class, () -> flight.reassignAircraft(FlightTestData.aircraft(777)));
     }
@@ -93,7 +93,7 @@ class FlightTest {
         Instant departure = Instant.parse("2026-03-27T10:20:00Z");
         Instant arrival = Instant.parse("2026-03-27T12:50:00Z");
 
-        flight.depart(departure);
+        flight.depart(departure, 0);
         flight.complete(arrival);
 
         ZonedDateTime expected = arrival.atZone(ZoneId.of("America/New_York"));

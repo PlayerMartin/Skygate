@@ -88,8 +88,8 @@ public class FlightService {
     }
 
     @Transactional
-    public Optional<FlightDTO> depart(int id) {
-        return updateFlight(id, f -> f.depart(ZonedDateTime.now().toInstant()));
+    public Optional<FlightDTO> depart(int id, int passangerCount) {
+        return updateFlight(id, f -> f.depart(ZonedDateTime.now().toInstant(), passangerCount));
     }
 
     @Transactional

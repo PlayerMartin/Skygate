@@ -67,13 +67,13 @@ class FlightFacadeTest {
     @Test
     void depart_idProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.depart(42)).thenReturn(Optional.of(expected));
+        when(flightService.depart(42, 0)).thenReturn(Optional.of(expected));
 
-        Optional<FlightDTO> result = flightFacade.depart(42);
+        Optional<FlightDTO> result = flightFacade.depart(42, 0);
 
         assertTrue(result.isPresent());
         assertSame(expected, result.get());
-        verify(flightService).depart(42);
+        verify(flightService).depart(42, 0);
     }
 
     @Test

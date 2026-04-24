@@ -108,7 +108,7 @@ class FlightServiceTest {
     void depart_flightMissing_returnsEmpty() {
         when(flightRepository.get(42)).thenReturn(Optional.empty());
 
-        Optional<FlightDTO> result = flightService.depart(42);
+        Optional<FlightDTO> result = flightService.depart(42, 0);
 
         assertTrue(result.isEmpty());
         verify(flightRepository).get(42);
@@ -121,7 +121,7 @@ class FlightServiceTest {
         when(flightRepository.get(42)).thenReturn(Optional.of(flight));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
-        Optional<FlightDTO> result = flightService.depart(42);
+        Optional<FlightDTO> result = flightService.depart(42, 0);
 
         assertTrue(result.isPresent());
         assertEquals(FlightStatus.IN_PROGRESS, result.get().getStatus());
@@ -147,7 +147,7 @@ class FlightServiceTest {
     @Test
     void complete_inProgressFlight_setsActualArrivalAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
-        flight.depart(FlightTestData.SCHEDULED_DEPARTURE);
+        flight.depart(FlightTestData.SCHEDULED_DEPARTURE, 0);
         when(flightRepository.get(42)).thenReturn(Optional.of(flight));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
@@ -166,7 +166,7 @@ class FlightServiceTest {
         when(flightRepository.get(42)).thenReturn(Optional.of(flight));
         when(flightRepository.update(flight)).thenReturn(Optional.empty());
 
-        Optional<FlightDTO> result = flightService.depart(42);
+        Optional<FlightDTO> result = flightService.depart(42, 0);
 
         assertTrue(result.isEmpty());
     }
@@ -174,7 +174,7 @@ class FlightServiceTest {
     @Test
     void cancel_inProgressFlight_throwsIllegalStateException() {
         Flight flight = FlightTestData.scheduledFlight();
-        flight.depart(FlightTestData.SCHEDULED_DEPARTURE);
+        flight.depart(FlightTestData.SCHEDULED_DEPARTURE, 0);
         when(flightRepository.get(42)).thenReturn(Optional.of(flight));
 
         IllegalStateException ex = assertThrows(
