@@ -7,6 +7,7 @@ public record PlaneCreatedEvent(
         String registrationCode,
         String modelName,
         int capacity,
+        int rangeKm,
         int speed
 ) implements DomainEvent {
 }
