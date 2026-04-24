@@ -2,12 +2,12 @@ package cz.muni.fi.pa165.flightservice.unitTests;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightCreateDTO;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
-import cz.muni.fi.pa165.flightservice.presentation.rest.requests.CreateFlightRequest;
 import cz.muni.fi.pa165.flightservice.application.mapper.FlightMapper;
 import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
+import cz.muni.fi.pa165.flightservice.presentation.rest.requests.CreateFlightRequest;
 import cz.muni.fi.pa165.shared.enums.employee.Role;
 
 import java.time.Instant;
@@ -46,11 +46,11 @@ public final class FlightTestData {
     }
 
     public static Employee captain(int id) {
-        return new Employee(id, "John", "Doe", Role.CAPTAIN);
+        return new Employee(id, "John", "Doe", Role.PILOT);
     }
 
     public static Employee coPilot(int id) {
-        return new Employee(id, "Jane", "Smith", Role.COPILOT);
+        return new Employee(id, "Jane", "Smith", Role.PILOT);
     }
 
     public static Employee flightAttendant(int id) {

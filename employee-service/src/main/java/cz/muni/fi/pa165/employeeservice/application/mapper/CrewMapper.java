@@ -1,7 +1,9 @@
 package cz.muni.fi.pa165.employeeservice.application.mapper;
 
 import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.CrewRequirementsDto;
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
+import cz.muni.fi.pa165.employeeservice.application.service.model.CrewRequirements;
 
 /**
  *
@@ -13,37 +15,19 @@ public class CrewMapper {
 
     public static CrewDto toCrewDto(Crew crew) {
         return new CrewDto(
-                crew.captains().stream()
-                        .map(EmployeeMapper::toEmployeeSummaryDto)
-                        .toList(),
-                crew.copilots().stream()
+                crew.pilots().stream()
                         .map(EmployeeMapper::toEmployeeSummaryDto)
                         .toList(),
                 crew.flightAttendants().stream()
                         .map(EmployeeMapper::toEmployeeSummaryDto)
-                        .toList(),
-                crew.captainQualifications(),
-                crew.copilotQualifications(),
-                crew.flightAttendantQualifications(),
-                crew.crewLanguages()
+                        .toList()
         );
     }
 
-    public static Crew fromCrewDto(CrewDto dto) {
-        return new Crew(
-                dto.captains().stream()
-                        .map(EmployeeMapper::fromEmployeeSummaryDto)
-                        .toList(),
-                dto.copilots().stream()
-                        .map(EmployeeMapper::fromEmployeeSummaryDto)
-                        .toList(),
-                dto.flightAttendants().stream()
-                        .map(EmployeeMapper::fromEmployeeSummaryDto)
-                        .toList(),
-                dto.captainQualifications(),
-                dto.copilotQualifications(),
-                dto.flightAttendantQualifications(),
-                dto.crewLanguages()
-        );
+    public static CrewRequirements toCrewRequirements(CrewRequirementsDto crewRequirementsDto) {
+        return new CrewRequirements(crewRequirementsDto.timeSlotReservation(),
+                crewRequirementsDto.pilotQualifications(),
+                crewRequirementsDto.flightAttendantQualifications(),
+                crewRequirementsDto.crewLanguages());
     }
 }

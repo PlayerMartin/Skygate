@@ -2,10 +2,11 @@ package cz.muni.fi.pa165.employeeservice.application.service;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
-import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
-import cz.muni.fi.pa165.shared.enums.employee.Role;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,18 +27,23 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class EmployeeServiceTest {
-
-    private final TimeSlot defaultSlot = new TimeSlot(LocalDateTime.of(2023, 10, 10, 10, 0),
-            LocalDateTime.of(2023, 10, 10, 12, 0));
+    private final Reason defaultReason = Reason.SICK_LEAVE;
+    private final TimeSlotReservation defaultSlot = new TimeSlotReservation(LocalDateTime.of(2023, 10, 10, 10, 0),
+            LocalDateTime.of(2023, 10, 10, 12, 0), defaultReason);
     @Mock
     private EmployeeRepository employeeRepository;
+
     @InjectMocks
     private EmployeeService employeeService;
+
+    @InjectMocks
+    private ReservationService reservationService;
+
     private Employee defaultEmployee;
 
     @BeforeEach
     void setUp() {
-        defaultEmployee = new Employee(1, "John", "Doe", Status.ACTIVE, Role.CAPTAIN);
+        defaultEmployee = new Employee(1, "John", "Doe", Status.ACTIVE, Role.PILOT);
     }
 
     @Test
@@ -60,7 +66,7 @@ class EmployeeServiceTest {
 
     @Test
     void getAll_returnsListOfEmployees() {
-        Employee employee2 = new Employee(2, "Jane", "Doe", Status.ACTIVE, Role.COPILOT);
+        Employee employee2 = new Employee(2, "Jane", "Doe", Status.ACTIVE, Role.PILOT);
         when(employeeRepository.getAll()).thenReturn(List.of(defaultEmployee, employee2));
 
         List<Employee> result = employeeService.getAll();
@@ -80,7 +86,7 @@ class EmployeeServiceTest {
 
     @Test
     void update_validEmployee_updatesEmployee() {
-        Employee updateData = new Employee("Johnny", "Doe", Status.ACTIVE, Role.CAPTAIN);
+        Employee updateData = new Employee("Johnny", "Doe", Status.ACTIVE, Role.PILOT);
         when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
 
         when(employeeRepository.update(eq(1), any(Employee.class))).thenAnswer(invocation -> invocation.getArgument(1));
@@ -94,7 +100,7 @@ class EmployeeServiceTest {
 
     @Test
     void update_nonExistingEmployee_throwsEmployeeNotFoundException() {
-        Employee updateData = new Employee("Johnny", "Doe", Status.ACTIVE, Role.CAPTAIN);
+        Employee updateData = new Employee("Johnny", "Doe", Status.ACTIVE, Role.PILOT);
         when(employeeRepository.getById(999)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> employeeService.update(999, updateData))
@@ -119,13 +125,13 @@ class EmployeeServiceTest {
     }
 
     @Test
-    void addUnavailabilitySlot_existingEmployee_addsSlotAndSaves() {
+    void addTimeSlotReservation_existingEmployee_addsReservationAndSaves() {
         when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
         when(employeeRepository.update(eq(1), any(Employee.class))).thenReturn(defaultEmployee);
 
-        Employee result = employeeService.addUnavailabilitySlot(1, defaultSlot);
+        Employee result = reservationService.addTimeReservation(1, defaultSlot);
 
-        assertThat(result.getUnavailabilitySlots()).contains(defaultSlot);
+        assertThat(result.getTimeSlotReservations()).contains(defaultSlot);
         verify(employeeRepository).update(1, defaultEmployee);
     }
 }

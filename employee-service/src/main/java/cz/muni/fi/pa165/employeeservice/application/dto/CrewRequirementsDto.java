@@ -1,9 +1,9 @@
 package cz.muni.fi.pa165.employeeservice.application.dto;
 
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
 
-import java.time.LocalDateTime;
 import java.util.Set;
 
 /**
@@ -12,10 +12,8 @@ import java.util.Set;
  */
 
 public record CrewRequirementsDto(
-        LocalDateTime from,
-        LocalDateTime to,
-        Set<Qualification> captainQualifications,
-        Set<Qualification> copilotQualifications,
+        TimeSlotReservation timeSlotReservation,
+        Set<Qualification> pilotQualifications,
         Set<Qualification> flightAttendantQualifications,
         Set<Language> crewLanguages
 ) {

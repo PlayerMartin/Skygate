@@ -2,7 +2,9 @@ package cz.muni.fi.pa165.employeeservice.application.service;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
+import cz.muni.fi.pa165.employeeservice.application.service.model.CrewRequirements;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
@@ -10,7 +12,6 @@ import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.shared.enums.employee.Role;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -28,14 +29,9 @@ public class PlanningService {
         this.employeeRepository = employeeRepository;
     }
 
-    public boolean isAvailableInInterval(Integer employeeId, LocalDateTime from, LocalDateTime to) {
+    public boolean isEmployeeAvailableInTimeSlot(Integer employeeId, TimeSlotReservation timeSlotReservation) {
         Objects.requireNonNull(employeeId, "employee must not be null");
-        Objects.requireNonNull(from, "from must not be null");
-        Objects.requireNonNull(to, "to must not be null");
-
-        if (!from.isBefore(to)) {
-            return false;
-        }
+        Objects.requireNonNull(timeSlotReservation, "timeSlot must not be null");
 
         Employee employee = employeeRepository.getById(employeeId)
                 .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
@@ -43,15 +39,11 @@ public class PlanningService {
         if (employee.getStatus() == Status.TERMINATED) {
             return false;
         }
-        return employee.getUnavailabilitySlots().stream()
-                .noneMatch(slot -> slot.overlaps(from, to));
-    }
 
-    private boolean isEligible(
-            Employee employee,
-            Role requiredRole,
-            Set<Qualification> requiredQualifications,
-            Set<Language> requiredLanguages
+        return employee.isTimeSlotFree(timeSlotReservation);
+    }
+    private boolean isEligibleEmployee( Employee employee, Role requiredRole,
+            Set<Qualification> requiredQualifications, Set<Language> requiredLanguages
     ) {
         Objects.requireNonNull(employee, "employee must not be null");
         Objects.requireNonNull(requiredQualifications, "requiredQualifications must not be null");
@@ -72,69 +64,26 @@ public class PlanningService {
         return employee.getLanguages().containsAll(requiredLanguages);
     }
 
-    public Crew findEligibleCrew(
-            LocalDateTime from,
-            LocalDateTime to,
-            Set<Qualification> captainQualifications,
-            Set<Qualification> copilotQualifications,
-            Set<Qualification> flightAttendantQualifications,
-            Set<Language> crewLanguages
-    ) {
-        Objects.requireNonNull(from, "from must not be null");
-        Objects.requireNonNull(to, "to must not be null");
-        Objects.requireNonNull(captainQualifications, "captainQualifications must not be null");
-        Objects.requireNonNull(copilotQualifications, "copilotQualifications must not be null");
-        Objects.requireNonNull(flightAttendantQualifications, "flightAttendantQualifications must not be null");
-        Objects.requireNonNull(crewLanguages, "crewLanguages must not be null");
+    public Crew findEligibleCrewMembers(CrewRequirements crewRequirements) {
+        Objects.requireNonNull(crewRequirements, "crewRequirements must not be null");
 
-        if (!from.isBefore(to)) {
-            throw new IllegalArgumentException("from must be before to");
-        }
+        List<Employee> pilots = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(), Role.PILOT,
+                crewRequirements.pilotQualifications(), crewRequirements.crewLanguages());
+        List<Employee> flightAttendants = findEligibleRoleEmployees(crewRequirements.timeSlotReservation(),Role.FLIGHT_ATTENDANT,
+                crewRequirements.pilotQualifications(), crewRequirements.crewLanguages());
 
-        List<Employee> captains = findEligibleCaptains(from, to, captainQualifications, crewLanguages);
-        List<Employee> copilots = findEligibleCopilots(from, to, copilotQualifications, crewLanguages);
-        List<Employee> flightAttendants = findEligibleFlightAttendants(from, to, flightAttendantQualifications, crewLanguages);
-
-        return new Crew(captains, copilots, flightAttendants,
-                captainQualifications, copilotQualifications, flightAttendantQualifications, crewLanguages);
+        return new Crew(pilots, flightAttendants);
     }
 
-    private List<Employee> findEligibleCaptains(LocalDateTime from,
-                                                LocalDateTime to,
-                                                Set<Qualification> captainQualifications,
-                                                Set<Language> crewLanguages) {
+    private List<Employee> findEligibleRoleEmployees(TimeSlotReservation timeSlotReservation, Role role,
+                                                     Set<Qualification> qualifications, Set<Language> crewLanguages) {
         return employeeRepository.getAll().stream()
-                .filter(employee -> isAvailableInInterval(employee.getId(), from, to))
-                .filter(employee -> isEligible(employee, Role.CAPTAIN, captainQualifications, crewLanguages))
+                .filter(employee -> isEmployeeAvailableInTimeSlot(employee.getId(), timeSlotReservation))
+                .filter(employee -> isEligibleEmployee(employee, role, qualifications, crewLanguages))
                 .sorted(Comparator.comparing(Employee::getLastName)
                         .thenComparing(Employee::getFirstName)
                         .thenComparing(Employee::getId))
                 .toList();
     }
 
-    private List<Employee> findEligibleCopilots(LocalDateTime from,
-                                                LocalDateTime to,
-                                                Set<Qualification> copilotQualifications,
-                                                Set<Language> crewLanguages) {
-        return employeeRepository.getAll().stream()
-                .filter(employee -> isAvailableInInterval(employee.getId(), from, to))
-                .filter(employee -> isEligible(employee, Role.COPILOT, copilotQualifications, crewLanguages))
-                .sorted(Comparator.comparing(Employee::getLastName)
-                        .thenComparing(Employee::getFirstName)
-                        .thenComparing(Employee::getId))
-                .toList();
-    }
-
-    private List<Employee> findEligibleFlightAttendants(LocalDateTime from,
-                                                        LocalDateTime to,
-                                                        Set<Qualification> flightAttendantsQualifications,
-                                                        Set<Language> crewLanguages) {
-        return employeeRepository.getAll().stream()
-                .filter(employee -> isAvailableInInterval(employee.getId(), from, to))
-                .filter(employee -> isEligible(employee, Role.FLIGHT_ATTENDANT, flightAttendantsQualifications, crewLanguages))
-                .sorted(Comparator.comparing(Employee::getLastName)
-                        .thenComparing(Employee::getFirstName)
-                        .thenComparing(Employee::getId))
-                .toList();
-    }
 }

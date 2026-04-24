@@ -2,12 +2,14 @@ package cz.muni.fi.pa165.employeeservice.application.service;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
+import cz.muni.fi.pa165.employeeservice.application.service.model.CrewRequirements;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
-import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
+//import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
-import cz.muni.fi.pa165.shared.enums.employee.Role;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,95 +31,88 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class PlanningServiceTest {
 
-    private final LocalDateTime from = LocalDateTime.of(2023, 10, 10, 10, 0);
-    private final LocalDateTime to = LocalDateTime.of(2023, 10, 10, 12, 0);
+    private final TimeSlotReservation reservation = new TimeSlotReservation(
+            LocalDateTime.of(2023, 10, 10, 10, 0),
+            LocalDateTime.of(2023, 10, 10, 12, 0),
+            Reason.TRAINING
+    );
+
     @Mock
     private EmployeeRepository employeeRepository;
     @InjectMocks
     private PlanningService planningService;
-    private Employee captain;
-    private Employee copilot;
+
+    private Employee pilot;
     private Employee flightAttendant;
 
     @BeforeEach
     void setUp() {
-        captain = new Employee(1, "John", "Cap", Status.ACTIVE, Role.CAPTAIN);
-        captain.addQualification(Qualification.SAFETY_TRAINING);
-        captain.addLanguage(Language.ENGLISH);
+        pilot = new Employee(1, "John", "Cap", Status.ACTIVE, Role.PILOT);
+        pilot.addQualification(Qualification.SAFETY_TRAINING);
+        pilot.addLanguage(Language.ENGLISH);
 
-        copilot = new Employee(2, "Jane", "Cop", Status.ACTIVE, Role.COPILOT);
-        copilot.addQualification(Qualification.SAFETY_TRAINING);
-        copilot.addLanguage(Language.ENGLISH);
-
-        flightAttendant = new Employee(3, "Alice", "FA", Status.ACTIVE, Role.FLIGHT_ATTENDANT);
+        flightAttendant = new Employee(2, "Alice", "FA", Status.ACTIVE, Role.FLIGHT_ATTENDANT);
         flightAttendant.addQualification(Qualification.SAFETY_TRAINING);
         flightAttendant.addLanguage(Language.ENGLISH);
     }
 
     @Test
-    void isAvailableInInterval_employeeAvailable_returnsTrue() {
-        when(employeeRepository.getById(1)).thenReturn(Optional.of(captain));
+    void isEmployeeAvailableInTimeSlot_employeeAvailable_returnsTrue() {
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(pilot));
 
-        boolean result = planningService.isAvailableInInterval(1, from, to);
+        boolean result = planningService.isEmployeeAvailableInTimeSlot(1, reservation);
 
         assertThat(result).isTrue();
     }
 
     @Test
-    void isAvailableInInterval_employeeTerminated_returnsFalse() {
-        Employee terminatedEmployee = new Employee(1, "John", "Doe", Status.TERMINATED, Role.CAPTAIN);
+    void isEmployeeAvailableInTimeSlot_employeeTerminated_returnsFalse() {
+        Employee terminatedEmployee = new Employee(1, "John", "Doe", Status.TERMINATED, Role.PILOT);
         when(employeeRepository.getById(1)).thenReturn(Optional.of(terminatedEmployee));
 
-        boolean result = planningService.isAvailableInInterval(1, from, to);
+        boolean result = planningService.isEmployeeAvailableInTimeSlot(1, reservation);
 
         assertThat(result).isFalse();
     }
 
     @Test
-    void isAvailableInInterval_employeeHasOverlappingSlot_returnsFalse() {
-        captain.addUnavailabilitySlot(new TimeSlot(
+    void isEmployeeAvailableInTimeSlot_employeeHasOverlappingReservation_returnsFalse() {
+        pilot.addTimeSlotReservation(new TimeSlotReservation(
                 LocalDateTime.of(2023, 10, 10, 9, 0),
-                LocalDateTime.of(2023, 10, 10, 11, 0)
+                LocalDateTime.of(2023, 10, 10, 11, 0),
+                Reason.SICK_LEAVE
         ));
-        when(employeeRepository.getById(1)).thenReturn(Optional.of(captain));
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(pilot));
 
-        boolean result = planningService.isAvailableInInterval(1, from, to);
-
-        assertThat(result).isFalse();
-    }
-
-    @Test
-    void isAvailableInInterval_invalidInterval_returnsFalse() {
-        boolean result = planningService.isAvailableInInterval(1, to, from);
+        boolean result = planningService.isEmployeeAvailableInTimeSlot(1, reservation);
 
         assertThat(result).isFalse();
     }
 
     @Test
-    void isAvailableInInterval_employeeNotFound_throwsEmployeeNotFoundException() {
+    void isEmployeeAvailableInTimeSlot_employeeNotFound_throwsEmployeeNotFoundException() {
         when(employeeRepository.getById(1)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> planningService.isAvailableInInterval(1, from, to))
+        assertThatThrownBy(() -> planningService.isEmployeeAvailableInTimeSlot(1, reservation))
                 .isInstanceOf(EmployeeNotFoundException.class);
     }
 
     @Test
-    void findEligibleCrew_validRequirements_returnsEligibleCrew() {
-        when(employeeRepository.getAll()).thenReturn(List.of(captain, copilot, flightAttendant));
-        when(employeeRepository.getById(1)).thenReturn(Optional.of(captain));
-        when(employeeRepository.getById(2)).thenReturn(Optional.of(copilot));
-        when(employeeRepository.getById(3)).thenReturn(Optional.of(flightAttendant));
+    void findEligibleCrewMembers_validRequirements_returnsEligibleCrew() {
+        when(employeeRepository.getAll()).thenReturn(List.of(pilot, flightAttendant));
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(pilot));
+        when(employeeRepository.getById(2)).thenReturn(Optional.of(flightAttendant));
 
-        Crew crew = planningService.findEligibleCrew(
-                from, to,
-                Set.of(Qualification.SAFETY_TRAINING),
+        CrewRequirements requirements = new CrewRequirements(
+                reservation,
                 Set.of(Qualification.SAFETY_TRAINING),
                 Set.of(Qualification.SAFETY_TRAINING),
                 Set.of(Language.ENGLISH)
         );
 
-        assertThat(crew.captains()).containsExactly(captain);
-        assertThat(crew.copilots()).containsExactly(copilot);
+        Crew crew = planningService.findEligibleCrewMembers(requirements);
+
+        assertThat(crew.pilots()).containsExactly(pilot);
         assertThat(crew.flightAttendants()).containsExactly(flightAttendant);
     }
 }

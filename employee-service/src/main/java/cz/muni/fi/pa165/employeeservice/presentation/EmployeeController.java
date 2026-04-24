@@ -7,7 +7,7 @@ import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.facade.EmployeeFacade;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
-import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotRequest;
+import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotReservationRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 
@@ -26,8 +27,10 @@ import java.util.List;
  *
  * @author Vladimir Borek
  */
+
+@Validated
 @RestController
-@RequestMapping("api/employees")
+@RequestMapping("/api/employees")
 public class EmployeeController {
 
     private final EmployeeFacade employeeFacade;
@@ -63,24 +66,19 @@ public class EmployeeController {
         return employeeFacade.updateEmployee(id, RequestMapper.toEmployeeUserInputDto(request));
     }
 
-    @PostMapping("/{id}/unavailability-slots")
-    public EmployeeDetailDto addUnavailabilitySlot(@PathVariable int id, @Valid @RequestBody TimeSlotRequest request) {
-        return employeeFacade.addUnavailabilitySlot(id, RequestMapper.toTimeSlotDto(request));
+    @PostMapping("/{id}/time-reservation")
+    public EmployeeDetailDto addTimeReservation(@PathVariable int id, @Valid @RequestBody TimeSlotReservationRequest request) {
+        return employeeFacade.addTimeReservation(id, RequestMapper.toTimeSlotDto(request));
     }
 
-    @PostMapping("/eligible-crew")
-    public CrewDto findEligibleCrew(@Valid @RequestBody CrewRequirementsRequest request) {
-        return employeeFacade.findEligibleCrew(RequestMapper.toCrewRequirementsDto(request));
+    @PostMapping("/eligible-crew-members")
+    public CrewDto findEligibleCrewMembers(@Valid @RequestBody CrewRequirementsRequest request) {
+        return employeeFacade.findEligibleCrewMembers(RequestMapper.toCrewRequirementsDto(request));
     }
 
     @PostMapping("/{id}/availability")
-    public AvailabilityCheckDto checkAvailability(
-            @PathVariable int id,
-            @Valid @RequestBody TimeSlotRequest request
-    ) {
-        return employeeFacade.checkAvailability(
-                id,
-                RequestMapper.toTimeSlotDto(request)
+    public AvailabilityCheckDto checkAvailability(@PathVariable int id, @Valid @RequestBody TimeSlotReservationRequest request) {
+        return employeeFacade.checkAvailability(id, RequestMapper.toTimeSlotDto(request)
         );
     }
 }

@@ -15,7 +15,7 @@ public class Employee {
     private final Integer id;
     private final String firstName;
     private final String lastName;
-    private final List<TimeSlot> timeSlots = new ArrayList<>();
+    private final List<TimeSlotReservation> timeSlotReservations = new ArrayList<>();
     private final Set<Qualification> qualifications = new HashSet<>();
     private final Set<Language> languages = new HashSet<>();
     private Status status;
@@ -79,20 +79,20 @@ public class Employee {
         this.role = role;
     }
 
-    public List<TimeSlot> getUnavailabilitySlots() {
-        return List.copyOf(timeSlots);
+    public List<TimeSlotReservation> getTimeSlotReservations() {
+        return List.copyOf(timeSlotReservations);
     }
 
-    public void addUnavailabilitySlot(TimeSlot timeSlot) {
-        if (!checkTimeSlotOverlap(timeSlot)) {
-            throw new IllegalArgumentException("TimeSlot overlap for this employee");
+    public void addTimeSlotReservation(TimeSlotReservation timeSlotReservation) {
+        if (!isTimeSlotFree(timeSlotReservation)) {
+            throw new IllegalArgumentException("This TimeSlot is already reserved for this employee");
         }
-        timeSlots.add(Objects.requireNonNull(timeSlot, "unavailabilitySlot must not be null"));
+        timeSlotReservations.add(Objects.requireNonNull(timeSlotReservation, "unavailabilitySlot must not be null"));
     }
 
-    public void removeUnavailabilitySlot(TimeSlot timeSlot) {
-        Objects.requireNonNull(timeSlot, "unavailabilitySlot must not be null");
-        timeSlots.remove(timeSlot);
+    public void removeTimeSlotReservations(TimeSlotReservation timeSlotReservation) {
+        Objects.requireNonNull(timeSlotReservation, "unavailabilitySlot must not be null");
+        timeSlotReservations.remove(timeSlotReservation);
     }
 
     public Set<Qualification> getQualifications() {
@@ -131,7 +131,7 @@ public class Employee {
         languages.addAll(Objects.requireNonNull(values, "languages must not be null"));
     }
 
-    private boolean checkTimeSlotOverlap(TimeSlot timeSlot) {
-        return timeSlots.stream().noneMatch(slot -> slot.overlaps(timeSlot.from(), timeSlot.to()));
+    public boolean isTimeSlotFree(TimeSlotReservation timeSlotReservation) {
+        return timeSlotReservations.stream().noneMatch(slot -> slot.overlaps(timeSlotReservation));
     }
 }
