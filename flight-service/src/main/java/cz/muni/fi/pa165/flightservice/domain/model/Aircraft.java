@@ -20,7 +20,7 @@ public class Aircraft {
     private int id;
 
     @Setter(lombok.AccessLevel.NONE)
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private int foreignId;
 
     @Column(name = "registration_number", nullable = false)
@@ -54,12 +54,12 @@ public class Aircraft {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Aircraft)) return false;
-        return registrationNumber.equals(((Aircraft) o).registrationNumber);
+        return foreignId == ((Aircraft) o).foreignId;
     }
 
     @Override
     public int hashCode() {
-        return registrationNumber.hashCode();
+        return Integer.hashCode(foreignId);
     }
 
     @Override

@@ -26,7 +26,7 @@ public final class FlightTestData {
     }
 
     public static Airport prague(int id) {
-        return new Airport(id, "PRG", "Vaclav Havel Airport Prague", "Prague", "Czech Republic",
+        return new Airport(0, id, "PRG", "Vaclav Havel Airport Prague", "Prague", "Czech Republic",
                 ZoneId.of("Europe/Prague"));
     }
 
@@ -119,7 +119,7 @@ public final class FlightTestData {
 
     private static class NewYorkWithId extends Airport {
         public NewYorkWithId(int id) {
-            super(id, "JFK", "John F. Kennedy International Airport", "New York", "United States",
+            super(0, id, "JFK", "John F. Kennedy International Airport", "New York", "United States",
                     ZoneId.of("America/New_York"));
         }
     }

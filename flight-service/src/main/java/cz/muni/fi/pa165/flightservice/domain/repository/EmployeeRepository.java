@@ -8,7 +8,7 @@ import java.util.Optional;
 public interface EmployeeRepository {
     List<Employee> get();
 
-    Optional<Employee> get(int id);
+    Optional<Employee> getByForeignId(int id);
 
     Optional<Employee> create(Employee employee);
 

@@ -84,7 +84,7 @@ class FlightTest {
         flight.addCabinCrew(emp9);
 
         assertEquals(3, flight.getCabinCrew().size());
-        assertEquals(9, flight.getCabinCrew().get(2).getId());
+        assertEquals(9, flight.getCabinCrew().get(2).getForeignId());
     }
 
     @Test
@@ -106,7 +106,7 @@ class FlightTest {
 
         flight.setOrigin(FlightTestData.prague(99));
 
-        assertEquals(99, flight.getOrigin().getId());
+        assertEquals(99, flight.getOrigin().getForeignId());
     }
 
     @Test

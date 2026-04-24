@@ -23,9 +23,9 @@ public interface FlightJpaRepository extends JpaRepository<Flight, Integer> {
             "LEFT JOIN FETCH f.aircraft " +
             "LEFT JOIN FETCH f.cabinCrew " +
             "WHERE " +
-            "(:aircraftId IS NULL OR f.aircraft.id = :aircraftId) AND " +
-            "(:originId IS NULL OR f.origin.id = :originId) AND " +
-            "(:destinationId IS NULL OR f.destination.id = :destinationId) AND " +
+            "(:aircraftId IS NULL OR f.aircraft.foreignId = :aircraftId) AND " +
+            "(:originId IS NULL OR f.origin.foreignId = :originId) AND " +
+            "(:destinationId IS NULL OR f.destination.foreignId = :destinationId) AND " +
             "(cast(:departureTime as java.time.Instant) IS NULL OR f.scheduledDeparture >= :departureTime) AND " +
             "(cast(:arrivalTime as java.time.Instant) IS NULL OR f.scheduledArrival <= :arrivalTime)")
     List<Flight> findByFilter(

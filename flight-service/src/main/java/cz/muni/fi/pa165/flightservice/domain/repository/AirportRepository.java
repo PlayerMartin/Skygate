@@ -8,7 +8,7 @@ import java.util.Optional;
 public interface AirportRepository {
     List<Airport> get();
 
-    Optional<Airport> get(int id);
+    Optional<Airport> getByForeignId(int id);
 
     Optional<Airport> create(Airport airport);
 

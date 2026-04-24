@@ -33,27 +33,27 @@ public class FlightDataInitializer {
             }
 
             Airport prg = airportJpaRepository
-                    .save(new Airport(0, "PRG", "Václav Havel Airport Prague", "Prague",
+                    .save(new Airport(0, 1, "PRG", "Václav Havel Airport Prague", "Prague",
                             "Czech Republic", ZoneId.of("Europe/Prague")));
             Airport lhr = airportJpaRepository
-                    .save(new Airport(0, "LHR", "London Heathrow Airport", "London",
+                    .save(new Airport(0, 2, "LHR", "London Heathrow Airport", "London",
                             "United Kingdom", ZoneId.of("Europe/London")));
 
             Aircraft a320 = aircraftJpaRepository.save(new Aircraft(1, "OK-ABC", "Airbus A320", 180, 10, 10));
-            Aircraft b737 = aircraftJpaRepository.save(new Aircraft(1, "OK-DEF", "Boeing 737", 160, 10, 10));
+            Aircraft b737 = aircraftJpaRepository.save(new Aircraft(2, "OK-DEF", "Boeing 737", 160, 10, 10));
 
             Employee captain1 = employeeJpaRepository
-                    .save(new Employee(0, "John", "Doe", Role.PILOT));
+                    .save(new Employee(1, "John", "Doe", Role.PILOT));
             Employee captain2 = employeeJpaRepository
-                    .save(new Employee(0, "Jane", "Smith", Role.PILOT));
+                    .save(new Employee(2, "Jane", "Smith", Role.PILOT));
             Employee coPilot1 = employeeJpaRepository
-                    .save(new Employee(0, "Robert", "Brown", Role.PILOT));
+                    .save(new Employee(3, "Robert", "Brown", Role.PILOT));
             Employee coPilot2 = employeeJpaRepository
-                    .save(new Employee(0, "Alice", "White", Role.PILOT));
+                    .save(new Employee(4, "Alice", "White", Role.PILOT));
             Employee crew1 = employeeJpaRepository
-                    .save(new Employee(0, "Charlie", "Green", Role.FLIGHT_ATTENDANT));
+                    .save(new Employee(5, "Charlie", "Green", Role.FLIGHT_ATTENDANT));
             Employee crew2 = employeeJpaRepository
-                    .save(new Employee(0, "Diana", "Black", Role.FLIGHT_ATTENDANT));
+                    .save(new Employee(6, "Diana", "Black", Role.FLIGHT_ATTENDANT));
 
             Instant tomorrow = Instant.now().truncatedTo(ChronoUnit.DAYS).plus(1, ChronoUnit.DAYS);
 

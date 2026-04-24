@@ -10,13 +10,14 @@ import java.util.Optional;
 
 @Repository
 public interface EmployeeJpaRepository extends JpaRepository<Employee, Integer> {
+    Optional<Employee> findByForeignId(int foreignId);
 
     default List<Employee> get() {
         return findAll();
     }
 
-    default Optional<Employee> get(int id) {
-        return findById(id);
+    default Optional<Employee> getByForeignId(int id) {
+        return findByForeignId(id);
     }
 
     default Employee create(Employee employee) {

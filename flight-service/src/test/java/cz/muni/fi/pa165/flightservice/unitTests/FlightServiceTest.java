@@ -67,12 +67,12 @@ class FlightServiceTest {
 
     @Test
     void get_flightMissing_returnsEmpty() {
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.empty());
+        when(flightRepository.get(42)).thenReturn(Optional.empty());
 
         Optional<FlightDTO> result = flightService.get(42);
 
         assertTrue(result.isEmpty());
-        verify(flightRepository).getByForeignId(42);
+        verify(flightRepository).get(42);
     }
 
     @Test
@@ -106,19 +106,19 @@ class FlightServiceTest {
 
     @Test
     void depart_flightMissing_returnsEmpty() {
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.empty());
+        when(flightRepository.get(42)).thenReturn(Optional.empty());
 
         Optional<FlightDTO> result = flightService.depart(42, 0);
 
         assertTrue(result.isEmpty());
-        verify(flightRepository).getByForeignId(42);
+        verify(flightRepository).get(42);
         verify(flightRepository, never()).update(any(Flight.class));
     }
 
     @Test
     void depart_scheduledFlight_updatesFlightAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
         Optional<FlightDTO> result = flightService.depart(42, 0);
@@ -133,7 +133,7 @@ class FlightServiceTest {
     @Test
     void delay_scheduledFlight_changesStatusAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
         Optional<FlightDTO> result = flightService.delay(42);
@@ -148,7 +148,7 @@ class FlightServiceTest {
     void complete_inProgressFlight_setsActualArrivalAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
         flight.depart(FlightTestData.SCHEDULED_DEPARTURE, 0);
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
         Optional<FlightDTO> result = flightService.complete(42);
@@ -163,7 +163,7 @@ class FlightServiceTest {
     @Test
     void depart_repositoryUpdateFails_returnsEmpty() {
         Flight flight = FlightTestData.scheduledFlight();
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
         when(flightRepository.update(flight)).thenReturn(Optional.empty());
 
         Optional<FlightDTO> result = flightService.depart(42, 0);
@@ -175,7 +175,7 @@ class FlightServiceTest {
     void cancel_inProgressFlight_throwsIllegalStateException() {
         Flight flight = FlightTestData.scheduledFlight();
         flight.depart(FlightTestData.SCHEDULED_DEPARTURE, 0);
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
 
         IllegalStateException ex = assertThrows(
                 IllegalStateException.class,
@@ -188,8 +188,8 @@ class FlightServiceTest {
     @Test
     void addCabinCrew_flightExists_addsCrewMembersAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
-        when(employeeRepository.get(9)).thenReturn(Optional.of(FlightTestData.flightAttendant(9)));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
+        when(employeeRepository.getByForeignId(9)).thenReturn(Optional.of(FlightTestData.flightAttendant(9)));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
         Optional<FlightDTO> result = flightService.addCabinCrew(42, List.of(9));
@@ -205,10 +205,10 @@ class FlightServiceTest {
         Flight flight = FlightTestData.scheduledFlight();
         Employee emp9 = FlightTestData.flightAttendant(9);
         flight.addCabinCrew(emp9);
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
-        when(employeeRepository.get(9)).thenReturn(Optional.of(emp9));
-        when(employeeRepository.get(103)).thenReturn(Optional.of(FlightTestData.flightAttendant(103)));
-        when(employeeRepository.get(104)).thenReturn(Optional.of(FlightTestData.flightAttendant(104)));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
+        when(employeeRepository.getByForeignId(9)).thenReturn(Optional.of(emp9));
+        when(employeeRepository.getByForeignId(103)).thenReturn(Optional.of(FlightTestData.flightAttendant(103)));
+        when(employeeRepository.getByForeignId(104)).thenReturn(Optional.of(FlightTestData.flightAttendant(104)));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
         Optional<FlightDTO> result = flightService.removeCabinCrew(42, List.of(9, 103, 104));
@@ -222,7 +222,7 @@ class FlightServiceTest {
     @Test
     void reassignAircraft_flightExists_changesAircraftAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
         when(aircraftRepository.getByForeignId(777)).thenReturn(Optional.of(FlightTestData.aircraft(777)));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
@@ -238,8 +238,8 @@ class FlightServiceTest {
     void setOrigin_flightExists_changesOriginAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
         Airport origin99 = FlightTestData.prague(99);
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
-        when(airportRepository.get(99)).thenReturn(Optional.of(origin99));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
+        when(airportRepository.getByForeignId(99)).thenReturn(Optional.of(origin99));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
         Optional<FlightDTO> result = flightService.setOrigin(42, 99);
@@ -254,8 +254,8 @@ class FlightServiceTest {
     void setDestination_flightExists_changesDestinationAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
         Airport dest88 = FlightTestData.newYork(88);
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
-        when(airportRepository.get(88)).thenReturn(Optional.of(dest88));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
+        when(airportRepository.getByForeignId(88)).thenReturn(Optional.of(dest88));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
         Optional<FlightDTO> result = flightService.setDestination(42, 88);
@@ -269,7 +269,7 @@ class FlightServiceTest {
     @Test
     void setGateCode_flightExists_changesGateCodeAndPersistsChanges() {
         Flight flight = FlightTestData.scheduledFlight();
-        when(flightRepository.getByForeignId(42)).thenReturn(Optional.of(flight));
+        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
         Optional<FlightDTO> result = flightService.setGateCode(42, "B12");
@@ -291,12 +291,12 @@ class FlightServiceTest {
     }
 
     private void stubResolvers() {
-        when(airportRepository.get(1)).thenReturn(Optional.of(FlightTestData.prague(1)));
-        when(airportRepository.get(2)).thenReturn(Optional.of(FlightTestData.newYork(2)));
+        when(airportRepository.getByForeignId(1)).thenReturn(Optional.of(FlightTestData.prague(1)));
+        when(airportRepository.getByForeignId(2)).thenReturn(Optional.of(FlightTestData.newYork(2)));
         when(aircraftRepository.getByForeignId(100)).thenReturn(Optional.of(FlightTestData.aircraft(100)));
-        when(employeeRepository.get(101)).thenReturn(Optional.of(FlightTestData.captain(101)));
-        when(employeeRepository.get(102)).thenReturn(Optional.of(FlightTestData.coPilot(102)));
-        when(employeeRepository.get(103)).thenReturn(Optional.of(FlightTestData.flightAttendant(103)));
-        when(employeeRepository.get(104)).thenReturn(Optional.of(FlightTestData.flightAttendant(104)));
+        when(employeeRepository.getByForeignId(101)).thenReturn(Optional.of(FlightTestData.captain(101)));
+        when(employeeRepository.getByForeignId(102)).thenReturn(Optional.of(FlightTestData.coPilot(102)));
+        when(employeeRepository.getByForeignId(103)).thenReturn(Optional.of(FlightTestData.flightAttendant(103)));
+        when(employeeRepository.getByForeignId(104)).thenReturn(Optional.of(FlightTestData.flightAttendant(104)));
     }
 }

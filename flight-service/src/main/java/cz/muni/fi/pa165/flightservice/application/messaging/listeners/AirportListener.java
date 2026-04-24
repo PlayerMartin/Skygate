@@ -25,10 +25,11 @@ public class AirportListener {
 
     @JmsListener(destination = MessagingQueues.AIRPORT_EVENTS_QUEUE)
     public void onAirportUpdated(AirportUpdatedEvent event) {
-        airportRepository.get(event.id()).ifPresent(airport -> {
+        airportRepository.getByForeignId(event.id()).ifPresent(airport -> {
             airport.setCode(event.airportCode());
             airport.setCity(event.city());
             airport.setCountry(event.country());
+            airport.setTimeZoneId(event.zoneId());
             airportRepository.update(airport);
         });
     }

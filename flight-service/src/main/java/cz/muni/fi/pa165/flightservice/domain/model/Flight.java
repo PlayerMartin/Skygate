@@ -121,6 +121,9 @@ public class Flight {
 
     public void depart(Instant at, int passangerCount) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        if (passangerCount > aircraft.getCapacity())
+            throw new IllegalArgumentException("Passanger count cannot be larger than plane capacity");
+    
         this.actualDeparture = Objects.requireNonNull(at);
         this.status = FlightStatus.IN_PROGRESS;
         this.passangerCount = passangerCount;

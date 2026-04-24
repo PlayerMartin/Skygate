@@ -54,23 +54,23 @@ public class FlightService {
 
     @Transactional(readOnly = true)
     public Optional<FlightDTO> get(int id) {
-        return flightRepository.getByForeignId(id).map(FlightMapper::toDto);
+        return flightRepository.get(id).map(FlightMapper::toDto);
     }
 
     @Transactional
     public FlightDTO create(FlightCreateDTO dto) {
-        Airport origin = airportRepository.get(dto.getOriginId())
+        Airport origin = airportRepository.getByForeignId(dto.getOriginId())
                 .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.getOriginId()));
-        Airport destination = airportRepository.get(dto.getDestinationId())
+        Airport destination = airportRepository.getByForeignId(dto.getDestinationId())
                 .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.getDestinationId()));
         Aircraft aircraft = aircraftRepository.getByForeignId(dto.getAircraftId())
                 .orElseThrow(() -> new EntityNotFoundException("Aircraft not found: " + dto.getAircraftId()));
-        Employee captain = employeeRepository.get(dto.getCaptainId())
+        Employee captain = employeeRepository.getByForeignId(dto.getCaptainId())
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getCaptainId()));
-        Employee coPilot = employeeRepository.get(dto.getCoPilotId())
+        Employee coPilot = employeeRepository.getByForeignId(dto.getCoPilotId())
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getCoPilotId()));
         List<Employee> cabinCrew = dto.getCabinCrewIds().stream()
-                .map(crewId -> employeeRepository.get(crewId)
+                .map(crewId -> employeeRepository.getByForeignId(crewId)
                         .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + crewId)))
                 .toList();
 
@@ -109,14 +109,14 @@ public class FlightService {
 
     @Transactional
     public Optional<FlightDTO> setCaptain(int id, int captainId) {
-        Employee captain = employeeRepository.get(captainId)
+        Employee captain = employeeRepository.getByForeignId(captainId)
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + captainId));
         return updateFlight(id, f -> f.setCaptain(captain));
     }
 
     @Transactional
     public Optional<FlightDTO> setCoPilot(int id, int coPilotId) {
-        Employee coPilot = employeeRepository.get(coPilotId)
+        Employee coPilot = employeeRepository.getByForeignId(coPilotId)
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + coPilotId));
         return updateFlight(id, f -> f.setCoPilot(coPilot));
     }
@@ -142,14 +142,14 @@ public class FlightService {
 
     @Transactional
     public Optional<FlightDTO> setOrigin(int id, int airportId) {
-        Airport airport = airportRepository.get(airportId)
+        Airport airport = airportRepository.getByForeignId(airportId)
                 .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + airportId));
         return updateFlight(id, f -> f.setOrigin(airport));
     }
 
     @Transactional
     public Optional<FlightDTO> setDestination(int id, int airportId) {
-        Airport airport = airportRepository.get(airportId)
+        Airport airport = airportRepository.getByForeignId(airportId)
                 .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + airportId));
         return updateFlight(id, f -> f.setDestination(airport));
     }
@@ -164,7 +164,7 @@ public class FlightService {
     }
 
     private Optional<FlightDTO> updateFlight(int id, Consumer<Flight> action) {
-        return flightRepository.getByForeignId(id)
+        return flightRepository.get(id)
                 .map(f -> {
                     action.accept(f);
                     return f;
@@ -178,7 +178,7 @@ public class FlightService {
 
     private List<Employee> resolveEmployees(List<Integer> ids) {
         return ids.stream()
-                .map(empId -> employeeRepository.get(empId)
+                .map(empId -> employeeRepository.getByForeignId(empId)
                         .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + empId)))
                 .toList();
     }

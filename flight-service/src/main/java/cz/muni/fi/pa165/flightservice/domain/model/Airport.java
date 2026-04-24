@@ -20,7 +20,7 @@ public class Airport {
     private int id;
 
     @Setter(lombok.AccessLevel.NONE)
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private int foreignId;
 
     @Column(nullable = false)
@@ -55,12 +55,12 @@ public class Airport {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Airport)) return false;
-        return code.equals(((Airport) o).code);
+        return foreignId == ((Airport) o).foreignId;
     }
 
     @Override
     public int hashCode() {
-        return code.hashCode();
+        return Integer.hashCode(foreignId);
     }
 
     @Override

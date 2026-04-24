@@ -25,7 +25,7 @@ public class EmployeeListener {
 
     @JmsListener(destination = MessagingQueues.EMPLOYEE_EVENTS_QUEUE)
     public void onEmployeeUpdated(EmployeeUpdatedEvent event) {
-        employeeRepository.get(event.id()).ifPresent(employee -> {
+        employeeRepository.getByForeignId(event.id()).ifPresent(employee -> {
             employee.setFirstName(event.firstName());
             employee.setLastName(event.lastName());
             employee.setRole(event.role());
