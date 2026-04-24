@@ -14,10 +14,10 @@ public record TimeSlotReservationRequest(
         @NotNull LocalDateTime from,
         @NotNull LocalDateTime to,
         @NotNull Reason reason
-        ) {
+) {
 
-        @AssertTrue(message = "'from' must be before 'to'")
-        public boolean isValidInterval() {
-                return from != null && to != null && from.isBefore(to);
-        }
+    @AssertTrue(message = "'from' must be before 'to'")
+    public boolean isValidInterval() {
+        return from != null && to != null && from.isBefore(to);
+    }
 }

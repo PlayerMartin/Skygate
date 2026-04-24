@@ -7,9 +7,11 @@ import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotReservationDto;
+import cz.muni.fi.pa165.employeeservice.application.mapper.TimeSlotReservationMapper;
+import cz.muni.fi.pa165.employeeservice.application.service.CrewPlanningService;
 import cz.muni.fi.pa165.employeeservice.application.service.EmployeeService;
-import cz.muni.fi.pa165.employeeservice.application.service.PlanningService;
 import cz.muni.fi.pa165.employeeservice.application.service.ReservationService;
+import cz.muni.fi.pa165.employeeservice.application.service.model.AvailabilityCheck;
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
 import cz.muni.fi.pa165.employeeservice.application.service.model.CrewRequirements;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
@@ -51,12 +53,11 @@ class EmployeeFacadeTest {
             defaultReason
     );
     @Mock
+    ReservationService reservationService;
+    @Mock
     private EmployeeService employeeService;
     @Mock
-    private PlanningService planningService;
-    @Mock
-    ReservationService reservationService;
-
+    private CrewPlanningService crewPlanningService;
     @InjectMocks
     private EmployeeFacade employeeFacade;
     private Employee defaultEmployee;
@@ -134,14 +135,14 @@ class EmployeeFacadeTest {
 
         EmployeeDetailDto result = employeeFacade.addTimeReservation(1, defaultSlotDto);
 
-        assertThat(result.unavailabilitySlots()).hasSize(1);
+        assertThat(result.timeSlotReservationDtos()).hasSize(1);
         verify(reservationService).addTimeReservation(eq(1), any(TimeSlotReservation.class));
     }
 
     @Test
     void findEligibleCrewMembers_validRequirements_delegatesToPlanningService() {
         CrewRequirementsDto reqDto = new CrewRequirementsDto(
-                new TimeSlotReservation(
+                new TimeSlotReservationDto(
                         LocalDateTime.of(2023, 10, 10, 10, 0),
                         LocalDateTime.of(2023, 10, 10, 12, 0),
                         Reason.TRAINING
@@ -152,7 +153,7 @@ class EmployeeFacadeTest {
         );
 
         CrewRequirements mappedRequirements = new CrewRequirements(
-                reqDto.timeSlotReservation(),
+                TimeSlotReservationMapper.fromReservationDto(reqDto.timeSlotReservationDto()),
                 reqDto.pilotQualifications(),
                 reqDto.flightAttendantQualifications(),
                 reqDto.crewLanguages()
@@ -160,21 +161,22 @@ class EmployeeFacadeTest {
 
         Crew crew = new Crew(List.of(defaultEmployee), List.of());
 
-        when(planningService.findEligibleCrewMembers(any(CrewRequirements.class))).thenReturn(crew);
+        when(crewPlanningService.findEligibleCrewMembers(any(CrewRequirements.class))).thenReturn(crew);
 
         CrewDto result = employeeFacade.findEligibleCrewMembers(reqDto);
 
         assertThat(result).isNotNull();
-        verify(planningService).findEligibleCrewMembers(mappedRequirements);
+        verify(crewPlanningService).findEligibleCrewMembers(mappedRequirements);
     }
 
     @Test
     void checkAvailability_validInput_returnsAvailabilityCheckDto() {
-        when(planningService.isEmployeeAvailableInTimeSlot(1, defaultSlot)).thenReturn(true);
+        AvailabilityCheck availabilityCheck = new AvailabilityCheck(true, null);
+        when(employeeService.checkEmployeeAvailability(1, defaultSlot)).thenReturn(availabilityCheck);
 
         AvailabilityCheckDto result = employeeFacade.checkAvailability(1, defaultSlotDto);
 
         assertThat(result.available()).isTrue();
-        verify(planningService).isEmployeeAvailableInTimeSlot(1, defaultSlot);
+        verify(employeeService).checkEmployeeAvailability(1, defaultSlot);
     }
 }

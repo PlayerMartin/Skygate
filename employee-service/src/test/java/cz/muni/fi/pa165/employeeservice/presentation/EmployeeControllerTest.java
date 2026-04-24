@@ -36,11 +36,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(EmployeeController.class)
 class EmployeeControllerTest {
 
+    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
     @Autowired
     private MockMvc mockMvc;
-
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-
     @MockitoBean
     private EmployeeFacade employeeFacade;
 
@@ -147,7 +145,8 @@ class EmployeeControllerTest {
                 LocalDateTime.now().plusHours(2),
                 Reason.SICK_LEAVE
         );
-        AvailabilityCheckDto availabilityCheckDto = new AvailabilityCheckDto(true);
+        AvailabilityCheckDto availabilityCheckDto = new AvailabilityCheckDto(true, null);
+
         when(employeeFacade.checkAvailability(eq(1), any())).thenReturn(availabilityCheckDto);
 
         mockMvc.perform(post("/api/employees/{id}/availability", 1)
@@ -155,16 +154,20 @@ class EmployeeControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.available").value(true));
+                .andExpect(jsonPath("$.available").value(true))
+                .andExpect(jsonPath("$.violationReason").doesNotExist());
 
         verify(employeeFacade).checkAvailability(eq(1), any());
     }
 
+
     @Test
     void findEligibleCrewMembers_returnsCrewDto() throws Exception {
         CrewRequirementsRequest request = new CrewRequirementsRequest(
-                LocalDateTime.now(),
-                LocalDateTime.now().plusHours(2),
+                new TimeSlotReservationRequest(
+                        LocalDateTime.now(),
+                        LocalDateTime.now().plusHours(2),
+                        Reason.VACATION),
                 Set.of(Qualification.SAFETY_TRAINING),
                 Set.of(Qualification.SAFETY_TRAINING),
                 Set.of(Language.ENGLISH)

@@ -1,6 +1,7 @@
 package cz.muni.fi.pa165.employeeservice.application.service;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
+import cz.muni.fi.pa165.employeeservice.application.service.model.AvailabilityCheck;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
@@ -134,4 +135,49 @@ class EmployeeServiceTest {
         assertThat(result.getTimeSlotReservations()).contains(defaultSlot);
         verify(employeeRepository).update(1, defaultEmployee);
     }
+
+    @Test
+    void checkEmployeeAvailability_employeeAvailable_returnsAvailableTrue() {
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
+
+        AvailabilityCheck result = employeeService.checkEmployeeAvailability(1, defaultSlot);
+
+        assertThat(result.available()).isTrue();
+        assertThat(result.violationReason()).isNull();
+    }
+
+    @Test
+    void checkEmployeeAvailability_employeeTerminated_returnsAvailableFalseWithReason() {
+        Employee terminatedEmployee = new Employee(1, "John", "Doe", Status.TERMINATED, Role.PILOT);
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(terminatedEmployee));
+
+        AvailabilityCheck result = employeeService.checkEmployeeAvailability(1, defaultSlot);
+
+        assertThat(result.available()).isFalse();
+        assertThat(result.violationReason()).isEqualTo("Employee is terminated");
+    }
+
+    @Test
+    void checkEmployeeAvailability_employeeHasOverlappingReservation_returnsAvailableFalseWithReason() {
+        defaultEmployee.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2023, 10, 10, 9, 0),
+                LocalDateTime.of(2023, 10, 10, 11, 0),
+                Reason.SICK_LEAVE
+        ));
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
+
+        AvailabilityCheck result = employeeService.checkEmployeeAvailability(1, defaultSlot);
+
+        assertThat(result.available()).isFalse();
+        assertThat(result.violationReason()).isEqualTo("This time slot is already reserved for this employee");
+    }
+
+    @Test
+    void checkEmployeeAvailability_employeeNotFound_throwsEmployeeNotFoundException() {
+        when(employeeRepository.getById(1)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> employeeService.checkEmployeeAvailability(1, defaultSlot))
+                .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
 }

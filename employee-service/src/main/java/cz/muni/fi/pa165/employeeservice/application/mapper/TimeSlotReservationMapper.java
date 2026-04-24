@@ -11,7 +11,7 @@ public class TimeSlotReservationMapper {
     private TimeSlotReservationMapper() {
     }
 
-    public static TimeSlotReservationDto toUnavailabilitySlotDto(TimeSlotReservation timeSlotReservation) {
+    public static TimeSlotReservationDto toReservationDto(TimeSlotReservation timeSlotReservation) {
         return new TimeSlotReservationDto(
                 timeSlotReservation.from(),
                 timeSlotReservation.to(),
@@ -19,7 +19,7 @@ public class TimeSlotReservationMapper {
         );
     }
 
-    public static TimeSlotReservation fromUnavailabilitySlotDto(TimeSlotReservationDto timeSlotReservationDto) {
+    public static TimeSlotReservation fromReservationDto(TimeSlotReservationDto timeSlotReservationDto) {
         return new TimeSlotReservation(
                 timeSlotReservationDto.from(),
                 timeSlotReservationDto.to(),

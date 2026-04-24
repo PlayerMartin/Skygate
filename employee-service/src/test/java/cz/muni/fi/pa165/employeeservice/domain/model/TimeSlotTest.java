@@ -52,8 +52,8 @@ class TimeSlotTest {
     void overlaps_overlappingSlots_returnsTrue() {
         boolean overlaps = defaultSlot.overlaps(
                 new TimeSlotReservation(
-                LocalDateTime.of(2023, 10, 10, 11, 0),
-                LocalDateTime.of(2023, 10, 10, 13, 0), defaultReason)
+                        LocalDateTime.of(2023, 10, 10, 11, 0),
+                        LocalDateTime.of(2023, 10, 10, 13, 0), defaultReason)
         );
 
         assertThat(overlaps).isTrue();
@@ -63,8 +63,8 @@ class TimeSlotTest {
     void overlaps_nonOverlappingSlots_returnsFalse() {
         boolean overlaps = defaultSlot.overlaps(
                 new TimeSlotReservation(
-                LocalDateTime.of(2023, 10, 10, 12, 0),
-                LocalDateTime.of(2023, 10, 10, 13, 0), defaultReason)
+                        LocalDateTime.of(2023, 10, 10, 12, 0),
+                        LocalDateTime.of(2023, 10, 10, 13, 0), defaultReason)
         );
 
         assertThat(overlaps).isFalse();

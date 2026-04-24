@@ -66,11 +66,6 @@ public class EmployeeController {
         return employeeFacade.updateEmployee(id, RequestMapper.toEmployeeUserInputDto(request));
     }
 
-    @PostMapping("/{id}/time-reservation")
-    public EmployeeDetailDto addTimeReservation(@PathVariable int id, @Valid @RequestBody TimeSlotReservationRequest request) {
-        return employeeFacade.addTimeReservation(id, RequestMapper.toTimeSlotDto(request));
-    }
-
     @PostMapping("/eligible-crew-members")
     public CrewDto findEligibleCrewMembers(@Valid @RequestBody CrewRequirementsRequest request) {
         return employeeFacade.findEligibleCrewMembers(RequestMapper.toCrewRequirementsDto(request));
@@ -80,5 +75,10 @@ public class EmployeeController {
     public AvailabilityCheckDto checkAvailability(@PathVariable int id, @Valid @RequestBody TimeSlotReservationRequest request) {
         return employeeFacade.checkAvailability(id, RequestMapper.toTimeSlotDto(request)
         );
+    }
+
+    @PostMapping("/{id}/time-reservation")
+    public EmployeeDetailDto addTimeReservation(@PathVariable int id, @Valid @RequestBody TimeSlotReservationRequest request) {
+        return employeeFacade.addTimeReservation(id, RequestMapper.toTimeSlotDto(request));
     }
 }

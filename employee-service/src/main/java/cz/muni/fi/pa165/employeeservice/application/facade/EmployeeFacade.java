@@ -7,12 +7,14 @@ import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotReservationDto;
+import cz.muni.fi.pa165.employeeservice.application.mapper.AvailabilityCheckMapper;
 import cz.muni.fi.pa165.employeeservice.application.mapper.CrewMapper;
 import cz.muni.fi.pa165.employeeservice.application.mapper.EmployeeMapper;
 import cz.muni.fi.pa165.employeeservice.application.mapper.TimeSlotReservationMapper;
+import cz.muni.fi.pa165.employeeservice.application.service.CrewPlanningService;
 import cz.muni.fi.pa165.employeeservice.application.service.EmployeeService;
-import cz.muni.fi.pa165.employeeservice.application.service.PlanningService;
 import cz.muni.fi.pa165.employeeservice.application.service.ReservationService;
+import cz.muni.fi.pa165.employeeservice.application.service.model.AvailabilityCheck;
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
@@ -27,12 +29,12 @@ import java.util.List;
 @Component
 public class EmployeeFacade {
     private final EmployeeService employeeService;
-    private final PlanningService planningService;
+    private final CrewPlanningService crewPlanningService;
     private final ReservationService reservationService;
 
-    public EmployeeFacade(EmployeeService employeeService, PlanningService planningService,  ReservationService reservationService) {
+    public EmployeeFacade(EmployeeService employeeService, CrewPlanningService crewPlanningService, ReservationService reservationService) {
         this.employeeService = employeeService;
-        this.planningService = planningService;
+        this.crewPlanningService = crewPlanningService;
         this.reservationService = reservationService;
     }
 
@@ -60,20 +62,20 @@ public class EmployeeFacade {
         employeeService.delete(employeeId);
     }
 
-    public EmployeeDetailDto addTimeReservation(Integer employeeId, TimeSlotReservationDto dto) {
-        TimeSlotReservation slot = TimeSlotReservationMapper.fromUnavailabilitySlotDto(dto);
-        Employee updated = reservationService.addTimeReservation(employeeId, slot);
-        return EmployeeMapper.toEmployeeDetailDto(updated);
-    }
-
     public CrewDto findEligibleCrewMembers(CrewRequirementsDto requirementsDto) {
-        Crew crew = planningService.findEligibleCrewMembers(CrewMapper.toCrewRequirements(requirementsDto));
+        Crew crew = crewPlanningService.findEligibleCrewMembers(CrewMapper.toCrewRequirements(requirementsDto));
         return CrewMapper.toCrewDto(crew);
     }
 
     public AvailabilityCheckDto checkAvailability(Integer employeeId, TimeSlotReservationDto dto) {
-        boolean available = planningService.isEmployeeAvailableInTimeSlot(employeeId,
-                TimeSlotReservationMapper.fromUnavailabilitySlotDto(dto));
-        return new AvailabilityCheckDto(available);
+        AvailabilityCheck availabilityCheck = employeeService.checkEmployeeAvailability(employeeId,
+                TimeSlotReservationMapper.fromReservationDto(dto));
+        return AvailabilityCheckMapper.toAvailabilityCheckDto(availabilityCheck);
+    }
+
+    public EmployeeDetailDto addTimeReservation(Integer employeeId, TimeSlotReservationDto reservationDto) {
+        TimeSlotReservation reservation = TimeSlotReservationMapper.fromReservationDto(reservationDto);
+        Employee updatedEmployee = reservationService.addTimeReservation(employeeId, reservation);
+        return EmployeeMapper.toEmployeeDetailDto(updatedEmployee);
     }
 }
