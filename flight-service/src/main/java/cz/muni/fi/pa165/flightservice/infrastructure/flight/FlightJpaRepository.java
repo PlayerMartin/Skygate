@@ -21,6 +21,7 @@ public interface FlightJpaRepository extends JpaRepository<Flight, Integer> {
             "LEFT JOIN FETCH f.origin " +
             "LEFT JOIN FETCH f.destination " +
             "LEFT JOIN FETCH f.aircraft " +
+            "LEFT JOIN FETCH f.cabinCrew " +
             "WHERE " +
             "(:aircraftId IS NULL OR f.aircraft.foreignId = :aircraftId) AND " +
             "(:originId IS NULL OR f.origin.foreignId = :originId) AND " +
@@ -39,7 +40,8 @@ public interface FlightJpaRepository extends JpaRepository<Flight, Integer> {
             "LEFT JOIN FETCH f.coPilot " +
             "LEFT JOIN FETCH f.origin " +
             "LEFT JOIN FETCH f.destination " +
-            "LEFT JOIN FETCH f.aircraft")
+            "LEFT JOIN FETCH f.aircraft " +
+            "LEFT JOIN FETCH f.cabinCrew")
     List<Flight> findAllWithAssociations();
 
     @Query("SELECT f FROM Flight f " +
@@ -48,52 +50,38 @@ public interface FlightJpaRepository extends JpaRepository<Flight, Integer> {
             "LEFT JOIN FETCH f.origin " +
             "LEFT JOIN FETCH f.destination " +
             "LEFT JOIN FETCH f.aircraft " +
+            "LEFT JOIN FETCH f.cabinCrew " +
             "WHERE f.id = :id")
     Optional<Flight> findByIdWithAssociations(@Param("id") int id);
 
-    @Query("SELECT f FROM Flight f LEFT JOIN FETCH f.cabinCrew WHERE f.id = :id")
-    Optional<Flight> findWithCabinCrewById(@Param("id") int id);
-
-    @Query("SELECT DISTINCT f FROM Flight f LEFT JOIN FETCH f.cabinCrew WHERE f IN :flights")
-    List<Flight> findWithCabinCrewIn(@Param("flights") List<Flight> flights);
-
     default List<Flight> get(SearchFilter filter) {
-        List<Flight> flights;
-        if (filter == null) {
-            flights = findAllWithAssociations();
-        } else {
-            flights = findByFilter(
-                    filter.getAircraftID(),
-                    filter.getOriginAirportID(),
-                    filter.getDestinationAirportID(),
-                    filter.getDepartureTime(),
-                    filter.getArrivalTime()
-            );
-        }
-        if (!flights.isEmpty())
-            findWithCabinCrewIn(flights);
-        return flights;
+        if (filter == null)
+            return findAllWithAssociations();
+
+        return findByFilter(
+                filter.getAircraftID(),
+                filter.getOriginAirportID(),
+                filter.getDestinationAirportID(),
+                filter.getDepartureTime(),
+                filter.getArrivalTime());
     }
 
     default Optional<Flight> get(int id) {
-        return findByIdWithAssociations(id)
-                .map(f -> { findWithCabinCrewById(f.getId()); return f; });
+        return findByIdWithAssociations(id);
     }
 
     default Flight create(Flight flight) {
         Flight saved = save(flight);
-        Flight result = findByIdWithAssociations(saved.getId()).orElseThrow();
-        findWithCabinCrewById(result.getId());
-        return result;
+        return findByIdWithAssociations(saved.getId())
+                .orElseThrow();
     }
 
     default Flight update(Flight flight) {
         if (!existsById(flight.getId()))
             throw new EntityNotFoundException("Flight not found with id: " + flight.getId());
         Flight saved = save(flight);
-        Flight result = findByIdWithAssociations(saved.getId()).orElseThrow();
-        findWithCabinCrewById(result.getId());
-        return result;
+        return findByIdWithAssociations(saved.getId())
+                .orElseThrow();
     }
 
     default boolean delete(int id) {
