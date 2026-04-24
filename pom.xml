@@ -7,7 +7,8 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.4</version> <relativePath/>
+        <version>4.0.4</version>
+        <relativePath/>
     </parent>
 
     <groupId>cz.muni.fi.pa165</groupId>
@@ -15,6 +16,7 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <modules>
+        <module>shared-messaging</module>
         <module>flight-service</module>
         <module>airport-service</module>
         <module>plane-service</module>
@@ -22,6 +24,7 @@
     </modules>
 
     <properties>
-        <java.version>25</java.version> </properties>
+        <java.version>25</java.version>
+    </properties>
 
 </project>

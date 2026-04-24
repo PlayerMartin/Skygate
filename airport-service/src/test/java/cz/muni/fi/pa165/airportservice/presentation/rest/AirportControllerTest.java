@@ -3,7 +3,9 @@ package cz.muni.fi.pa165.airportservice.presentation.rest;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
+import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.facade.AirportFacade;
+import cz.muni.fi.pa165.airportservice.presentation.rest.requests.CreateAirportRequest;
 import cz.muni.fi.pa165.airportservice.util.ObjectConverter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,27 +22,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(AirportController.class)
 class AirportControllerTest {
 
+    private static final AirportDto BRQ_DTO = new AirportDto(
+            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 4
+    );
+    private static final AirportDto VIE_DTO = new AirportDto(
+            2, "Austria", "Vienna", "VIE", "Europe/Vienna", 180, 310, 2
+    );
     @Autowired
     private MockMvc mockMvc;
-
     @MockitoBean
     private AirportFacade airportFacade;
-
-    private static final AirportDto BRQ_DTO = new AirportDto(
-            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
-    );
-
-    private static final AirportDto VIE_DTO = new AirportDto(
-            2, "Austria", "Vienna", "VIE", "Europe/Vienna", 180, 310
-    );
 
     @Test
     void getAll_airportsExist_returnsOkWithList() throws Exception {
@@ -128,10 +125,10 @@ class AirportControllerTest {
 
     @Test
     void create_validRequest_returnsCreated() throws Exception {
-        when(airportFacade.create(any(AirportDto.class))).thenReturn(BRQ_DTO);
+        when(airportFacade.create(any(CreateAirportDto.class))).thenReturn(BRQ_DTO);
 
-        AirportRequest request = new AirportRequest(
-                null, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
+        CreateAirportRequest request = new CreateAirportRequest(
+                "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340
         );
 
         String responseJson = mockMvc.perform(post("/api/airports")
@@ -153,5 +150,42 @@ class AirportControllerTest {
 
         mockMvc.perform(delete("/api/airports/{id}", 1))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void addWaitingPassengers_existingId_returnsOkWithUpdatedAirport() throws Exception {
+        AirportDto updatedAirport = new AirportDto(
+                1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 9
+        );
+        when(airportFacade.addWaitingPassengers(1, 4)).thenReturn(updatedAirport);
+
+        String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/add", 1)
+                        .param("n", "4")
+                        .accept(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        AirportDto response = ObjectConverter.convertJsonToObject(responseJson, AirportDto.class);
+
+        assertThat(response).isEqualTo(updatedAirport);
+    }
+
+    @Test
+    void resetWaitingPassengers_existingId_returnsOkWithUpdatedAirport() throws Exception {
+        AirportDto updatedAirport = new AirportDto(
+                1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 0
+        );
+        when(airportFacade.resetWaitingPassengers(1)).thenReturn(updatedAirport);
+
+        String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/reset", 1)
+                        .accept(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        AirportDto response = ObjectConverter.convertJsonToObject(responseJson, AirportDto.class);
+
+        assertThat(response).isEqualTo(updatedAirport);
     }
 }

@@ -1,23 +1,30 @@
 package cz.muni.fi.pa165.employeeservice.application.service;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
+import cz.muni.fi.pa165.employeeservice.application.service.model.AvailabilityCheck;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
-import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+import static cz.muni.fi.pa165.employeeservice.application.service.ReservationService.findReservationViolation;
 
 /**
  *
  * @author Vladimir Borek
  */
 @Service
+@Transactional(readOnly = true)
 public class EmployeeService {
     private final EmployeeRepository employeeRepository;
 
-    public EmployeeService(EmployeeRepository employeeRepository1) {
-        this.employeeRepository = employeeRepository1;
+    public EmployeeService(EmployeeRepository employeeRepository) {
+        this.employeeRepository = employeeRepository;
     }
 
     public Employee getById(Integer employeeId) {
@@ -29,10 +36,12 @@ public class EmployeeService {
         return employeeRepository.getAll();
     }
 
+    @Transactional
     public Employee create(Employee employee) {
         return employeeRepository.create(employee);
     }
 
+    @Transactional
     public Employee update(Integer employeeId, Employee employee) {
         getById(employeeId); // checks if employee id is present and if not throws exception
 
@@ -41,10 +50,11 @@ public class EmployeeService {
 
         updatedEmployee.replaceLanguages(employee.getLanguages());
         updatedEmployee.replaceQualifications(employee.getQualifications());
-        employee.getUnavailabilitySlots().forEach(updatedEmployee::addUnavailabilitySlot);
+        employee.getTimeSlotReservations().forEach(updatedEmployee::addTimeSlotReservation);
         return employeeRepository.update(employeeId, updatedEmployee);
     }
 
+    @Transactional
     public void delete(Integer employeeId) {
         boolean deleted = employeeRepository.delete(employeeId);
         if (!deleted) {
@@ -52,10 +62,15 @@ public class EmployeeService {
         }
     }
 
-    public Employee addUnavailabilitySlot(Integer employeeId, TimeSlot slot) {
-        Employee employee = getById(employeeId);
-        employee.addUnavailabilitySlot(slot);
-        return employeeRepository.update(employeeId, employee);
-    }
+    public AvailabilityCheck checkEmployeeAvailability(Integer employeeId, TimeSlotReservation timeSlotReservation) {
+        Objects.requireNonNull(employeeId, "employee must not be null");
+        Objects.requireNonNull(timeSlotReservation, "timeSlot must not be null");
 
+        Employee employee = employeeRepository.getById(employeeId)
+                .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
+
+        Optional<String> violation = findReservationViolation(employee, timeSlotReservation);
+
+        return new AvailabilityCheck(violation.isEmpty(), violation.orElse(null));
+    }
 }

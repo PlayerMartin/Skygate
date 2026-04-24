@@ -1,9 +1,10 @@
 package cz.muni.fi.pa165.airportservice.application.service;
 
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
-import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
+import cz.muni.fi.pa165.airportservice.application.dto.*;
+import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
+import cz.muni.fi.pa165.airportservice.application.mapper.AirportEventMapper;
 import cz.muni.fi.pa165.airportservice.application.mapper.AirportMapper;
+import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublisher;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
 import org.springframework.stereotype.Service;
@@ -14,17 +15,26 @@ import java.util.List;
 @Service
 public class AirportService {
     private final AirportRepository airportRepository;
+    private final AirportEventPublisher publisher;
 
-    public AirportService(AirportRepository airportRepository) {
+    public AirportService(AirportRepository airportRepository, AirportEventPublisher publisher) {
         this.airportRepository = airportRepository;
+        this.publisher = publisher;
     }
 
-    public AirportDto create(AirportDto airportDto) {
-        return AirportMapper.toDto(airportRepository.create(AirportMapper.toDomain(airportDto)));
+    public AirportDto create(CreateAirportDto airportDto) {
+        var airport = airportRepository.create(AirportMapper.toDomain(airportDto));
+        publisher.publishAirportCreatedEvent(AirportEventMapper.toCreatedEvent(airport));
+        return AirportMapper.toDto(airport);
     }
 
-    public AirportDto update(int id, AirportDto airportDto) {
-        return AirportMapper.toDto(airportRepository.update(id, AirportMapper.toDomain(airportDto)));
+    public AirportDto update(int id, UpdateAirportDto airportDto) {
+        Airport existingAirport = getAirportByIdOrThrow(id);
+        Airport airportToUpdate = AirportMapper.toDomain(airportDto);
+        airportToUpdate.setWaitingPassengerCount(existingAirport.getWaitingPassengerCount());
+        Airport updatedAirport = airportRepository.update(id, airportToUpdate);
+        publisher.publishAirportUpdatedEvent(AirportEventMapper.toUpdatedEvent(updatedAirport));
+        return AirportMapper.toDto(updatedAirport);
     }
 
     public void delete(int id) {
@@ -36,16 +46,14 @@ public class AirportService {
     }
 
     public AirportDto getById(int id) {
-        return airportRepository.getById(id)
-                .map(AirportMapper::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Airport with id " + id + " does not exist"));
+        return AirportMapper.toDto(getAirportByIdOrThrow(id));
     }
 
     public AirportDistanceDto getDistanceBetween(int fromAirportId, int toAirportId) {
         Airport fromAirport = airportRepository.getById(fromAirportId)
-                .orElseThrow(() -> new IllegalArgumentException("Airport with id " + fromAirportId + " does not exist"));
+                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + fromAirportId + " does not exist"));
         Airport toAirport = airportRepository.getById(toAirportId)
-                .orElseThrow(() -> new IllegalArgumentException("Airport with id " + toAirportId + " does not exist"));
+                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + toAirportId + " does not exist"));
 
         double distance = Math.hypot(
                 fromAirport.getXCoordinate() - toAirport.getXCoordinate(),
@@ -56,8 +64,7 @@ public class AirportService {
     }
 
     public AirportLocalTimeDto getLocalTime(int id) {
-        Airport airport = airportRepository.getById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Airport with id " + id + " does not exist"));
+        Airport airport = getAirportByIdOrThrow(id);
 
         ZonedDateTime localTime = ZonedDateTime.now(airport.getTimeZone());
 
@@ -67,5 +74,31 @@ public class AirportService {
                 airport.getTimeZone().getId(),
                 localTime.toString()
         );
+    }
+
+    public AirportDto addWaitingPassengers(int id, int n) {
+        Airport airport = getAirportByIdOrThrow(id);
+        airport.setWaitingPassengerCount(airport.getWaitingPassengerCount() + n);
+
+        return AirportMapper.toDto(airportRepository.update(id, airport));
+    }
+
+    public AirportDto removeWaitingPassengers(int id, int n) {
+        Airport airport = getAirportByIdOrThrow(id);
+        airport.setWaitingPassengerCount(Math.max(0, airport.getWaitingPassengerCount() - n));
+
+        return AirportMapper.toDto(airportRepository.update(id, airport));
+    }
+
+    public AirportDto resetWaitingPassengers(int id) {
+        Airport airport = getAirportByIdOrThrow(id);
+        airport.setWaitingPassengerCount(0);
+
+        return AirportMapper.toDto(airportRepository.update(id, airport));
+    }
+
+    private Airport getAirportByIdOrThrow(int id) {
+        return airportRepository.getById(id)
+                .orElseThrow(() -> new AirportNotFoundException("Airport with id " + id + " does not exist"));
     }
 }

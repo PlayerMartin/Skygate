@@ -1,9 +1,18 @@
 package cz.muni.fi.pa165.planeservice.application.service;
 
+import cz.muni.fi.pa165.planeservice.application.messaging.PlaneEventPublisher;
+import cz.muni.fi.pa165.planeservice.domain.exception.PlaneNotFoundException;
 import cz.muni.fi.pa165.planeservice.domain.model.Plane;
+import cz.muni.fi.pa165.planeservice.domain.model.PlaneModel;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneStatus;
+import cz.muni.fi.pa165.planeservice.domain.model.PublishedMessage;
 import cz.muni.fi.pa165.planeservice.domain.repository.PlaneRepository;
+import cz.muni.fi.pa165.planeservice.infrastructure.persistence.PublishedMessageJpaRepository;
+import cz.muni.fi.pa165.shared.messaging.config.MessagingQueues;
+import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneUpdatedEvent;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -17,36 +26,56 @@ public class PlaneService {
     private static final int MAX_MAINTENANCE_HOURS = 12;
 
     private final PlaneRepository planeRepository;
+    private final PlaneEventPublisher eventPublisher;
+    private final PublishedMessageJpaRepository messageRepository;
     private final Random random;
 
-    public PlaneService(PlaneRepository planeRepository) {
+    public PlaneService(PlaneRepository planeRepository,
+                        PlaneEventPublisher eventPublisher,
+                        PublishedMessageJpaRepository messageRepository) {
         this.planeRepository = planeRepository;
+        this.eventPublisher = eventPublisher;
+        this.messageRepository = messageRepository;
         this.random = new Random();
     }
 
-    public Plane create(Plane plane) {
-        return planeRepository.create(plane);
+    private static PlaneCreatedEvent toPlaneCreatedEvent(Plane plane) {
+        return new PlaneCreatedEvent(
+                plane.getId(),
+                plane.getRegistrationCode(),
+                plane.getModel().getName(),
+                plane.getModel().getCapacity(),
+                plane.getModel().getRangeKm(),
+                plane.getModel().getSpeedKmh()
+        );
     }
 
-    public Plane update(int id, Plane plane) {
+    @Transactional
+    public Plane create(String registrationCode, PlaneModel model) {
+        Plane plane = new Plane(null, registrationCode, model, PlaneStatus.AVAILABLE, null);
+        Plane saved = planeRepository.create(plane);
+        publishPlaneCreatedEvent(saved);
+        return saved;
+    }
+
+    @Transactional
+    public Plane update(int id, String registrationCode, PlaneModel model) {
         Plane existing = planeRepository.getById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Plane with id " + id + " does not exist"));
+                .orElseThrow(() -> new PlaneNotFoundException(id));
 
         Plane updated = new Plane(
                 id,
-                plane.getName(),
-                plane.getManufacturer(),
-                plane.getModel(),
-                plane.getCapacity(),
-                plane.getRangeKm(),
-                plane.getSpeedKmh(),
+                registrationCode,
+                model,
                 existing.getStatus(),
                 existing.getMaintenanceUntil()
         );
-        return planeRepository.update(id, updated);
+        return planeRepository.update(updated);
     }
 
     public void delete(int id) {
+        planeRepository.getById(id)
+                .orElseThrow(() -> new PlaneNotFoundException(id));
         planeRepository.delete(id);
     }
 
@@ -58,24 +87,23 @@ public class PlaneService {
 
     public Plane getById(int id) {
         Plane plane = planeRepository.getById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Plane with id " + id + " does not exist"));
+                .orElseThrow(() -> new PlaneNotFoundException(id));
         return resolveMaintenanceStatus(plane);
     }
 
-    public boolean canReach(int id, int distanceKm) {
-        Plane plane = getById(id);
-        return plane.getRangeKm() >= distanceKm;
+    public boolean canReach(Plane plane, int distanceKm) {
+        return plane.getModel().getRangeKm() >= distanceKm;
     }
 
     public Plane takeOff(int id) {
         Plane plane = resolveMaintenanceStatus(
                 planeRepository.getById(id)
-                        .orElseThrow(() -> new IllegalArgumentException("Plane with id " + id + " does not exist")));
+                        .orElseThrow(() -> new PlaneNotFoundException(id)));
 
         return switch (plane.getStatus()) {
             case AVAILABLE -> {
                 Plane updated = plane.withStatus(PlaneStatus.IN_USE, null);
-                planeRepository.update(id, updated);
+                planeRepository.update(updated);
                 yield updated;
             }
             case IN_USE -> throw new IllegalArgumentException("Plane with id " + id + " is already in use");
@@ -84,12 +112,20 @@ public class PlaneService {
         };
     }
 
+    public void releaseIfInUse(int id) {
+        planeRepository.getById(id).ifPresent(plane -> {
+            if (plane.getStatus() == PlaneStatus.IN_USE) {
+                planeRepository.update(plane.withStatus(PlaneStatus.AVAILABLE, null));
+            }
+        });
+    }
+
     public Plane landed(int id) {
         Plane plane = planeRepository.getById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Plane with id " + id + " does not exist"));
+                .orElseThrow(() -> new PlaneNotFoundException(id));
 
-        if (plane.getStatus() == PlaneStatus.CRASHED) {
-            throw new IllegalArgumentException("Plane with id " + id + " is crashed and cannot land");
+        if (plane.getStatus() != PlaneStatus.IN_USE) {
+            throw new IllegalArgumentException("Plane with id " + id + " is not in use and cannot land");
         }
 
         boolean maintenanceTriggered = random.nextDouble() < MAINTENANCE_PROBABILITY;
@@ -103,7 +139,7 @@ public class PlaneService {
             updatedPlane = plane.withStatus(PlaneStatus.AVAILABLE, null);
         }
 
-        planeRepository.update(id, updatedPlane);
+        planeRepository.update(updatedPlane);
         return updatedPlane;
     }
 
@@ -112,9 +148,47 @@ public class PlaneService {
                 && plane.getMaintenanceUntil() != null
                 && Instant.now().isAfter(plane.getMaintenanceUntil())) {
             Plane resolved = plane.withStatus(PlaneStatus.AVAILABLE, null);
-            planeRepository.update(plane.getId(), resolved);
+            planeRepository.update(resolved);
             return resolved;
         }
         return plane;
+    }
+
+    public void publishPlaneUpdatedForModel(int modelId) {
+        planeRepository.getAll().stream()
+                .filter(p -> p.getModel().getId().equals(modelId))
+                .forEach(this::publishPlaneUpdatedEvent);
+    }
+
+    private void publishPlaneCreatedEvent(Plane plane) {
+        PlaneCreatedEvent event = toPlaneCreatedEvent(plane);
+
+        messageRepository.save(new PublishedMessage(
+                MessagingQueues.PLANE_EVENTS_QUEUE,
+                "CREATED",
+                event.toString(),
+                Instant.now()
+        ));
+
+        eventPublisher.publishCreated(event);
+    }
+
+    private void publishPlaneUpdatedEvent(Plane plane) {
+        PlaneUpdatedEvent event = new PlaneUpdatedEvent(
+                plane.getId(),
+                plane.getModel().getName(),
+                plane.getModel().getCapacity(),
+                plane.getModel().getRangeKm(),
+                plane.getModel().getSpeedKmh()
+        );
+
+        messageRepository.save(new PublishedMessage(
+                MessagingQueues.PLANE_EVENTS_QUEUE,
+                "UPDATED",
+                event.toString(),
+                Instant.now()
+        ));
+
+        eventPublisher.publishUpdated(event);
     }
 }

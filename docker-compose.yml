@@ -2,23 +2,152 @@ services:
   airport-service:
     build:
       context: ./airport-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://airport-db:5432/airport_service
+      SPRING_DATASOURCE_USERNAME: airport
+      SPRING_DATASOURCE_PASSWORD: airport
+      SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
+      SPRING_ARTEMIS_USER: airport
+      SPRING_ARTEMIS_PASSWORD: airport
+    depends_on:
+      airport-db:
+        condition: service_healthy
+      jms-broker:
+        condition: service_healthy
     ports:
       - "8081:8081"
 
   employee-service:
     build:
       context: ./employee-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://employee-db:5432/employee_service
+      SPRING_DATASOURCE_USERNAME: employee
+      SPRING_DATASOURCE_PASSWORD: employee
+    depends_on:
+      employee-db:
+        condition: service_healthy
     ports:
       - "8082:8082"
+
+  employee-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: employee_service
+      POSTGRES_USER: employee
+      POSTGRES_PASSWORD: employee
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U employee -d employee_service" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5435:5432"
+    volumes:
+      - employee-db-data:/var/lib/postgresql/data
+
 
   flight-service:
     build:
       context: ./flight-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://flight-db:5432/flight_service
+      SPRING_DATASOURCE_USERNAME: flight
+      SPRING_DATASOURCE_PASSWORD: flight
+      SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
+      SPRING_ARTEMIS_USER: airport
+      SPRING_ARTEMIS_PASSWORD: airport
+    depends_on:
+      flight-db:
+        condition: service_healthy
+      jms-broker:
+        condition: service_healthy
     ports:
       - "8083:8083"
+
+  flight-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: flight_service
+      POSTGRES_USER: flight
+      POSTGRES_PASSWORD: flight
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U flight -d flight_service" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5433:5432"
+    volumes:
+      - flight-db-data:/var/lib/postgresql/data
 
   plane-service:
     build:
       context: ./plane-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://plane-db:5432/plane_service
+      SPRING_DATASOURCE_USERNAME: plane
+      SPRING_DATASOURCE_PASSWORD: plane
+      SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
+      SPRING_ARTEMIS_USER: airport
+      SPRING_ARTEMIS_PASSWORD: airport
+    depends_on:
+      plane-db:
+        condition: service_healthy
+      jms-broker:
+        condition: service_healthy
     ports:
       - "8084:8084"
+
+  plane-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: plane_service
+      POSTGRES_USER: plane
+      POSTGRES_PASSWORD: plane
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U plane -d plane_service" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5434:5432"
+    volumes:
+      - plane-db-data:/var/lib/postgresql/data
+
+  airport-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: airport_service
+      POSTGRES_USER: airport
+      POSTGRES_PASSWORD: airport
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U airport -d airport_service" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+    volumes:
+      - airport-db-data:/var/lib/postgresql/data
+
+  jms-broker:
+    image: apache/activemq-artemis:2.44.0-alpine
+    environment:
+      ARTEMIS_USER: airport
+      ARTEMIS_PASSWORD: airport
+    healthcheck:
+      test: [ "CMD-SHELL", "nc -z localhost 61616" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+
+volumes:
+  airport-db-data:
+  plane-db-data:
+  flight-db-data:
+  employee-db-data:

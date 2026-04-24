@@ -1,29 +1,73 @@
 package cz.muni.fi.pa165.flightservice.domain.model;
 
-import cz.muni.fi.pa165.flightservice.domain.utils.FlightStatus;
+import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.*;
 
+@Entity
 @Getter
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@Table(name = "flight")
 public class Flight {
     @Getter(lombok.AccessLevel.NONE)
-    private final List<Integer> employeeIds = new ArrayList<>();
-    private int id;
-    private Airport origin;
-    private Airport destination;
-    private String gateCode;
-    private Instant scheduledDeparture;
-    private Instant scheduledArrival;
-    private Instant actualDeparture;
-    private Instant actualArrival;
-    private FlightStatus status;
-    private int aircraftId;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "flight_cabin_crew",
+            joinColumns = @JoinColumn(name = "flight_id"),
+            inverseJoinColumns = @JoinColumn(name = "employee_id")
+    )
+    private List<Employee> cabinCrew = new ArrayList<>();
 
-//	TODO verify that external entities exist, facade
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pilot_id", nullable = false)
+    private Employee pilot;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "co_pilot_id", nullable = false)
+    private Employee coPilot;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "src_airport_id", nullable = false)
+    private Airport origin;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dst_airport_id", nullable = false)
+    private Airport destination;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "aircraft_id", nullable = false)
+    private Aircraft aircraft;
+
+    @Column(name = "gate_code", nullable = false)
+    private String gateCode;
+
+    @Column(name = "scheduled_departure", nullable = false)
+    private Instant scheduledDeparture;
+
+    @Column(name = "scheduled_arrival", nullable = false)
+    private Instant scheduledArrival;
+
+    @Column(name = "actual_departure")
+    private Instant actualDeparture;
+
+    @Column(name = "actual_arrival")
+    private Instant actualArrival;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private FlightStatus status;
+
+    @Column(nullable = false)
+    private int passangerCount;
 
     public Flight(
             Airport origin,
@@ -31,30 +75,58 @@ public class Flight {
             String gateCode,
             Instant scheduledDeparture,
             Instant scheduledArrival,
-            int aircraftId
-    ) {
+            Aircraft aircraft,
+            Employee pilot,
+            Employee coPilot,
+            List<Employee> cabinCrew) {
         Objects.requireNonNull(origin, "Origin airport is required");
         Objects.requireNonNull(destination, "Destination airport is required");
+        Objects.requireNonNull(aircraft, "Aircraft is required");
+        Objects.requireNonNull(pilot, "Captain is required");
+        Objects.requireNonNull(coPilot, "Co-pilot is required");
         Objects.requireNonNull(gateCode, "Gate code is required");
         Objects.requireNonNull(scheduledDeparture, "Scheduled departure is required");
         Objects.requireNonNull(scheduledArrival, "Scheduled arrival is required");
+        Objects.requireNonNull(cabinCrew, "Cabin crew is required");
+        if (cabinCrew.stream().noneMatch(Objects::nonNull))
+            throw new IllegalArgumentException("Cabin crew must have at least one non-null member");
         if (!scheduledArrival.isAfter(scheduledDeparture))
             throw new IllegalArgumentException("Arrival must be after departure");
 
         this.id = 0;
+        this.passangerCount = 0;
+        this.pilot = pilot;
+        this.coPilot = coPilot;
         this.origin = origin;
         this.destination = destination;
         this.gateCode = gateCode;
         this.scheduledDeparture = scheduledDeparture;
         this.scheduledArrival = scheduledArrival;
-        this.aircraftId = aircraftId;
+        this.aircraft = aircraft;
         this.status = FlightStatus.SCHEDULED;
+        cabinCrew.stream()
+                .filter(Objects::nonNull)
+                .forEach(this.cabinCrew::add);
     }
 
-    public void depart(Instant at) {
+    public void setPilot(Employee pilot) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        this.pilot = pilot;
+    }
+
+    public void setCoPilot(Employee coPilot) {
+        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        this.coPilot = coPilot;
+    }
+
+    public void depart(Instant at, int passangerCount) {
+        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        if (passangerCount > aircraft.getCapacity())
+            throw new IllegalArgumentException("Passanger count cannot be larger than plane capacity");
+
         this.actualDeparture = Objects.requireNonNull(at);
         this.status = FlightStatus.IN_PROGRESS;
+        this.passangerCount = passangerCount;
     }
 
     public void delay() {
@@ -73,30 +145,14 @@ public class Flight {
         this.status = FlightStatus.CANCELLED;
     }
 
-    public void setOrigin(int airportId) {
+    public void setOrigin(Airport origin) {
         requireStatus(FlightStatus.SCHEDULED);
-//		TODO create Flight->Airport relation in ORM
-        this.origin = new Airport(
-                airportId,
-                "PRG",
-                "Václav Havel Airport Prague",
-                "Prague",
-                "Czech Republic",
-                ZoneId.of("Europe/Prague")
-        );
+        this.origin = origin;
     }
 
-    public void setDestination(int destinationId) {
+    public void setDestination(Airport destination) {
         requireStatus(FlightStatus.SCHEDULED);
-//		TODO create Flight->Airport relation in ORM
-        this.destination = new Airport(
-                destinationId,
-                "JFK",
-                "John F. Kennedy International Airport",
-                "New York",
-                "United States",
-                ZoneId.of("America/New_York")
-        );
+        this.destination = destination;
     }
 
     public void setGateCode(String gateCode) {
@@ -105,43 +161,45 @@ public class Flight {
     }
 
     public ZonedDateTime localActualArrival() {
-        if (actualArrival == null) return null;
+        if (actualArrival == null)
+            return null;
         return actualArrival.atZone(destination.getTimeZoneId());
     }
 
-    public void addEmployee(int crewId) {
-        if (!employeeIds.contains(crewId)) employeeIds.add(crewId);
-    }
-
-    public void removeEmployee(Integer crewId) {
-        employeeIds.remove(crewId);
-    }
-
-    public List<Integer> getEmployeeIds() {
-        return Collections.unmodifiableList(employeeIds);
-    }
-
-    public void reassignAircraft(int newAircraftId) {
+    public void addCabinCrew(Employee employee) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
-        this.aircraftId = newAircraftId;
+        if (!cabinCrew.contains(employee))
+            cabinCrew.add(employee);
     }
 
-    // Mimicking ORM setting the generated entity ID
-    public void setID(int id) {
-        if (this.id != 0) return;
-        this.id = id;
+    public void removeCabinCrew(Employee employee) {
+        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        cabinCrew.remove(employee);
+    }
+
+    public List<Employee> getCabinCrew() {
+        return Collections.unmodifiableList(cabinCrew);
+    }
+
+    public void reassignAircraft(Aircraft aircraft) {
+        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        this.aircraft = aircraft;
     }
 
     private void requireStatus(FlightStatus... allowed) {
-        for (FlightStatus s : allowed) if (this.status == s) return;
+        for (FlightStatus s : allowed)
+            if (this.status == s)
+                return;
         throw new IllegalStateException(
                 "Operation not allowed in status " + status + ". Allowed: " + Arrays.toString(allowed));
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Flight)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Flight))
+            return false;
         return id == ((Flight) o).id;
     }
 

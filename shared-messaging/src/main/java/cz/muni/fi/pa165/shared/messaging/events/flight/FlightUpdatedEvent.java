@@ -1,0 +1,23 @@
+package cz.muni.fi.pa165.shared.messaging.events.flight;
+
+import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
+import cz.muni.fi.pa165.shared.messaging.events.DomainEvent;
+
+import java.time.Instant;
+import java.util.List;
+
+public record FlightUpdatedEvent(
+        int id,
+        int originId,
+        int destinationId,
+        String gateCode,
+        Instant scheduledDeparture,
+        Instant scheduledArrival,
+        int aircraftId,
+        int captainId,
+        int coPilotId,
+        List<Integer> cabinCrewIds,
+        int passengerCount,
+        FlightStatus status
+) implements DomainEvent {
+}

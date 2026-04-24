@@ -2,36 +2,184 @@ package cz.muni.fi.pa165.flightservice.application.service;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightCreateDTO;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
+import cz.muni.fi.pa165.flightservice.application.mapper.FlightEventMapper;
+import cz.muni.fi.pa165.flightservice.application.mapper.FlightMapper;
+import cz.muni.fi.pa165.flightservice.application.messaging.FlightEventPublisher;
+import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
+import cz.muni.fi.pa165.flightservice.domain.model.Airport;
+import cz.muni.fi.pa165.flightservice.domain.model.Employee;
+import cz.muni.fi.pa165.flightservice.domain.model.Flight;
+import cz.muni.fi.pa165.flightservice.domain.repository.AircraftRepository;
+import cz.muni.fi.pa165.flightservice.domain.repository.AirportRepository;
+import cz.muni.fi.pa165.flightservice.domain.repository.EmployeeRepository;
+import cz.muni.fi.pa165.flightservice.domain.repository.FlightRepository;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 
-public interface FlightService {
-    List<FlightDTO> get(SearchFilter filter);
+@Service
+@Transactional
+public class FlightService {
+    private final FlightRepository flightRepository;
+    private final AircraftRepository aircraftRepository;
+    private final AirportRepository airportRepository;
+    private final EmployeeRepository employeeRepository;
+    private final FlightEventPublisher eventPublisher;
 
-    FlightDTO get(int id);
+    public FlightService(
+            FlightRepository flightRepository,
+            AircraftRepository aircraftRepository,
+            AirportRepository airportRepository,
+            EmployeeRepository employeeRepository,
+            FlightEventPublisher eventPublisher) {
+        this.flightRepository = flightRepository;
+        this.aircraftRepository = aircraftRepository;
+        this.airportRepository = airportRepository;
+        this.employeeRepository = employeeRepository;
+        this.eventPublisher = eventPublisher;
+    }
 
-    FlightDTO create(FlightCreateDTO createDto);
+    @Transactional(readOnly = true)
+    public List<FlightDTO> get(SearchFilter filter) {
+        return flightRepository.get(filter).stream()
+                .map(FlightMapper::toDto)
+                .toList();
+    }
 
-    FlightDTO depart(int id);
+    @Transactional(readOnly = true)
+    public Optional<FlightDTO> get(int id) {
+        return flightRepository.get(id).map(FlightMapper::toDto);
+    }
 
-    FlightDTO delay(int id);
+    @Transactional
+    public FlightDTO create(FlightCreateDTO dto) {
+        Airport origin = airportRepository.getByForeignId(dto.getOriginId())
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.getOriginId()));
+        Airport destination = airportRepository.getByForeignId(dto.getDestinationId())
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.getDestinationId()));
+        Aircraft aircraft = aircraftRepository.getByForeignId(dto.getAircraftId())
+                .orElseThrow(() -> new EntityNotFoundException("Aircraft not found: " + dto.getAircraftId()));
+        Employee captain = employeeRepository.getByForeignId(dto.getCaptainId())
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getCaptainId()));
+        Employee coPilot = employeeRepository.getByForeignId(dto.getCoPilotId())
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getCoPilotId()));
+        List<Employee> cabinCrew = dto.getCabinCrewIds().stream()
+                .map(crewId -> employeeRepository.getByForeignId(crewId)
+                        .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + crewId)))
+                .toList();
 
-    FlightDTO complete(int id);
+        dto.setCaptain(captain);
+        dto.setCoPilot(coPilot);
+        dto.setCabinCrew(cabinCrew);
+        dto.setAircraft(aircraft);
+        dto.setOrigin(origin);
+        dto.setDestination(destination);
 
-    FlightDTO cancel(int id);
+        Flight created = flightRepository.create(FlightMapper.fromCreateDto(dto))
+                .orElseThrow(() -> new IllegalStateException("Failed to create flight"));
+        eventPublisher.flightCreated(FlightEventMapper.toCreatedEvent(created));
+        return FlightMapper.toDto(created);
+    }
 
-    FlightDTO addEmployees(int id, List<Integer> employeeIds);
+    @Transactional
+    public Optional<FlightDTO> depart(int id, int passangerCount) {
+        return updateFlight(id, f -> f.depart(ZonedDateTime.now().toInstant(), passangerCount));
+    }
 
-    FlightDTO removeEmployees(int id, List<Integer> employeeIds);
+    @Transactional
+    public Optional<FlightDTO> delay(int id) {
+        return updateFlight(id, Flight::delay);
+    }
 
-    FlightDTO reassignAircraft(int id, int aircraftId);
+    @Transactional
+    public Optional<FlightDTO> complete(int id) {
+        return updateFlight(id, f -> f.complete(ZonedDateTime.now().toInstant()));
+    }
 
-    FlightDTO setOrigin(int id, int airportId);
+    @Transactional
+    public Optional<FlightDTO> cancel(int id) {
+        return updateFlight(id, Flight::cancel);
+    }
 
-    FlightDTO setDestination(int id, int airportId);
+    @Transactional
+    public Optional<FlightDTO> setPilot(int id, int pilotId) {
+        Employee captain = employeeRepository.getByForeignId(pilotId)
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + pilotId));
+        return updateFlight(id, f -> f.setPilot(captain));
+    }
 
-    FlightDTO setGateCode(int id, String gateCode);
+    @Transactional
+    public Optional<FlightDTO> setCoPilot(int id, int coPilotId) {
+        Employee coPilot = employeeRepository.getByForeignId(coPilotId)
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + coPilotId));
+        return updateFlight(id, f -> f.setCoPilot(coPilot));
+    }
 
-    boolean delete(int id);
+    @Transactional
+    public Optional<FlightDTO> addCabinCrew(int id, List<Integer> cabinCrewIds) {
+        List<Employee> crew = resolveEmployees(cabinCrewIds);
+        return updateFlight(id, f -> crew.forEach(f::addCabinCrew));
+    }
+
+    @Transactional
+    public Optional<FlightDTO> removeCabinCrew(int id, List<Integer> cabinCrewIds) {
+        List<Employee> crew = resolveEmployees(cabinCrewIds);
+        return updateFlight(id, f -> crew.forEach(f::removeCabinCrew));
+    }
+
+    @Transactional
+    public Optional<FlightDTO> reassignAircraft(int id, int aircraftId) {
+        Aircraft aircraft = aircraftRepository.getByForeignId(aircraftId)
+                .orElseThrow(() -> new EntityNotFoundException("Aircraft not found: " + aircraftId));
+        return updateFlight(id, f -> f.reassignAircraft(aircraft));
+    }
+
+    @Transactional
+    public Optional<FlightDTO> setOrigin(int id, int airportId) {
+        Airport airport = airportRepository.getByForeignId(airportId)
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + airportId));
+        return updateFlight(id, f -> f.setOrigin(airport));
+    }
+
+    @Transactional
+    public Optional<FlightDTO> setDestination(int id, int airportId) {
+        Airport airport = airportRepository.getByForeignId(airportId)
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + airportId));
+        return updateFlight(id, f -> f.setDestination(airport));
+    }
+
+    @Transactional
+    public Optional<FlightDTO> setGateCode(int id, String gateCode) {
+        return updateFlight(id, f -> f.setGateCode(gateCode));
+    }
+
+    public boolean delete(int id) {
+        return flightRepository.delete(id);
+    }
+
+    private Optional<FlightDTO> updateFlight(int id, Consumer<Flight> action) {
+        return flightRepository.get(id)
+                .map(f -> {
+                    action.accept(f);
+                    return f;
+                })
+                .flatMap(flightRepository::update)
+                .map(f -> {
+                    eventPublisher.flightUpdated(FlightEventMapper.toUpdatedEvent(f));
+                    return FlightMapper.toDto(f);
+                });
+    }
+
+    private List<Employee> resolveEmployees(List<Integer> ids) {
+        return ids.stream()
+                .map(empId -> employeeRepository.getByForeignId(empId)
+                        .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + empId)))
+                .toList();
+    }
 }

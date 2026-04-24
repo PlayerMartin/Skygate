@@ -1,27 +1,26 @@
 package cz.muni.fi.pa165.airportservice.presentation.rest;
 
-import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
+import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
 import cz.muni.fi.pa165.airportservice.application.facade.AirportFacade;
+import cz.muni.fi.pa165.airportservice.presentation.rest.requests.CreateAirportRequest;
+import cz.muni.fi.pa165.airportservice.presentation.rest.requests.RequestMapper;
+import cz.muni.fi.pa165.airportservice.presentation.rest.requests.UpdateAirportRequest;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/airports")
+@Tag(name = "Airports", description = "Airport management operations")
 public class AirportController {
     private final AirportFacade airportFacade;
 
@@ -30,60 +29,82 @@ public class AirportController {
     }
 
     @GetMapping
-    public List<AirportDto> getAll() {
-        return airportFacade.getAll();
+    @Operation(summary = "Get all airports")
+    public ResponseEntity<List<AirportDto>> getAll() {
+        return ResponseEntity.ok(airportFacade.getAll());
     }
 
     @GetMapping("/{id}")
-    public AirportDto getById(@PathVariable int id) {
-        return airportFacade.getById(id);
+    @Operation(summary = "Get an airport by ID")
+    @ApiResponse(responseCode = "200", description = "Airport found")
+    @ApiResponse(responseCode = "404", description = "Airport not found")
+    public ResponseEntity<AirportDto> getById(@PathVariable int id) {
+        return ResponseEntity.ok(airportFacade.getById(id));
     }
 
     @GetMapping("/{id}/local-time")
-    public AirportLocalTimeDto getLocalTime(@PathVariable int id) {
-        return airportFacade.getLocalTime(id);
+    @Operation(summary = "Get local time at an airport")
+    @ApiResponse(responseCode = "200", description = "Local time retrieved")
+    @ApiResponse(responseCode = "404", description = "Airport not found")
+    public ResponseEntity<AirportLocalTimeDto> getLocalTime(@PathVariable int id) {
+        return ResponseEntity.ok(airportFacade.getLocalTime(id));
     }
 
     @GetMapping("/distance")
-    public AirportDistanceDto getDistanceBetween(
+    @Operation(summary = "Get distance between two airports")
+    @ApiResponse(responseCode = "200", description = "Distance calculated")
+    @ApiResponse(responseCode = "404", description = "One or both airports not found")
+    public ResponseEntity<AirportDistanceDto> getDistanceBetween(
             @RequestParam int fromId,
             @RequestParam int toId
     ) {
-        return airportFacade.getDistanceBetween(fromId, toId);
+        return ResponseEntity.ok(airportFacade.getDistanceBetween(fromId, toId));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public AirportDto create(@RequestBody AirportRequest request) {
-        return airportFacade.create(toDto(request));
+    @Operation(summary = "Create a new airport")
+    @ApiResponse(responseCode = "201", description = "Airport created")
+    @ApiResponse(responseCode = "400", description = "Invalid airport data")
+    public ResponseEntity<AirportDto> create(@Valid @RequestBody CreateAirportRequest request) {
+        AirportDto created = airportFacade.create(RequestMapper.toDto(request));
+
+        return ResponseEntity
+                .created(URI.create("/api/airports/" + created.id()))
+                .body(created);
     }
 
     @PutMapping("/{id}")
-    public AirportDto update(@PathVariable int id, @RequestBody AirportRequest request) {
-        return airportFacade.update(id, toDto(request));
+    @Operation(summary = "Update an existing airport")
+    @ApiResponse(responseCode = "200", description = "Airport updated")
+    @ApiResponse(responseCode = "400", description = "Invalid airport data")
+    @ApiResponse(responseCode = "404", description = "Airport not found")
+    public ResponseEntity<AirportDto> update(@PathVariable int id, @Valid @RequestBody UpdateAirportRequest request) {
+        return ResponseEntity.ok(airportFacade.update(id, RequestMapper.toDto(request)));
+    }
+
+    @PatchMapping("/{id}/waiting-passengers/add")
+    @Operation(summary = "Add waiting passengers to an airport")
+    @ApiResponse(responseCode = "200", description = "Waiting passengers updated")
+    @ApiResponse(responseCode = "400", description = "Invalid passenger count")
+    @ApiResponse(responseCode = "404", description = "Airport not found")
+    public ResponseEntity<AirportDto> addWaitingPassengers(@PathVariable int id, @RequestParam int n) {
+        return ResponseEntity.ok(airportFacade.addWaitingPassengers(id, n));
+    }
+
+    @PatchMapping("/{id}/waiting-passengers/reset")
+    @Operation(summary = "Reset waiting passengers at an airport")
+    @ApiResponse(responseCode = "200", description = "Waiting passengers reset")
+    @ApiResponse(responseCode = "404", description = "Airport not found")
+    public ResponseEntity<AirportDto> resetWaitingPassengers(@PathVariable int id) {
+        return ResponseEntity.ok(airportFacade.resetWaitingPassengers(id));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete an airport")
+    @ApiResponse(responseCode = "204", description = "Airport deleted")
+    @ApiResponse(responseCode = "404", description = "Airport not found")
     public void delete(@PathVariable int id) {
         airportFacade.delete(id);
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handleIllegalArgument(IllegalArgumentException exception) {
-        return Map.of("error", exception.getMessage());
-    }
-
-    private AirportDto toDto(AirportRequest request) {
-        return new AirportDto(
-                request.id(),
-                request.country(),
-                request.city(),
-                request.airportCode(),
-                request.timeZone(),
-                request.xCoordinate(),
-                request.yCoordinate()
-        );
     }
 }

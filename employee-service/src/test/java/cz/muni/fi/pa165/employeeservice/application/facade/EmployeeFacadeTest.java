@@ -1,15 +1,26 @@
 package cz.muni.fi.pa165.employeeservice.application.facade;
 
-import cz.muni.fi.pa165.employeeservice.application.dto.*;
+import cz.muni.fi.pa165.employeeservice.application.dto.AvailabilityCheckDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.CrewRequirementsDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeUserInputDto;
+import cz.muni.fi.pa165.employeeservice.application.dto.TimeSlotReservationDto;
+import cz.muni.fi.pa165.employeeservice.application.mapper.TimeSlotReservationMapper;
+import cz.muni.fi.pa165.employeeservice.application.service.CrewPlanningService;
 import cz.muni.fi.pa165.employeeservice.application.service.EmployeeService;
-import cz.muni.fi.pa165.employeeservice.application.service.PlanningService;
+import cz.muni.fi.pa165.employeeservice.application.service.ReservationService;
+import cz.muni.fi.pa165.employeeservice.application.service.model.AvailabilityCheck;
 import cz.muni.fi.pa165.employeeservice.application.service.model.Crew;
+import cz.muni.fi.pa165.employeeservice.application.service.model.CrewRequirements;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
-import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlot;
+import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
-import cz.muni.fi.pa165.employeeservice.domain.model.enums.Role;
+import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,25 +41,30 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class EmployeeFacadeTest {
 
-    private final TimeSlot defaultSlot = new TimeSlot(
+    private final Reason defaultReason = Reason.SICK_LEAVE;
+    private final TimeSlotReservation defaultSlot = new TimeSlotReservation(
             LocalDateTime.of(2023, 10, 10, 10, 0),
-            LocalDateTime.of(2023, 10, 10, 12, 0)
+            LocalDateTime.of(2023, 10, 10, 12, 0),
+            defaultReason
     );
-    private final TimeSlotDto defaultSlotDto = new TimeSlotDto(
+    private final TimeSlotReservationDto defaultSlotDto = new TimeSlotReservationDto(
             LocalDateTime.of(2023, 10, 10, 10, 0),
-            LocalDateTime.of(2023, 10, 10, 12, 0)
+            LocalDateTime.of(2023, 10, 10, 12, 0),
+            defaultReason
     );
+    @Mock
+    ReservationService reservationService;
     @Mock
     private EmployeeService employeeService;
     @Mock
-    private PlanningService planningService;
+    private CrewPlanningService crewPlanningService;
     @InjectMocks
     private EmployeeFacade employeeFacade;
     private Employee defaultEmployee;
 
     @BeforeEach
     void setUp() {
-        defaultEmployee = new Employee(1, "John", "Doe", Status.ACTIVE, Role.CAPTAIN);
+        defaultEmployee = new Employee(1, "John", "Doe", Status.ACTIVE, Role.PILOT);
         defaultEmployee.addQualification(Qualification.SAFETY_TRAINING);
         defaultEmployee.addLanguage(Language.ENGLISH);
     }
@@ -60,7 +76,7 @@ class EmployeeFacadeTest {
         List<EmployeeSummaryDto> result = employeeFacade.getAllEmployees();
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).firstName()).isEqualTo("John");
+        assertThat(result.getFirst().firstName()).isEqualTo("John");
     }
 
     @Test
@@ -76,7 +92,7 @@ class EmployeeFacadeTest {
     @Test
     void createEmployee_validInput_returnsDetailDto() {
         EmployeeUserInputDto inputDto = new EmployeeUserInputDto(
-                "John", "Doe", Role.CAPTAIN, Status.ACTIVE,
+                "John", "Doe", Role.PILOT, Status.ACTIVE,
                 Set.of(Qualification.SAFETY_TRAINING), Set.of(Language.ENGLISH)
         );
 
@@ -92,7 +108,7 @@ class EmployeeFacadeTest {
     @Test
     void updateEmployee_validInput_returnsDetailDto() {
         EmployeeUserInputDto inputDto = new EmployeeUserInputDto(
-                "John", "Doe", Role.CAPTAIN, Status.ACTIVE,
+                "John", "Doe", Role.PILOT, Status.ACTIVE,
                 Set.of(Qualification.SAFETY_TRAINING), Set.of(Language.ENGLISH)
         );
 
@@ -113,55 +129,66 @@ class EmployeeFacadeTest {
 
     @Test
     void addUnavailabilitySlot_validSlot_returnsDetailDto() {
-        defaultEmployee.addUnavailabilitySlot(defaultSlot);
+        defaultEmployee.addTimeSlotReservation(defaultSlot);
 
-        when(employeeService.addUnavailabilitySlot(eq(1), any(TimeSlot.class))).thenReturn(defaultEmployee);
+        when(reservationService.addTimeReservation(eq(1), any(TimeSlotReservation.class))).thenReturn(defaultEmployee);
 
-        EmployeeDetailDto result = employeeFacade.addUnavailabilitySlot(1, defaultSlotDto);
+        EmployeeDetailDto result = employeeFacade.addTimeReservation(1, defaultSlotDto);
 
-        assertThat(result.unavailabilitySlots()).hasSize(1);
-        verify(employeeService).addUnavailabilitySlot(eq(1), any(TimeSlot.class));
+        assertThat(result.timeSlotReservationDtos()).hasSize(1);
+        verify(reservationService).addTimeReservation(eq(1), any(TimeSlotReservation.class));
     }
 
     @Test
-    void findEligibleCrew_validRequirements_delegatesToPlanningService() {
+    void findEligibleCrewMembers_validRequirements_delegatesToPlanningService() {
         CrewRequirementsDto reqDto = new CrewRequirementsDto(
-                LocalDateTime.of(2023, 10, 10, 10, 0),
-                LocalDateTime.of(2023, 10, 10, 12, 0),
-                Set.of(Qualification.SAFETY_TRAINING),
+                new TimeSlotReservationDto(
+                        LocalDateTime.of(2023, 10, 10, 10, 0),
+                        LocalDateTime.of(2023, 10, 10, 12, 0),
+                        Reason.TRAINING
+                ),
                 Set.of(Qualification.SAFETY_TRAINING),
                 Set.of(Qualification.SAFETY_TRAINING),
                 Set.of(Language.ENGLISH)
         );
 
-        Crew crew = new Crew(List.of(defaultEmployee), List.of(), List.of(),
-                reqDto.captainQualifications(), reqDto.copilotQualifications(),
-                reqDto.flightAttendantQualifications(), reqDto.crewLanguages()
+        CrewRequirements mappedRequirements = new CrewRequirements(
+                TimeSlotReservationMapper.fromReservationDto(reqDto.timeSlotReservationDto()),
+                reqDto.pilotQualifications(),
+                reqDto.flightAttendantQualifications(),
+                reqDto.crewLanguages()
         );
 
-        when(planningService.findEligibleCrew(
-                reqDto.from(), reqDto.to(),
-                reqDto.captainQualifications(), reqDto.copilotQualifications(),
-                reqDto.flightAttendantQualifications(), reqDto.crewLanguages()
-        )).thenReturn(crew);
+        Crew crew = new Crew(List.of(defaultEmployee), List.of());
 
-        CrewDto result = employeeFacade.findEligibleCrew(reqDto);
+        when(crewPlanningService.findEligibleCrewMembers(any(CrewRequirements.class))).thenReturn(crew);
+
+        CrewDto result = employeeFacade.findEligibleCrewMembers(reqDto);
 
         assertThat(result).isNotNull();
-        verify(planningService).findEligibleCrew(
-                reqDto.from(), reqDto.to(),
-                reqDto.captainQualifications(), reqDto.copilotQualifications(),
-                reqDto.flightAttendantQualifications(), reqDto.crewLanguages()
-        );
+        verify(crewPlanningService).findEligibleCrewMembers(mappedRequirements);
     }
 
     @Test
     void checkAvailability_validInput_returnsAvailabilityCheckDto() {
-        when(planningService.isAvailableInInterval(1, defaultSlotDto.from(), defaultSlotDto.to())).thenReturn(true);
+        AvailabilityCheck availabilityCheck = new AvailabilityCheck(true, null);
+        when(employeeService.checkEmployeeAvailability(1, defaultSlot)).thenReturn(availabilityCheck);
 
         AvailabilityCheckDto result = employeeFacade.checkAvailability(1, defaultSlotDto);
 
         assertThat(result.available()).isTrue();
-        verify(planningService).isAvailableInInterval(1, defaultSlotDto.from(), defaultSlotDto.to());
+        verify(employeeService).checkEmployeeAvailability(1, defaultSlot);
     }
+
+    @Test
+    void checkAvailability_violationIsMappedToDto() {
+        AvailabilityCheck availabilityCheck = new AvailabilityCheck(false, "Employee is terminated");
+        when(employeeService.checkEmployeeAvailability(1, defaultSlot)).thenReturn(availabilityCheck);
+
+        AvailabilityCheckDto result = employeeFacade.checkAvailability(1, defaultSlotDto);
+
+        assertThat(result.available()).isFalse();
+        assertThat(result.violationReason()).isEqualTo("Employee is terminated");
+    }
+
 }

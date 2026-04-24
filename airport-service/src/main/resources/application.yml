@@ -1,6 +1,22 @@
 spring:
   application:
     name: airport-service
+  artemis:
+    mode: native
+    broker-url: ${SPRING_ARTEMIS_BROKER_URL:tcp://localhost:61616}
+    user: ${SPRING_ARTEMIS_USER:airport}
+    password: ${SPRING_ARTEMIS_PASSWORD:airport}
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/airport_service}
+    username: ${SPRING_DATASOURCE_USERNAME:airport}
+    password: ${SPRING_DATASOURCE_PASSWORD:airport}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
 
 server:
   port: 8081

@@ -1,7 +1,8 @@
 package cz.muni.fi.pa165.flightservice.unitTests;
 
+import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
-import cz.muni.fi.pa165.flightservice.domain.utils.FlightStatus;
+import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -29,9 +30,10 @@ class FlightTest {
                         "A10",
                         FlightTestData.SCHEDULED_ARRIVAL,
                         FlightTestData.SCHEDULED_DEPARTURE,
-                        100
-                )
-        );
+                        FlightTestData.aircraft(100),
+                        FlightTestData.captain(101),
+                        FlightTestData.coPilot(102),
+                        List.of(FlightTestData.flightAttendant(103))));
 
         assertEquals("Arrival must be after departure", ex.getMessage());
     }
@@ -41,7 +43,7 @@ class FlightTest {
         Flight flight = FlightTestData.scheduledFlight();
         Instant departure = Instant.parse("2026-03-27T10:30:00Z");
 
-        flight.depart(departure);
+        flight.depart(departure, 0);
 
         assertEquals(FlightStatus.IN_PROGRESS, flight.getStatus());
         assertEquals(departure, flight.getActualDeparture());
@@ -50,7 +52,7 @@ class FlightTest {
     @Test
     void delay_inProgressFlight_throwsIllegalStateException() {
         Flight flight = FlightTestData.scheduledFlight();
-        flight.depart(Instant.parse("2026-03-27T10:20:00Z"));
+        flight.depart(Instant.parse("2026-03-27T10:20:00Z"), 0);
 
         assertThrows(IllegalStateException.class, flight::delay);
     }
@@ -68,19 +70,21 @@ class FlightTest {
     @Test
     void reassignAircraft_inProgressFlight_throwsIllegalStateException() {
         Flight flight = FlightTestData.scheduledFlight();
-        flight.depart(Instant.parse("2026-03-27T10:20:00Z"));
+        flight.depart(Instant.parse("2026-03-27T10:20:00Z"), 0);
 
-        assertThrows(IllegalStateException.class, () -> flight.reassignAircraft(777));
+        assertThrows(IllegalStateException.class, () -> flight.reassignAircraft(FlightTestData.aircraft(777)));
     }
 
     @Test
-    void addEmployee_duplicateCrewId_keepsOnlySingleEntry() {
+    void addCabinCrew_duplicateCrewMember_keepsOnlySingleEntry() {
         Flight flight = FlightTestData.scheduledFlight();
+        Employee emp9 = FlightTestData.flightAttendant(9);
 
-        flight.addEmployee(9);
-        flight.addEmployee(9);
+        flight.addCabinCrew(emp9);
+        flight.addCabinCrew(emp9);
 
-        assertEquals(List.of(9), flight.getEmployeeIds());
+        assertEquals(3, flight.getCabinCrew().size());
+        assertEquals(9, flight.getCabinCrew().get(2).getForeignId());
     }
 
     @Test
@@ -89,7 +93,7 @@ class FlightTest {
         Instant departure = Instant.parse("2026-03-27T10:20:00Z");
         Instant arrival = Instant.parse("2026-03-27T12:50:00Z");
 
-        flight.depart(departure);
+        flight.depart(departure, 0);
         flight.complete(arrival);
 
         ZonedDateTime expected = arrival.atZone(ZoneId.of("America/New_York"));
@@ -97,12 +101,12 @@ class FlightTest {
     }
 
     @Test
-    void setOrigin_scheduledFlight_changesOriginId() {
+    void setOrigin_scheduledFlight_changesOrigin() {
         Flight flight = FlightTestData.scheduledFlight();
 
-        flight.setOrigin(99);
+        flight.setOrigin(FlightTestData.prague(99));
 
-        assertEquals(99, flight.getOrigin().getId());
+        assertEquals(99, flight.getOrigin().getForeignId());
     }
 
     @Test

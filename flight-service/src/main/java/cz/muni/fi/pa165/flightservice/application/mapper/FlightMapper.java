@@ -2,64 +2,53 @@ package cz.muni.fi.pa165.flightservice.application.mapper;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightCreateDTO;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
-import cz.muni.fi.pa165.flightservice.domain.model.Airport;
+import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
-
-import java.time.ZoneId;
-import java.util.ArrayList;
 
 public class FlightMapper {
 
     public static FlightDTO toDto(Flight flight) {
-        if (flight == null) {
+        if (flight == null)
             return null;
-        }
 
         return new FlightDTO(
                 flight.getId(),
-                flight.getOrigin().getId(),
+                flight.getPilot().getForeignId(),
+                flight.getCoPilot().getForeignId(),
+                flight.getOrigin().getForeignId(),
+                flight.getDestination().getForeignId(),
+                flight.getAircraft().getForeignId(),
+                flight.getCabinCrew().stream().map(Employee::getForeignId).toList(),
                 flight.getOrigin().getCode(),
-                flight.getDestination().getId(),
                 flight.getDestination().getCode(),
                 flight.getGateCode(),
                 flight.getScheduledDeparture(),
                 flight.getScheduledArrival(),
-                new ArrayList<>(flight.getEmployeeIds()),
                 flight.getActualDeparture(),
                 flight.getActualArrival(),
-                flight.localActualArrival(),
-                flight.getStatus(),
-                flight.getAircraftId()
+                flight.getActualDeparture() != null
+                        ? flight.getActualDeparture().atZone(flight.getOrigin().getTimeZoneId())
+                        : null,
+                flight.getActualArrival() != null
+                        ? flight.getActualArrival().atZone(flight.getDestination().getTimeZoneId())
+                        : null,
+                flight.getStatus()
         );
     }
 
     public static Flight fromCreateDto(FlightCreateDTO createDto) {
-        if (createDto == null) {
+        if (createDto == null)
             return null;
-        }
 
-//		TODO create Flight->Airport relation in ORM
         return new Flight(
-                new Airport(
-                        createDto.getOriginId(),
-                        "PRG",
-                        "Václav Havel Airport Prague",
-                        "Prague",
-                        "Czech Republic",
-                        ZoneId.of("Europe/Prague")
-                ),
-                new Airport(
-                        createDto.getDestinationId(),
-                        "JFK",
-                        "John F. Kennedy International Airport",
-                        "New York",
-                        "United States",
-                        ZoneId.of("America/New_York")
-                ),
+                createDto.getOrigin(),
+                createDto.getDestination(),
                 createDto.getGateCode(),
                 createDto.getScheduledDeparture(),
                 createDto.getScheduledArrival(),
-                createDto.getAircraftId()
-        );
+                createDto.getAircraft(),
+                createDto.getCaptain(),
+                createDto.getCoPilot(),
+                createDto.getCabinCrew());
     }
 }
