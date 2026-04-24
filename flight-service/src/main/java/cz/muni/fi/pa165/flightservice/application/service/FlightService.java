@@ -108,10 +108,10 @@ public class FlightService {
     }
 
     @Transactional
-    public Optional<FlightDTO> setCaptain(int id, int captainId) {
-        Employee captain = employeeRepository.getByForeignId(captainId)
-                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + captainId));
-        return updateFlight(id, f -> f.setCaptain(captain));
+    public Optional<FlightDTO> setPilot(int id, int pilotId) {
+        Employee captain = employeeRepository.getByForeignId(pilotId)
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + pilotId));
+        return updateFlight(id, f -> f.setPilot(captain));
     }
 
     @Transactional

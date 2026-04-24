@@ -64,7 +64,7 @@ public class FlightEventMapper {
                 flight.getScheduledDeparture(),
                 flight.getScheduledArrival(),
                 flight.getAircraft().getForeignId(),
-                flight.getCaptain().getForeignId(),
+                flight.getPilot().getForeignId(),
                 flight.getCoPilot().getForeignId(),
                 flight.getCabinCrew().stream().map(Employee::getForeignId).toList());
     }
@@ -82,7 +82,7 @@ public class FlightEventMapper {
                 flight.getScheduledDeparture(),
                 flight.getScheduledArrival(),
                 flight.getAircraft().getForeignId(),
-                flight.getCaptain().getForeignId(),
+                flight.getPilot().getForeignId(),
                 flight.getCoPilot().getForeignId(),
                 flight.getCabinCrew().stream().map(Employee::getForeignId).toList(),
                 flight.getPassangerCount(),

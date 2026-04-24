@@ -130,7 +130,7 @@ class FlightJpaRepositoryTest {
 
         assertThat(result).isPresent();
         Flight f = result.get();
-        assertThat(f.getCaptain().getLastName()).isEqualTo("Doe");
+        assertThat(f.getPilot().getLastName()).isEqualTo("Doe");
         assertThat(f.getCabinCrew()).hasSize(1);
     }
 

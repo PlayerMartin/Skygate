@@ -16,7 +16,7 @@ import java.util.Optional;
 public interface FlightJpaRepository extends JpaRepository<Flight, Integer> {
 
     @Query("SELECT f FROM Flight f " +
-            "LEFT JOIN FETCH f.captain " +
+            "LEFT JOIN FETCH f.pilot " +
             "LEFT JOIN FETCH f.coPilot " +
             "LEFT JOIN FETCH f.origin " +
             "LEFT JOIN FETCH f.destination " +
@@ -36,7 +36,7 @@ public interface FlightJpaRepository extends JpaRepository<Flight, Integer> {
             @Param("arrivalTime") Instant arrivalTime);
 
     @Query("SELECT f FROM Flight f " +
-            "LEFT JOIN FETCH f.captain " +
+            "LEFT JOIN FETCH f.pilot " +
             "LEFT JOIN FETCH f.coPilot " +
             "LEFT JOIN FETCH f.origin " +
             "LEFT JOIN FETCH f.destination " +
@@ -45,7 +45,7 @@ public interface FlightJpaRepository extends JpaRepository<Flight, Integer> {
     List<Flight> findAllWithAssociations();
 
     @Query("SELECT f FROM Flight f " +
-            "LEFT JOIN FETCH f.captain " +
+            "LEFT JOIN FETCH f.pilot " +
             "LEFT JOIN FETCH f.coPilot " +
             "LEFT JOIN FETCH f.origin " +
             "LEFT JOIN FETCH f.destination " +
@@ -63,8 +63,7 @@ public interface FlightJpaRepository extends JpaRepository<Flight, Integer> {
                 filter.getOriginAirportID(),
                 filter.getDestinationAirportID(),
                 filter.getDepartureTime(),
-                filter.getArrivalTime()
-        );
+                filter.getArrivalTime());
     }
 
     default Optional<Flight> get(int id) {

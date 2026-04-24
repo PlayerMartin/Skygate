@@ -28,8 +28,8 @@ public class Flight {
     private int id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "captain_id", nullable = false)
-    private Employee captain;
+    @JoinColumn(name = "pilot_id", nullable = false)
+    private Employee pilot;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "co_pilot_id", nullable = false)
@@ -76,13 +76,13 @@ public class Flight {
             Instant scheduledDeparture,
             Instant scheduledArrival,
             Aircraft aircraft,
-            Employee captain,
+            Employee pilot,
             Employee coPilot,
             List<Employee> cabinCrew) {
         Objects.requireNonNull(origin, "Origin airport is required");
         Objects.requireNonNull(destination, "Destination airport is required");
         Objects.requireNonNull(aircraft, "Aircraft is required");
-        Objects.requireNonNull(captain, "Captain is required");
+        Objects.requireNonNull(pilot, "Captain is required");
         Objects.requireNonNull(coPilot, "Co-pilot is required");
         Objects.requireNonNull(gateCode, "Gate code is required");
         Objects.requireNonNull(scheduledDeparture, "Scheduled departure is required");
@@ -95,7 +95,7 @@ public class Flight {
 
         this.id = 0;
         this.passangerCount = 0;
-        this.captain = captain;
+        this.pilot = pilot;
         this.coPilot = coPilot;
         this.origin = origin;
         this.destination = destination;
@@ -109,9 +109,9 @@ public class Flight {
                 .forEach(this.cabinCrew::add);
     }
 
-    public void setCaptain(Employee captain) {
+    public void setPilot(Employee pilot) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
-        this.captain = captain;
+        this.pilot = pilot;
     }
 
     public void setCoPilot(Employee coPilot) {
@@ -123,7 +123,7 @@ public class Flight {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
         if (passangerCount > aircraft.getCapacity())
             throw new IllegalArgumentException("Passanger count cannot be larger than plane capacity");
-    
+
         this.actualDeparture = Objects.requireNonNull(at);
         this.status = FlightStatus.IN_PROGRESS;
         this.passangerCount = passangerCount;
