@@ -2,11 +2,11 @@ package cz.muni.fi.pa165.airportservice.application.service;
 
 import cz.muni.fi.pa165.airportservice.application.dto.*;
 import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
+import cz.muni.fi.pa165.airportservice.application.mapper.AirportEventMapper;
 import cz.muni.fi.pa165.airportservice.application.mapper.AirportMapper;
 import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublisher;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
-import cz.muni.fi.pa165.shared.messaging.events.airport.AirportCreatedEvent;
 import org.springframework.stereotype.Service;
 
 import java.time.ZonedDateTime;
@@ -24,17 +24,7 @@ public class AirportService {
 
     public AirportDto create(CreateAirportDto airportDto) {
         var airport = airportRepository.create(AirportMapper.toDomain(airportDto));
-        publisher.publishAirportCreatedEvent(
-                new AirportCreatedEvent(
-                        airport.getId(),
-                        airport.getAirportCode(),
-                        airport.getCity(),
-                        airport.getCountry(),
-                        airport.getTimeZone(),
-                        airport.getXCoordinate(),
-                        airport.getYCoordinate()
-                )
-        );
+        publisher.publishAirportCreatedEvent(AirportEventMapper.toCreatedEvent(airport));
         return AirportMapper.toDto(airport);
     }
 
@@ -42,7 +32,9 @@ public class AirportService {
         Airport existingAirport = getAirportByIdOrThrow(id);
         Airport airportToUpdate = AirportMapper.toDomain(airportDto);
         airportToUpdate.setWaitingPassengerCount(existingAirport.getWaitingPassengerCount());
-        return AirportMapper.toDto(airportRepository.update(id, airportToUpdate));
+        Airport updatedAirport = airportRepository.update(id, airportToUpdate);
+        publisher.publishAirportUpdatedEvent(AirportEventMapper.toUpdatedEvent(updatedAirport));
+        return AirportMapper.toDto(updatedAirport);
     }
 
     public void delete(int id) {
@@ -87,6 +79,13 @@ public class AirportService {
     public AirportDto addWaitingPassengers(int id, int n) {
         Airport airport = getAirportByIdOrThrow(id);
         airport.setWaitingPassengerCount(airport.getWaitingPassengerCount() + n);
+
+        return AirportMapper.toDto(airportRepository.update(id, airport));
+    }
+
+    public AirportDto removeWaitingPassengers(int id, int n) {
+        Airport airport = getAirportByIdOrThrow(id);
+        airport.setWaitingPassengerCount(Math.max(0, airport.getWaitingPassengerCount() - n));
 
         return AirportMapper.toDto(airportRepository.update(id, airport));
     }
