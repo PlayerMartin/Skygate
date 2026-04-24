@@ -151,8 +151,8 @@ public class FlightController {
     }
 
     @PatchMapping("/{id}/copilot")
-    @Operation(summary = "Assign a first officer (co-pilot) to a flight")
-    @ApiResponse(responseCode = "200", description = "First officer assigned")
+    @Operation(summary = "Assign a co-pilot to a flight")
+    @ApiResponse(responseCode = "200", description = "Co-Pilot assigned")
     @ApiResponse(responseCode = "404", description = "Flight not found")
     @ApiResponse(responseCode = "409", description = "Flight is not in SCHEDULED or DELAYED status")
     public ResponseEntity<FlightDTO> setCoPilot(@PathVariable int id, @RequestParam int coPilotId) {
