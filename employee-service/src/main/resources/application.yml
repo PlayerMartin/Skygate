@@ -2,5 +2,18 @@ spring:
   application:
     name: employee-service
 
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/employee_service}
+    username: ${SPRING_DATASOURCE_USERNAME:employee}
+    password: ${SPRING_DATASOURCE_PASSWORD:employee}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
 server:
   port: 8082
