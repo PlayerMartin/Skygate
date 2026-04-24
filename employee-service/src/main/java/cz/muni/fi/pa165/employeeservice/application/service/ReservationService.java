@@ -8,6 +8,7 @@ import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -20,6 +21,7 @@ import java.util.Optional;
  * @author Vladimir Borek
  */
 @Service
+@Transactional()
 public class ReservationService {
     private static final Duration MANDATORY_REST_DURATION = Duration.ofHours(12);
     private final EmployeeRepository employeeRepository;
@@ -55,7 +57,7 @@ public class ReservationService {
             return Optional.of("Employee is terminated");
         }
 
-        if (!employee.isTimeSlotFree(newReservation)) {
+        if (employee.isTimeSlotReserved(newReservation)) {
             return Optional.of("This time slot is already reserved for this employee");
         }
 

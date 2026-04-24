@@ -10,6 +10,7 @@ import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.shared.enums.employee.Role;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
@@ -24,6 +25,7 @@ import static cz.muni.fi.pa165.employeeservice.application.service.ReservationSe
  * @author Vladimir Borek
  */
 @Service
+@Transactional(readOnly = true)
 public class CrewPlanningService {
     private final EmployeeRepository employeeRepository;
 
