@@ -43,13 +43,13 @@ public class FlightDataInitializer {
             Aircraft b737 = aircraftJpaRepository.save(new Aircraft(0, "OK-DEF", "Boeing 737", 160));
 
             Employee captain1 = employeeJpaRepository
-                    .save(new Employee(0, "John", "Doe", Role.CAPTAIN));
+                    .save(new Employee(0, "John", "Doe", Role.PILOT));
             Employee captain2 = employeeJpaRepository
-                    .save(new Employee(0, "Jane", "Smith", Role.CAPTAIN));
+                    .save(new Employee(0, "Jane", "Smith", Role.PILOT));
             Employee coPilot1 = employeeJpaRepository
-                    .save(new Employee(0, "Robert", "Brown", Role.COPILOT));
+                    .save(new Employee(0, "Robert", "Brown", Role.PILOT));
             Employee coPilot2 = employeeJpaRepository
-                    .save(new Employee(0, "Alice", "White", Role.COPILOT));
+                    .save(new Employee(0, "Alice", "White", Role.PILOT));
             Employee crew1 = employeeJpaRepository
                     .save(new Employee(0, "Charlie", "Green", Role.FLIGHT_ATTENDANT));
             Employee crew2 = employeeJpaRepository
