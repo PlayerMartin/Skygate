@@ -35,10 +35,10 @@ public class Aircraft {
     @Column(name = "speed", nullable = false)
     private int speed;
 
-    @Column(name = "range", nullable = false)
-    private int range;
+    @Column(name = "rangeKm", nullable = false)
+    private int rangeKm;
 
-    public Aircraft(int foreignId, String registrationNumber, String modelName, int capacity, int speed, int range) {
+    public Aircraft(int foreignId, String registrationNumber, String modelName, int capacity, int speed, int rangeKm) {
         Objects.requireNonNull(registrationNumber, "Registration number is required");
         Objects.requireNonNull(modelName, "Model is required");
         if (capacity <= 0) throw new IllegalArgumentException("Total seats must be positive");
@@ -47,7 +47,7 @@ public class Aircraft {
         this.modelName = modelName;
         this.capacity = capacity;
         this.speed = speed;
-        this.range = range;
+        this.rangeKm = rangeKm;
     }
 
     @Override

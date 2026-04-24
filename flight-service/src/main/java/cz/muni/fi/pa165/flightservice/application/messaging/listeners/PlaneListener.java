@@ -29,7 +29,7 @@ public class PlaneListener {
             aircraft.setModelName(event.modelName());
             aircraft.setSpeed(event.speed());
             aircraft.setCapacity(event.capacity());
-            aircraft.setRange(event.rangeKm());
+            aircraft.setRangeKm(event.rangeKm());
             aircraftRepository.update(aircraft);
         });
     }

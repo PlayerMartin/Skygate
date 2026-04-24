@@ -47,7 +47,7 @@ public class FlightEventMapper {
                 event.modelName(),
                 event.capacity(),
                 event.speed(),
-                event.range()
+                event.rangeKm()
         );
     }
 
