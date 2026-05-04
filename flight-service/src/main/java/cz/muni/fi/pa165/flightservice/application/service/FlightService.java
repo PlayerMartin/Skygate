@@ -59,30 +59,32 @@ public class FlightService {
 
     @Transactional
     public FlightDTO create(FlightCreateDTO dto) {
-        Airport origin = airportRepository.getByForeignId(dto.getOriginId())
-                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.getOriginId()));
-        Airport destination = airportRepository.getByForeignId(dto.getDestinationId())
-                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.getDestinationId()));
-        Aircraft aircraft = aircraftRepository.getByForeignId(dto.getAircraftId())
-                .orElseThrow(() -> new EntityNotFoundException("Aircraft not found: " + dto.getAircraftId()));
-        Employee captain = employeeRepository.getByForeignId(dto.getCaptainId())
-                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getCaptainId()));
-        Employee coPilot = employeeRepository.getByForeignId(dto.getCoPilotId())
-                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.getCoPilotId()));
-        List<Employee> cabinCrew = dto.getCabinCrewIds().stream()
+        Airport origin = airportRepository.getByForeignId(dto.originId())
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.originId()));
+        Airport destination = airportRepository.getByForeignId(dto.destinationId())
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + dto.destinationId()));
+        Aircraft aircraft = aircraftRepository.getByForeignId(dto.aircraftId())
+                .orElseThrow(() -> new EntityNotFoundException("Aircraft not found: " + dto.aircraftId()));
+        Employee captain = employeeRepository.getByForeignId(dto.captainId())
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.captainId()));
+        Employee coPilot = employeeRepository.getByForeignId(dto.coPilotId())
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + dto.coPilotId()));
+        List<Employee> cabinCrew = dto.cabinCrewIds().stream()
                 .map(crewId -> employeeRepository.getByForeignId(crewId)
                         .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + crewId)))
                 .toList();
 
-        dto.setCaptain(captain);
-        dto.setCoPilot(coPilot);
-        dto.setCabinCrew(cabinCrew);
-        dto.setAircraft(aircraft);
-        dto.setOrigin(origin);
-        dto.setDestination(destination);
-
-        Flight created = flightRepository.create(FlightMapper.fromCreateDto(dto))
+        Flight created = flightRepository.create(
+                        Flight.builder()
+                                .origin(origin)
+                                .destination(destination)
+                                .gateCode(dto.gateCode())
+                                .scheduled(dto.scheduledDeparture(), dto.scheduledArrival())
+                                .aircraft(aircraft)
+                                .withCrew(captain, coPilot, cabinCrew)
+                                .build())
                 .orElseThrow(() -> new IllegalStateException("Failed to create flight"));
+
         eventPublisher.flightCreated(FlightEventMapper.toCreatedEvent(created));
         return FlightMapper.toDto(created);
     }

@@ -1,6 +1,5 @@
 package cz.muni.fi.pa165.flightservice.application.mapper;
 
-import cz.muni.fi.pa165.flightservice.application.dto.FlightCreateDTO;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
@@ -34,21 +33,5 @@ public class FlightMapper {
                         : null,
                 flight.getStatus()
         );
-    }
-
-    public static Flight fromCreateDto(FlightCreateDTO createDto) {
-        if (createDto == null)
-            return null;
-
-        return new Flight(
-                createDto.getOrigin(),
-                createDto.getDestination(),
-                createDto.getGateCode(),
-                createDto.getScheduledDeparture(),
-                createDto.getScheduledArrival(),
-                createDto.getAircraft(),
-                createDto.getCaptain(),
-                createDto.getCoPilot(),
-                createDto.getCabinCrew());
     }
 }

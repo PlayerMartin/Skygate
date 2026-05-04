@@ -212,4 +212,67 @@ public class Flight {
     public String toString() {
         return "Flight[" + id + " " + status + "]";
     }
+
+    public static FlightBuilder builder() {
+        return new FlightBuilder();
+    }
+
+    public static class FlightBuilder {
+        private Airport origin;
+        private Airport destination;
+        private String gateCode;
+        private Instant scheduledDeparture;
+        private Instant scheduledArrival;
+        private Aircraft aircraft;
+        private Employee pilot;
+        private Employee coPilot;
+        private List<Employee> cabinCrew;
+
+        public FlightBuilder origin(Airport origin) {
+            this.origin = origin;
+            return this;
+        }
+
+        public FlightBuilder destination(Airport destination) {
+            this.destination = destination;
+            return this;
+        }
+
+        public FlightBuilder gateCode(String gateCode) {
+            this.gateCode = gateCode;
+            return this;
+        }
+
+        public FlightBuilder scheduled(Instant departure, Instant arrival) {
+            this.scheduledDeparture = departure;
+            this.scheduledArrival = arrival;
+            return this;
+        }
+
+        public FlightBuilder aircraft(Aircraft aircraft) {
+            this.aircraft = aircraft;
+            return this;
+        }
+
+        public FlightBuilder withCrew(Employee pilot, Employee coPilot, List<Employee> cabinCrew) {
+            this.pilot = pilot;
+            this.coPilot = coPilot;
+            this.cabinCrew = cabinCrew;
+            return this;
+        }
+
+        public Flight build() {
+            return new Flight(
+                    origin,
+                    destination,
+                    gateCode,
+                    scheduledDeparture,
+                    scheduledArrival,
+                    aircraft,
+                    pilot,
+                    coPilot,
+                    cabinCrew != null ? cabinCrew : Collections.emptyList()
+            );
+        }
+    }
 }
