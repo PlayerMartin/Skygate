@@ -21,8 +21,8 @@ import java.util.List;
 public class FlightController {
     private final FlightFacade flightFacade;
 
-    public FlightController(FlightFacade flightService) {
-        this.flightFacade = flightService;
+    public FlightController(FlightFacade flightFacade) {
+        this.flightFacade = flightFacade;
     }
 
     @GetMapping
