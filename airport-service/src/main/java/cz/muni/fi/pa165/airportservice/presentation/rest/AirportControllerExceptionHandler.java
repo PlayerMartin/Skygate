@@ -2,6 +2,7 @@ package cz.muni.fi.pa165.airportservice.presentation.rest;
 
 import cz.muni.fi.pa165.airportservice.application.exception.AirportCodeAlreadyExistsException;
 import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
+import cz.muni.fi.pa165.airportservice.application.exception.UnknownTimeZoneException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,13 @@ public class AirportControllerExceptionHandler {
 
     @ExceptionHandler(AirportCodeAlreadyExistsException.class)
     public ResponseEntity<Map<String, String>> handleAirportCodeAlreadyExists(AirportCodeAlreadyExistsException exception) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(UnknownTimeZoneException.class)
+    public ResponseEntity<Map<String, String>> handleUnknownTimeZone(UnknownTimeZoneException exception) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", exception.getMessage()));
