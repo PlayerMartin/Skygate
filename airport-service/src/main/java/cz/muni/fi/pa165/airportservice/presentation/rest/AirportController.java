@@ -88,6 +88,10 @@ public class AirportController {
     @ApiResponse(responseCode = "400", description = "Invalid passenger count")
     @ApiResponse(responseCode = "404", description = "Airport not found")
     public ResponseEntity<AirportDto> addWaitingPassengers(@PathVariable int id, @RequestParam int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("Number of waiting passengers to add must not be negative");
+        }
+
         return ResponseEntity.ok(airportFacade.addWaitingPassengers(id, n));
     }
 

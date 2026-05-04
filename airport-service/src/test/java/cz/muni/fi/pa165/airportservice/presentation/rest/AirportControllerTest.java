@@ -22,6 +22,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -170,6 +171,22 @@ class AirportControllerTest {
         AirportDto response = ObjectConverter.convertJsonToObject(responseJson, AirportDto.class);
 
         assertThat(response).isEqualTo(updatedAirport);
+    }
+
+    @Test
+    void addWaitingPassengers_negativeAmount_returnsBadRequest() throws Exception {
+        String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/add", 1)
+                        .param("n", "-1")
+                        .accept(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        Map response = ObjectConverter.convertJsonToObject(responseJson, Map.class);
+
+        assertThat(response.get("error"))
+                .isEqualTo("Number of waiting passengers to add must not be negative");
+        verifyNoInteractions(airportFacade);
     }
 
     @Test

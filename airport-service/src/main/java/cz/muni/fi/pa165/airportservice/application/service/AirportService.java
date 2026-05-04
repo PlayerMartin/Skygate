@@ -77,6 +77,10 @@ public class AirportService {
     }
 
     public AirportDto addWaitingPassengers(int id, int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("Number of waiting passengers to add must not be negative");
+        }
+
         Airport airport = getAirportByIdOrThrow(id);
         airport.setWaitingPassengerCount(airport.getWaitingPassengerCount() + n);
 
