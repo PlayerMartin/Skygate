@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.airportservice.infrastructure.persistence;
 
+import cz.muni.fi.pa165.airportservice.application.exception.AirportCodeAlreadyExistsException;
 import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
@@ -65,7 +66,7 @@ public class JpaAirportRepository implements AirportRepository {
                 : airportJpaRepository.existsByAirportCodeIgnoreCaseAndIdNot(airport.getAirportCode(), currentAirportId);
 
         if (codeInUse) {
-            throw new IllegalArgumentException("Airport with code " + airport.getAirportCode() + " already exists");
+            throw new AirportCodeAlreadyExistsException(airport.getAirportCode());
         }
     }
 }

@@ -8,11 +8,13 @@ import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublish
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZonedDateTime;
 import java.util.List;
 
 @Service
+@Transactional
 public class AirportService {
     private final AirportRepository airportRepository;
     private final AirportEventPublisher publisher;
