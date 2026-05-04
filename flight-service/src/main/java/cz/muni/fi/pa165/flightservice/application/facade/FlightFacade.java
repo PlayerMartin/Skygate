@@ -29,8 +29,8 @@ public class FlightFacade {
         return flightService.create(createDto);
     }
 
-    public Optional<FlightDTO> depart(int id, int passangerCount) {
-        return flightService.depart(id, passangerCount);
+    public Optional<FlightDTO> depart(int id, int passengerCount) {
+        return flightService.depart(id, passengerCount);
     }
 
     public Optional<FlightDTO> delay(int id) {

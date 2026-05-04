@@ -85,7 +85,7 @@ public class FlightEventMapper {
                 flight.getPilot().getForeignId(),
                 flight.getCoPilot().getForeignId(),
                 flight.getCabinCrew().stream().map(Employee::getForeignId).toList(),
-                flight.getPassangerCount(),
+                flight.getPassengerCount(),
                 flight.getStatus()
         );
     }

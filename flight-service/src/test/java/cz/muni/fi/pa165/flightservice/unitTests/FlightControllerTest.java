@@ -83,7 +83,7 @@ class FlightControllerTest {
         when(flightFacade.depart(42, 0)).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/api/flights/42/depart")
-                        .param("passangerCount", "0"))
+                        .param("passengerCount", "0"))
                 .andExpect(status().isNotFound());
     }
 
@@ -103,7 +103,7 @@ class FlightControllerTest {
         when(flightFacade.depart(42, 0)).thenThrow(new IllegalStateException("invalid transition"));
 
         mockMvc.perform(post("/api/flights/42/depart")
-                        .param("passangerCount", "0"))
+                        .param("passengerCount", "0"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$['State-Error']").value("invalid transition"));
     }
