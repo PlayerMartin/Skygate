@@ -133,7 +133,7 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         mockMvc.perform(post("/api/flights/" + id + "/depart")
-                        .param("passangerCount", "0"))
+                        .param("passengerCount", "0"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
     }

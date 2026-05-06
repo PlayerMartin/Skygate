@@ -21,8 +21,8 @@ import java.util.List;
 public class FlightController {
     private final FlightFacade flightFacade;
 
-    public FlightController(FlightFacade flightService) {
-        this.flightFacade = flightService;
+    public FlightController(FlightFacade flightFacade) {
+        this.flightFacade = flightFacade;
     }
 
     @GetMapping
@@ -56,8 +56,8 @@ public class FlightController {
     @ApiResponse(responseCode = "400", description = "Passenger count exceeds aircraft capacity")
     @ApiResponse(responseCode = "404", description = "Flight not found")
     @ApiResponse(responseCode = "409", description = "Flight is not in SCHEDULED or DELAYED status")
-    public ResponseEntity<FlightDTO> depart(@PathVariable int id, @RequestParam int passangerCount) {
-        return flightFacade.depart(id, passangerCount)
+    public ResponseEntity<FlightDTO> depart(@PathVariable int id, @RequestParam int passengerCount) {
+        return flightFacade.depart(id, passengerCount)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
