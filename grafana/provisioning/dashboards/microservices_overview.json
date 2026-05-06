@@ -187,7 +187,7 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(http_server_requests_seconds_count[1m])",
+          "expr": "sum by (job, uri) (rate(http_server_requests_seconds_count{uri=~\"/api/(airports|employees|flights|planes|plane-models)(/.*)?\"}[1m]))",
           "legendFormat": "{{job}} - {{uri}}",
           "refId": "A"
         }
@@ -240,11 +240,40 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(http_server_requests_seconds_sum[1m]) / rate(http_server_requests_seconds_count[1m])",
+          "expr": "sum by (job, uri) (rate(http_server_requests_seconds_sum{uri=~\"/api/(airports|employees|flights|planes|plane-models)(/.*)?\"}[1m])) / sum by (job, uri) (rate(http_server_requests_seconds_count{uri=~\"/api/(airports|employees|flights|planes|plane-models)(/.*)?\"}[1m]))",
           "legendFormat": "{{job}} - {{uri}}",
           "refId": "A"
         }
       ]
+    },
+    {
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 4,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "### Recent Zipkin traces\n\nOpen the latest request traces in Zipkin for each service:\n\n- [Airport service](http://localhost:9411/zipkin/?serviceName=airport-service&spanName=all&lookback=15m&limit=10)\n- [Employee service](http://localhost:9411/zipkin/?serviceName=employee-service&spanName=all&lookback=15m&limit=10)\n- [Flight service](http://localhost:9411/zipkin/?serviceName=flight-service&spanName=all&lookback=15m&limit=10)\n- [Plane service](http://localhost:9411/zipkin/?serviceName=plane-service&spanName=all&lookback=15m&limit=10)\n\nZipkin traces are stored outside Prometheus, so the main dashboard keeps metrics here and uses Zipkin for request-level drill-down.",
+        "mode": "markdown"
+      },
+      "pluginVersion": "11.4.0",
+      "title": "Zipkin Trace Drill-down",
+      "type": "text"
     }
   ],
   "schemaVersion": 38,

@@ -11,7 +11,7 @@ services:
       SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
       SPRING_ARTEMIS_USER: airport
       SPRING_ARTEMIS_PASSWORD: airport
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
     depends_on:
       airport-db:
         condition: service_healthy
@@ -29,7 +29,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://employee-db:5432/employee_service
       SPRING_DATASOURCE_USERNAME: employee
       SPRING_DATASOURCE_PASSWORD: employee
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
     depends_on:
       employee-db:
         condition: service_healthy
@@ -67,7 +67,7 @@ services:
       SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
       SPRING_ARTEMIS_USER: airport
       SPRING_ARTEMIS_PASSWORD: airport
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
     depends_on:
       flight-db:
         condition: service_healthy
@@ -106,7 +106,7 @@ services:
       SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
       SPRING_ARTEMIS_USER: airport
       SPRING_ARTEMIS_PASSWORD: airport
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
     depends_on:
       plane-db:
         condition: service_healthy
