@@ -2,6 +2,8 @@ services:
   airport-service:
     build:
       context: ./airport-service
+    ports:
+      - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://airport-db:5432/airport_service
       SPRING_DATASOURCE_USERNAME: airport
@@ -9,26 +11,30 @@ services:
       SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
       SPRING_ARTEMIS_USER: airport
       SPRING_ARTEMIS_PASSWORD: airport
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
     depends_on:
       airport-db:
         condition: service_healthy
       jms-broker:
         condition: service_healthy
-    ports:
-      - "8081:8081"
+    networks:
+      - app-network
 
   employee-service:
     build:
       context: ./employee-service
+    ports:
+      - "8082:8082"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://employee-db:5432/employee_service
       SPRING_DATASOURCE_USERNAME: employee
       SPRING_DATASOURCE_PASSWORD: employee
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
     depends_on:
       employee-db:
         condition: service_healthy
-    ports:
-      - "8082:8082"
+    networks:
+      - app-network
 
   employee-db:
     image: postgres:17-alpine
@@ -45,11 +51,15 @@ services:
       - "5435:5432"
     volumes:
       - employee-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
 
 
   flight-service:
     build:
       context: ./flight-service
+    ports:
+      - "8083:8083"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://flight-db:5432/flight_service
       SPRING_DATASOURCE_USERNAME: flight
@@ -57,13 +67,14 @@ services:
       SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
       SPRING_ARTEMIS_USER: airport
       SPRING_ARTEMIS_PASSWORD: airport
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
     depends_on:
       flight-db:
         condition: service_healthy
       jms-broker:
         condition: service_healthy
-    ports:
-      - "8083:8083"
+    networks:
+      - app-network
 
   flight-db:
     image: postgres:17-alpine
@@ -80,10 +91,14 @@ services:
       - "5433:5432"
     volumes:
       - flight-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
 
   plane-service:
     build:
       context: ./plane-service
+    ports:
+      - "8084:8084"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://plane-db:5432/plane_service
       SPRING_DATASOURCE_USERNAME: plane
@@ -91,13 +106,14 @@ services:
       SPRING_ARTEMIS_BROKER_URL: tcp://jms-broker:61616
       SPRING_ARTEMIS_USER: airport
       SPRING_ARTEMIS_PASSWORD: airport
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
     depends_on:
       plane-db:
         condition: service_healthy
       jms-broker:
         condition: service_healthy
-    ports:
-      - "8084:8084"
+    networks:
+      - app-network
 
   plane-db:
     image: postgres:17-alpine
@@ -114,6 +130,8 @@ services:
       - "5434:5432"
     volumes:
       - plane-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
 
   airport-db:
     image: postgres:17-alpine
@@ -130,6 +148,8 @@ services:
       - "5432:5432"
     volumes:
       - airport-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
 
   jms-broker:
     image: apache/activemq-artemis:2.44.0-alpine
@@ -142,12 +162,52 @@ services:
       timeout: 5s
       retries: 20
       start_period: 20s
+    networks:
+      - app-network
     ports:
       - "61616:61616"
       - "8161:8161"
+
+  zipkin:
+    image: openzipkin/zipkin:3
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    networks:
+      - app-network
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - app-network
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-storage:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
 
 volumes:
   airport-db-data:
   plane-db-data:
   flight-db-data:
   employee-db-data:
+  grafana-storage:
