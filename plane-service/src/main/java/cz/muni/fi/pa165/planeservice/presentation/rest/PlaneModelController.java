@@ -2,8 +2,10 @@ package cz.muni.fi.pa165.planeservice.presentation.rest;
 
 import cz.muni.fi.pa165.planeservice.application.dto.PlaneModelDto;
 import cz.muni.fi.pa165.planeservice.application.facade.PlaneModelFacade;
+import cz.muni.fi.pa165.planeservice.config.SecurityConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -23,6 +25,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/plane-models")
 @Tag(name = "Plane Models", description = "Plane model management operations")
+@SecurityRequirement(name = SecurityConfig.SECURITY_SCHEME_NAME)
 public class PlaneModelController {
     private final PlaneModelFacade planeModelFacade;
 
