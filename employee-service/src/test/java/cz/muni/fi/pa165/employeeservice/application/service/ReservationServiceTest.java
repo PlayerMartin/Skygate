@@ -115,21 +115,17 @@ class ReservationServiceTest {
     }
 
     @Test
-    void addTimeReservation_shortensMandatoryRestWhenNextReservationDoesNotRequireRest() {
+    void addTimeReservation_continuesMandatoryRestAfterNonWorkReservation() {
         employee.addTimeSlotReservation(new TimeSlotReservation(
                 LocalDateTime.of(2026, 5, 1, 20, 0),
                 LocalDateTime.of(2026, 5, 1, 22, 0),
                 Reason.VACATION
         ));
+
         TimeSlotReservation work = new TimeSlotReservation(
                 LocalDateTime.of(2026, 5, 1, 8, 0),
                 LocalDateTime.of(2026, 5, 1, 16, 0),
                 Reason.WORK
-        );
-        TimeSlotReservation expectedRest = new TimeSlotReservation(
-                LocalDateTime.of(2026, 5, 1, 16, 0),
-                LocalDateTime.of(2026, 5, 1, 20, 0),
-                Reason.REST
         );
 
         when(employeeRepository.getById(1)).thenReturn(Optional.of(employee));
@@ -137,8 +133,20 @@ class ReservationServiceTest {
 
         Employee result = reservationService.addTimeReservation(1, work);
 
-        assertThat(result.getTimeSlotReservations()).contains(expectedRest);
+        assertThat(result.getTimeSlotReservations()).contains(
+                new TimeSlotReservation(
+                        LocalDateTime.of(2026, 5, 1, 16, 0),
+                        LocalDateTime.of(2026, 5, 1, 20, 0),
+                        Reason.REST
+                ),
+                new TimeSlotReservation(
+                        LocalDateTime.of(2026, 5, 1, 22, 0),
+                        LocalDateTime.of(2026, 5, 2, 4, 0),
+                        Reason.REST
+                )
+        );
     }
+
 
     @Test
     void findReservationViolation_terminatedEmployee_returnsMessage() {
@@ -195,4 +203,84 @@ class ReservationServiceTest {
 
         assertThat(result).contains("Employee would not have required mandatory rest after this reservation");
     }
+
+    @Test
+    void addTimeReservation_whenVacationStartsAtWorkEnd_addsRemainingRestAfterVacation() {
+        employee.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2026, 5, 1, 16, 0),
+                LocalDateTime.of(2026, 5, 1, 18, 0),
+                Reason.VACATION
+        ));
+
+        TimeSlotReservation work = new TimeSlotReservation(
+                LocalDateTime.of(2026, 5, 1, 8, 0),
+                LocalDateTime.of(2026, 5, 1, 16, 0),
+                Reason.WORK
+        );
+
+        when(employeeRepository.getById(1)).thenReturn(Optional.of(employee));
+        when(employeeRepository.update(eq(1), any(Employee.class))).thenAnswer(invocation -> invocation.getArgument(1));
+
+        Employee result = reservationService.addTimeReservation(1, work);
+
+        assertThat(result.getTimeSlotReservations()).contains(
+                new TimeSlotReservation(
+                        LocalDateTime.of(2026, 5, 1, 18, 0),
+                        LocalDateTime.of(2026, 5, 2, 4, 0),
+                        Reason.REST
+                )
+        );
+    }
+
+    @Test
+    void findReservationViolation_previousWorkBeforeVacationStillRequiresFullRest() {
+        employee.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2026, 5, 1, 8, 0),
+                LocalDateTime.of(2026, 5, 1, 16, 0),
+                Reason.WORK
+        ));
+        employee.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2026, 5, 1, 16, 0),
+                LocalDateTime.of(2026, 5, 1, 18, 0),
+                Reason.VACATION
+        ));
+
+        Optional<String> result = ReservationService.findReservationViolation(
+                employee,
+                new TimeSlotReservation(
+                        LocalDateTime.of(2026, 5, 1, 20, 0),
+                        LocalDateTime.of(2026, 5, 1, 22, 0),
+                        Reason.WORK
+                )
+        );
+
+        assertThat(result).contains("Employee does not have required mandatory rest before this reservation");
+    }
+
+    @Test
+    void findReservationViolation_nextWorkAfterVacationInsideRestWindowReturnsViolation() {
+        employee.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2026, 5, 1, 18, 0),
+                LocalDateTime.of(2026, 5, 1, 20, 0),
+                Reason.VACATION
+        ));
+        employee.addTimeSlotReservation(new TimeSlotReservation(
+                LocalDateTime.of(2026, 5, 1, 22, 0),
+                LocalDateTime.of(2026, 5, 2, 0, 0),
+                Reason.WORK
+        ));
+
+        Optional<String> result = ReservationService.findReservationViolation(
+                employee,
+                new TimeSlotReservation(
+                        LocalDateTime.of(2026, 5, 1, 8, 0),
+                        LocalDateTime.of(2026, 5, 1, 16, 0),
+                        Reason.WORK
+                )
+        );
+
+        assertThat(result).contains("Employee would not have required mandatory rest after this reservation");
+    }
+
+
 }
