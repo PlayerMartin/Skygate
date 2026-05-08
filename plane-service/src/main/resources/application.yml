@@ -15,8 +15,25 @@ spring:
     user: ${SPRING_ARTEMIS_USER:airport}
     password: ${SPRING_ARTEMIS_PASSWORD:airport}
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://id.muni.cz/oidc/
+          audiences: 7e02a0a9-446a-412d-ad2b-90add47b0fdd
+
 server:
   port: 8084
+
+springdoc:
+  swagger-ui:
+    oauth:
+      client-id: 7e02a0a9-446a-412d-ad2b-90add47b0fdd
+      client-secret: 48a2b2e3-4b2b-471e-b7b7-b81a85b6eeef22f347f2-3fc9-4e16-8698-3e2492701a89
+      scopes:
+        - openid
+        - test_read
+        - test_write
 
 management:
   endpoints:

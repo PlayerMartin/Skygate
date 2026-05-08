@@ -4,8 +4,10 @@ import cz.muni.fi.pa165.planeservice.application.dto.PlaneDto;
 import cz.muni.fi.pa165.planeservice.application.dto.PlaneLandedDto;
 import cz.muni.fi.pa165.planeservice.application.dto.PlaneRangeCheckDto;
 import cz.muni.fi.pa165.planeservice.application.facade.PlaneFacade;
+import cz.muni.fi.pa165.planeservice.config.SecurityConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
@@ -28,6 +30,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/planes")
 @Tag(name = "Planes", description = "Plane management operations")
+@SecurityRequirement(name = SecurityConfig.SECURITY_SCHEME_NAME)
 public class PlaneController {
     private final PlaneFacade planeFacade;
 
