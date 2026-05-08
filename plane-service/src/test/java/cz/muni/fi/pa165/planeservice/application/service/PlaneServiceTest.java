@@ -5,9 +5,7 @@ import cz.muni.fi.pa165.planeservice.domain.exception.PlaneNotFoundException;
 import cz.muni.fi.pa165.planeservice.domain.model.Plane;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneModel;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneStatus;
-import cz.muni.fi.pa165.planeservice.domain.model.PublishedMessage;
 import cz.muni.fi.pa165.planeservice.domain.repository.PlaneRepository;
-import cz.muni.fi.pa165.planeservice.infrastructure.persistence.PublishedMessageJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -40,12 +38,9 @@ class PlaneServiceTest {
     @Mock
     private PlaneEventPublisher eventPublisher;
 
-    @Mock
-    private PublishedMessageJpaRepository messageRepository;
-
     @Test
     void createBuildsPlaneAndDelegatesToRepository() {
-        PlaneService planeService = new PlaneService(planeRepository, eventPublisher, messageRepository);
+        PlaneService planeService = new PlaneService(planeRepository, eventPublisher);
 
         when(planeRepository.create(any(Plane.class))).thenAnswer(inv -> {
             Plane p = inv.getArgument(0);
@@ -67,7 +62,7 @@ class PlaneServiceTest {
 
     @Test
     void updatePreservesExistingStatusAndMaintenanceUntil() {
-        PlaneService planeService = new PlaneService(planeRepository, eventPublisher, messageRepository);
+        PlaneService planeService = new PlaneService(planeRepository, eventPublisher);
         Instant maintenanceUntil = Instant.parse("2030-01-01T10:15:30Z");
         Plane existing = plane(7, PlaneStatus.IN_MAINTENANCE, maintenanceUntil);
         PlaneModel newModel = new PlaneModel(2, "Airbus", "A320", 180, 6100, 830);
@@ -90,24 +85,23 @@ class PlaneServiceTest {
     }
 
     @Test
-    void getAllResolvesExpiredMaintenanceAndPersistsAvailableStatus() {
-        PlaneService planeService = new PlaneService(planeRepository, eventPublisher, messageRepository);
-        Plane expiredMaintenancePlane = plane(4, PlaneStatus.IN_MAINTENANCE, Instant.now().minus(2, ChronoUnit.HOURS));
+    void getAllReturnsAllPlanesFromRepository() {
+        PlaneService planeService = new PlaneService(planeRepository, eventPublisher);
+        Plane plane1 = plane(1, PlaneStatus.AVAILABLE, null);
+        Plane plane2 = plane(2, PlaneStatus.IN_USE, null);
 
-        when(planeRepository.getAll()).thenReturn(List.of(expiredMaintenancePlane));
-        when(planeRepository.update(any(Plane.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(planeRepository.getAll()).thenReturn(List.of(plane1, plane2));
 
         List<Plane> result = planeService.getAll();
 
-        verify(planeRepository).update(any(Plane.class));
-        assertEquals(1, result.size());
-        assertEquals(PlaneStatus.AVAILABLE, result.getFirst().getStatus());
-        assertNull(result.getFirst().getMaintenanceUntil());
+        assertEquals(2, result.size());
+        assertEquals(PlaneStatus.AVAILABLE, result.get(0).getStatus());
+        assertEquals(PlaneStatus.IN_USE, result.get(1).getStatus());
     }
 
     @Test
     void getByIdThrowsWhenPlaneDoesNotExist() {
-        PlaneService planeService = new PlaneService(planeRepository, eventPublisher, messageRepository);
+        PlaneService planeService = new PlaneService(planeRepository, eventPublisher);
 
         when(planeRepository.getById(3)).thenReturn(Optional.empty());
 
@@ -118,7 +112,7 @@ class PlaneServiceTest {
 
     @Test
     void canReachReturnsTrueWhenRangeIsSufficient() {
-        PlaneService planeService = new PlaneService(planeRepository, eventPublisher, messageRepository);
+        PlaneService planeService = new PlaneService(planeRepository, eventPublisher);
         Plane plane = plane(2, PlaneStatus.AVAILABLE, null);
 
         assertTrue(planeService.canReach(plane, 5400));
@@ -127,7 +121,7 @@ class PlaneServiceTest {
 
     @Test
     void takeOffMarksAvailablePlaneAsInUse() {
-        PlaneService planeService = new PlaneService(planeRepository, eventPublisher, messageRepository);
+        PlaneService planeService = new PlaneService(planeRepository, eventPublisher);
         Plane plane = plane(5, PlaneStatus.AVAILABLE, null);
 
         when(planeRepository.getById(5)).thenReturn(Optional.of(plane));
@@ -142,7 +136,7 @@ class PlaneServiceTest {
 
     @Test
     void takeOffRejectsPlaneInMaintenance() {
-        PlaneService planeService = new PlaneService(planeRepository, eventPublisher, messageRepository);
+        PlaneService planeService = new PlaneService(planeRepository, eventPublisher);
         Plane plane = plane(5, PlaneStatus.IN_MAINTENANCE, Instant.now().plus(1, ChronoUnit.HOURS));
 
         when(planeRepository.getById(5)).thenReturn(Optional.of(plane));
@@ -155,7 +149,7 @@ class PlaneServiceTest {
 
     @Test
     void landedRejectsPlaneNotInUse() {
-        PlaneService planeService = new PlaneService(planeRepository, eventPublisher, messageRepository);
+        PlaneService planeService = new PlaneService(planeRepository, eventPublisher);
         Plane available = plane(8, PlaneStatus.AVAILABLE, null);
         Plane crashed = plane(9, PlaneStatus.CRASHED, null);
         Plane inMaintenance = plane(10, PlaneStatus.IN_MAINTENANCE, Instant.now().plus(1, ChronoUnit.HOURS));
