@@ -1,11 +1,8 @@
 image: maven:3.9.11-eclipse-temurin-25
 
-# Tell Maven to store downloaded dependencies inside the project directory
-# instead of the default ~/.m2 — GitLab cache can only save paths within the project
 variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
-# Save the downloaded dependencies between pipeline runs
 cache:
   paths:
     - .m2/repository/
