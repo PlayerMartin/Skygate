@@ -59,19 +59,10 @@ public class SecurityConfig {
         return openApi -> openApi.getComponents()
                 .addSecuritySchemes(SECURITY_SCHEME_NAME,
                         new SecurityScheme()
-                                .type(SecurityScheme.Type.OAUTH2)
-                                .description("Get access token with OAuth 2 Authorization Code Grant")
-                                .flows(new OAuthFlows()
-                                        .authorizationCode(new OAuthFlow()
-                                                .authorizationUrl("https://id.muni.cz/oidc/authorize")
-                                                .tokenUrl("https://id.muni.cz/oidc/token")
-                                                .scopes(new Scopes()
-                                                        .addString("openid", "get user identifier")
-                                                        .addString("test_read", "read planes and plane models")
-                                                        .addString("test_write", "create, update, delete planes and plane models")
-                                                )
-                                        )
-                                )
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")
+                                .description("Paste your Bearer token here")
                 );
     }
 }
