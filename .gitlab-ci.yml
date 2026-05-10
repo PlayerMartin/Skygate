@@ -4,6 +4,7 @@ variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
 cache:
+  key: maven-global
   paths:
     - .m2/repository/
 
@@ -21,7 +22,7 @@ build:
     - shared-fi
   stage: build
   script:
-    - mvn --batch-mode -DskipTests package
+    - mvn -B -DskipTests package -Dmaven.artifact.threads=1
 
 test:
   tags:
