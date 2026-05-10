@@ -17,6 +17,12 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://id.muni.cz/oidc/
+          audiences: ${OAUTH_CLIENT_ID}
 
 server:
   port: 8081

@@ -12,6 +12,7 @@ services:
       SPRING_ARTEMIS_USER: airport
       SPRING_ARTEMIS_PASSWORD: airport
       MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID}
     depends_on:
       airport-db:
         condition: service_healthy
