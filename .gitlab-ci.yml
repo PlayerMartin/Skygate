@@ -1,10 +1,13 @@
 image: maven:3.9.11-eclipse-temurin-25
 
 variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -XX:+TieredCompilation -XX:TieredStopAtLevel=1"
 
 cache:
-  key: "maven-$CI_COMMIT_REF_SLUG"
+  key:
+    files:
+      - pom.xml
+      - '**/pom.xml'
   paths:
     - .m2/repository/
 
@@ -15,18 +18,11 @@ workflow:
 
 stages:
   - build
-  - test
 
 build:
   tags:
     - shared-fi
   stage: build
   script:
-    - mvn -B -DskipTests package -Dmaven.artifact.threads=1
-
-test:
-  tags:
-    - shared-fi
-  stage: test
-  script:
-    - mvn --batch-mode test
+    - mvn -q -B -s .m2/settings.xml clean package test
+    - mvn -q -B -s .m2/settings.xml verify
