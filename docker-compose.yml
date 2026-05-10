@@ -92,7 +92,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - flight-db-data:/var/lib/postgresql/data
+      - flight-db-data:/var/lib/postgresql
     networks:
       - app-network
 
@@ -132,7 +132,7 @@ services:
     ports:
       - "5434:5432"
     volumes:
-      - plane-db-data:/var/lib/postgresql/data
+      - plane-db-data:/var/lib/postgresql
     networks:
       - app-network
 
@@ -150,7 +150,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - airport-db-data:/var/lib/postgresql/data
+      - airport-db-data:/var/lib/postgresql
     networks:
       - app-network
 
