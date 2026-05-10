@@ -5,8 +5,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     oauth:
-      client-id: ${OAUTH_CLIENT_ID}
-      client-secret: ${OAUTH_CLIENT_SECRET}
+      client-id: ${OAUTH_CLIENT_ID:-}
+      client-secret: ${OAUTH_CLIENT_SECRET:-}
       usePkceWithAuthorizationCodeGrant: true
 
 spring:

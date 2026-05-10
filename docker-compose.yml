@@ -31,8 +31,8 @@ services:
       SPRING_DATASOURCE_USERNAME: employee
       SPRING_DATASOURCE_PASSWORD: employee
       MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
-      EMPLOYEE_DATABASE_CLEAR: ${EMPLOYEE_DATABASE_CLEAR:false}
-      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID}
+      EMPLOYEE_DATABASE_CLEAR: ${EMPLOYEE_DATABASE_CLEAR:-false}
+      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID:-}
 
     depends_on:
       employee-db:
@@ -95,7 +95,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - flight-db-data:/var/lib/postgresql/data
+      - flight-db-data:/var/lib/postgresql
     networks:
       - app-network
 
@@ -135,7 +135,7 @@ services:
     ports:
       - "5434:5432"
     volumes:
-      - plane-db-data:/var/lib/postgresql/data
+      - plane-db-data:/var/lib/postgresql
     networks:
       - app-network
 
@@ -153,7 +153,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - airport-db-data:/var/lib/postgresql/data
+      - airport-db-data:/var/lib/postgresql
     networks:
       - app-network
 
