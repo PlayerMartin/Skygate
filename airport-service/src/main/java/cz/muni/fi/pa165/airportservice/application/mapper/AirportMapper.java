@@ -3,8 +3,10 @@ package cz.muni.fi.pa165.airportservice.application.mapper;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.UpdateAirportDto;
+import cz.muni.fi.pa165.airportservice.application.exception.UnknownTimeZoneException;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 
+import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -31,7 +33,7 @@ public final class AirportMapper {
                 airportDto.country(),
                 airportDto.city(),
                 airportDto.airportCode(),
-                ZoneId.of(airportDto.timeZone()),
+                toZoneId(airportDto.timeZone()),
                 airportDto.xCoordinate(),
                 airportDto.yCoordinate()
         );
@@ -43,7 +45,7 @@ public final class AirportMapper {
                 airportDto.country(),
                 airportDto.city(),
                 airportDto.airportCode(),
-                ZoneId.of(airportDto.timeZone()),
+                toZoneId(airportDto.timeZone()),
                 airportDto.xCoordinate(),
                 airportDto.yCoordinate()
         );
@@ -53,5 +55,13 @@ public final class AirportMapper {
         return airports.stream()
                 .map(AirportMapper::toDto)
                 .toList();
+    }
+
+    private static ZoneId toZoneId(String timeZoneId) {
+        try {
+            return ZoneId.of(timeZoneId);
+        } catch (DateTimeException exception) {
+            throw new UnknownTimeZoneException(timeZoneId);
+        }
     }
 }

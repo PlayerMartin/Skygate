@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -189,6 +190,16 @@ class AirportServiceTest {
         AirportDto result = airportService.addWaitingPassengers(1, 4);
 
         assertThat(result.waitingPassengerCount()).isEqualTo(9);
+    }
+
+    @Test
+    void addWaitingPassengers_negativeAmount_throwsIllegalArgument() {
+        assertThatThrownBy(() -> airportService.addWaitingPassengers(1, -1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Number of waiting passengers to add must not be negative");
+
+        verify(airportRepository, never()).getById(1);
+        verify(airportRepository, never()).update(any(Integer.class), any(Airport.class));
     }
 
     @Test

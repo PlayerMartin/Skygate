@@ -8,11 +8,13 @@ import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublish
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.domain.repository.AirportRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZonedDateTime;
 import java.util.List;
 
 @Service
+@Transactional
 public class AirportService {
     private final AirportRepository airportRepository;
     private final AirportEventPublisher publisher;
@@ -77,6 +79,10 @@ public class AirportService {
     }
 
     public AirportDto addWaitingPassengers(int id, int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("Number of waiting passengers to add must not be negative");
+        }
+
         Airport airport = getAirportByIdOrThrow(id);
         airport.setWaitingPassengerCount(airport.getWaitingPassengerCount() + n);
 

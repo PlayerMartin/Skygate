@@ -19,13 +19,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.Set;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -35,16 +38,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class EmployeeIntegrationTest {
 
+    private static final String TEST_READ_SCOPE = "test_read";
+    private static final String TEST_WRITE_SCOPE = "test_write";
+
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private EmployeeJpaRepository employeeJpaRepository;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     private final ObjectMapper objectMapper = new ObjectMapper()
             .registerModule(new JavaTimeModule())
             .findAndRegisterModules();
-
-
-    @Autowired
-    private EmployeeJpaRepository employeeJpaRepository;
 
     private Employee pilot;
     private Employee flightAttendant;
@@ -72,7 +80,8 @@ class EmployeeIntegrationTest {
 
     @Test
     void getAll_returnsPersistedEmployees() throws Exception {
-        mockMvc.perform(get("/api/employees"))
+        mockMvc.perform(get("/api/employees")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_READ_SCOPE))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3));
     }
@@ -89,6 +98,7 @@ class EmployeeIntegrationTest {
         );
 
         String response = mockMvc.perform(post("/api/employees")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -99,7 +109,8 @@ class EmployeeIntegrationTest {
 
         int createdId = objectMapper.readTree(response).get("id").asInt();
 
-        mockMvc.perform(get("/api/employees/{id}", createdId))
+        mockMvc.perform(get("/api/employees/{id}", createdId)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_READ_SCOPE))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(createdId))
                 .andExpect(jsonPath("$.lastName").value("Stone"));
@@ -117,6 +128,7 @@ class EmployeeIntegrationTest {
         );
 
         mockMvc.perform(put("/api/employees/{id}", pilot.getId())
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -128,10 +140,12 @@ class EmployeeIntegrationTest {
 
     @Test
     void deleteEmployee_thenGetByIdReturns404() throws Exception {
-        mockMvc.perform(delete("/api/employees/{id}", pilot.getId()))
+        mockMvc.perform(delete("/api/employees/{id}", pilot.getId())
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE))))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/employees/{id}", pilot.getId()))
+        mockMvc.perform(get("/api/employees/{id}", pilot.getId())
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_READ_SCOPE))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Employee with id " + pilot.getId() + " does not exist"));
     }
@@ -152,6 +166,7 @@ class EmployeeIntegrationTest {
         );
 
         mockMvc.perform(post("/api/employees/{id}/availability", pilot.getId())
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -169,6 +184,7 @@ class EmployeeIntegrationTest {
         );
 
         mockMvc.perform(post("/api/employees/{id}/time-reservation", flightAttendant.getId())
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -190,6 +206,7 @@ class EmployeeIntegrationTest {
         );
 
         mockMvc.perform(post("/api/employees/eligible-crew-members")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -201,7 +218,8 @@ class EmployeeIntegrationTest {
 
     @Test
     void getEmployeeById_nonExistingEmployee_returns404() throws Exception {
-        mockMvc.perform(get("/api/employees/{id}", 999999))
+        mockMvc.perform(get("/api/employees/{id}", 999999)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_READ_SCOPE))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value("Employee with id 999999 does not exist"));
@@ -219,6 +237,7 @@ class EmployeeIntegrationTest {
         );
 
         mockMvc.perform(put("/api/employees/{id}", 999999)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())
@@ -227,7 +246,8 @@ class EmployeeIntegrationTest {
 
     @Test
     void deleteEmployee_nonExistingEmployee_returns404() throws Exception {
-        mockMvc.perform(delete("/api/employees/{id}", 999999))
+        mockMvc.perform(delete("/api/employees/{id}", 999999)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Employee with id 999999 does not exist"));
     }
@@ -240,17 +260,18 @@ class EmployeeIntegrationTest {
                   "lastName": "Doe",
                   "role": "PILOT",
                   "status": "ACTIVE",
-                  "qualifications": [],
+                  "qualifications": ["SAFETY_TRAINING"],
                   "languages": ["ENGLISH"]
                 }
                 """;
 
         mockMvc.perform(post("/api/employees")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidJson))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("Validation failed"));
+                .andExpect(jsonPath("$.message").value("firstName: must not be blank"));
     }
 
     @Test
@@ -267,6 +288,7 @@ class EmployeeIntegrationTest {
                 """;
 
         mockMvc.perform(post("/api/employees")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidJson))
                 .andExpect(status().isBadRequest())
@@ -290,6 +312,7 @@ class EmployeeIntegrationTest {
         );
 
         mockMvc.perform(post("/api/employees/{id}/time-reservation", flightAttendant.getId())
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
@@ -306,6 +329,7 @@ class EmployeeIntegrationTest {
         );
 
         mockMvc.perform(post("/api/employees/{id}/availability", terminatedPilot.getId())
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -322,6 +346,7 @@ class EmployeeIntegrationTest {
         );
 
         mockMvc.perform(post("/api/employees/{id}/time-reservation", 999999)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())
@@ -349,6 +374,7 @@ class EmployeeIntegrationTest {
         );
 
         mockMvc.perform(post("/api/employees/eligible-crew-members")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -356,5 +382,4 @@ class EmployeeIntegrationTest {
                 .andExpect(jsonPath("$.flightAttendants.length()").value(1))
                 .andExpect(jsonPath("$.flightAttendants[0].id").value(flightAttendant.getId()));
     }
-
 }

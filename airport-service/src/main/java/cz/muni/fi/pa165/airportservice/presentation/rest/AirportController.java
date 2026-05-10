@@ -4,11 +4,13 @@ import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
 import cz.muni.fi.pa165.airportservice.application.facade.AirportFacade;
+import cz.muni.fi.pa165.airportservice.config.SecurityConfig;
 import cz.muni.fi.pa165.airportservice.presentation.rest.requests.CreateAirportRequest;
 import cz.muni.fi.pa165.airportservice.presentation.rest.requests.RequestMapper;
 import cz.muni.fi.pa165.airportservice.presentation.rest.requests.UpdateAirportRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/airports")
 @Tag(name = "Airports", description = "Airport management operations")
+@SecurityRequirement(name = SecurityConfig.SECURITY_SCHEME_NAME)
 public class AirportController {
     private final AirportFacade airportFacade;
 
@@ -88,6 +91,10 @@ public class AirportController {
     @ApiResponse(responseCode = "400", description = "Invalid passenger count")
     @ApiResponse(responseCode = "404", description = "Airport not found")
     public ResponseEntity<AirportDto> addWaitingPassengers(@PathVariable int id, @RequestParam int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("Number of waiting passengers to add must not be negative");
+        }
+
         return ResponseEntity.ok(airportFacade.addWaitingPassengers(id, n));
     }
 

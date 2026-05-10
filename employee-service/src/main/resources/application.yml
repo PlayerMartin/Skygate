@@ -2,18 +2,47 @@ spring:
   application:
     name: employee-service
 
+
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/employee_service}
     username: ${SPRING_DATASOURCE_USERNAME:employee}
     password: ${SPRING_DATASOURCE_PASSWORD:employee}
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://id.muni.cz/oidc/
+          audiences: ${OAUTH_CLIENT_ID}
+
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
         format_sql: true
+app:
+  database:
+    clear: ${EMPLOYEE_DATABASE_CLEAR:false}
 
 server:
   port: 8082
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: "http://localhost:9411/api/v2/spans"
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: ${spring.application.name}

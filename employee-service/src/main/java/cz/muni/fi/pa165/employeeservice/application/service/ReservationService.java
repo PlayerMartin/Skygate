@@ -12,7 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -41,13 +43,16 @@ public class ReservationService {
             throw new ReservationException(message);
         });
 
-        employee.addTimeSlotReservation(newTimeSlotReservation);
+        List<TimeSlotReservation> mandatoryRestReservations = requiresMandatoryRest(newTimeSlotReservation.reason())
+                ? createMandatoryRestReservations(newTimeSlotReservation, employee)
+                : List.of();
 
-        if (requiresMandatoryRest(newTimeSlotReservation.reason())) {
-            addMandatoryRestReservation(newTimeSlotReservation, employee);
-        }
+        employee.addTimeSlotReservation(newTimeSlotReservation);
+        mandatoryRestReservations.forEach(employee::addTimeSlotReservation);
+
         return employeeRepository.update(employeeId, employee);
     }
+
 
     public static Optional<String> findReservationViolation(Employee employee, TimeSlotReservation newReservation) {
         Objects.requireNonNull(employee, "employee must not be null");
@@ -77,37 +82,20 @@ public class ReservationService {
         return reason == Reason.WORK || reason == Reason.TRAINING;
     }
 
-    private static Optional<TimeSlotReservation> findClosestPreviousReservation(
-            Employee employee, TimeSlotReservation newReservation
-    ) {
-        return employee.getTimeSlotReservations().stream()
-                .filter(existing -> !existing.to().isAfter(newReservation.from()))
-                .max(Comparator.comparing(TimeSlotReservation::to));
-    }
-
-    private static Optional<TimeSlotReservation> findClosestNextReservation(
-            Employee employee, TimeSlotReservation newReservation
-    ) {
-        return employee.getTimeSlotReservations().stream()
-                .filter(existing -> !existing.from().isBefore(newReservation.to()))
-                .min(Comparator.comparing(TimeSlotReservation::from));
-    }
-
     private static Optional<String> validateMandatoryRestBeforeReservation(Employee employee,
                                                                            TimeSlotReservation newReservation) {
-        Optional<TimeSlotReservation> previousOpt = findClosestPreviousReservation(employee, newReservation);
+        Optional<TimeSlotReservation> previousWorkOpt = employee.getTimeSlotReservations().stream()
+                .filter(existing -> requiresMandatoryRest(existing.reason()))
+                .filter(existing -> !existing.to().isAfter(newReservation.from()))
+                .max(Comparator.comparing(TimeSlotReservation::to));
 
-        if (previousOpt.isEmpty()) {
+        if (previousWorkOpt.isEmpty()) {
             return Optional.empty();
         }
 
-        TimeSlotReservation previous = previousOpt.get();
+        TimeSlotReservation previousWork = previousWorkOpt.get();
 
-        if (!requiresMandatoryRest(previous.reason())) {
-            return Optional.empty();
-        }
-
-        Duration gap = Duration.between(previous.to(), newReservation.from());
+        Duration gap = Duration.between(previousWork.to(), newReservation.from());
         if (gap.compareTo(MANDATORY_REST_DURATION) < 0) {
             return Optional.of("Employee does not have required mandatory rest before this reservation");
         }
@@ -115,53 +103,65 @@ public class ReservationService {
         return Optional.empty();
     }
 
+
     private static Optional<String> validateMandatoryRestAfterReservation(Employee employee,
                                                                           TimeSlotReservation newReservation) {
-        Optional<TimeSlotReservation> nextOpt = findClosestNextReservation(employee, newReservation);
-
-        if (nextOpt.isEmpty()) {
-            return Optional.empty();
-        }
-
-        TimeSlotReservation next = nextOpt.get();
-
-        if (!requiresMandatoryRest(next.reason())) {
-            return Optional.empty();
-        }
-
         LocalDateTime mandatoryRestEnd = newReservation.to().plus(MANDATORY_REST_DURATION);
 
-        if (mandatoryRestEnd.isAfter(next.from())) {
+        boolean hasWorkDuringMandatoryRest = employee.getTimeSlotReservations().stream()
+                .filter(existing -> !existing.from().isBefore(newReservation.to()))
+                .filter(existing -> existing.from().isBefore(mandatoryRestEnd))
+                .anyMatch(existing -> requiresMandatoryRest(existing.reason()));
+
+        if (hasWorkDuringMandatoryRest) {
             return Optional.of("Employee would not have required mandatory rest after this reservation");
         }
 
         return Optional.empty();
     }
 
-    private void addMandatoryRestReservation(TimeSlotReservation workReservation, Employee employee) {
-        LocalDateTime defaultRestEnd = workReservation.to().plus(MANDATORY_REST_DURATION);
+    private static List<TimeSlotReservation> createMandatoryRestReservations(
+            TimeSlotReservation workReservation,
+            Employee employee
+    ) {
+        LocalDateTime mandatoryRestStart = workReservation.to();
+        LocalDateTime mandatoryRestEnd = mandatoryRestStart.plus(MANDATORY_REST_DURATION);
+        LocalDateTime current = mandatoryRestStart;
 
-        Optional<TimeSlotReservation> nextReservationOpt = employee.getTimeSlotReservations().stream()
-                .filter(existing -> !existing.from().isBefore(workReservation.to()))
-                .min(Comparator.comparing(TimeSlotReservation::from));
+        List<TimeSlotReservation> restReservations = new ArrayList<>();
 
-        LocalDateTime actualRestEnd = defaultRestEnd;
+        List<TimeSlotReservation> reservationsDuringRest = employee.getTimeSlotReservations().stream()
+                .filter(existing -> existing.to().isAfter(mandatoryRestStart))
+                .filter(existing -> existing.from().isBefore(mandatoryRestEnd))
+                .sorted(Comparator.comparing(TimeSlotReservation::from))
+                .toList();
 
-        if (nextReservationOpt.isPresent()) {
-            TimeSlotReservation nextReservation = nextReservationOpt.get();
+        for (TimeSlotReservation existing : reservationsDuringRest) {
+            if (requiresMandatoryRest(existing.reason())) {
+                throw new ReservationException("Employee would not have required mandatory rest after this reservation");
+            }
 
-            if (nextReservation.from().isBefore(defaultRestEnd) && !requiresMandatoryRest(nextReservation.reason())) {
-                actualRestEnd = nextReservation.from();
+            if (current.isBefore(existing.from())) {
+                restReservations.add(new TimeSlotReservation(
+                        current,
+                        existing.from(),
+                        Reason.REST
+                ));
+            }
+
+            if (current.isBefore(existing.to())) {
+                current = existing.to();
             }
         }
-        if (!workReservation.to().isBefore(actualRestEnd)) {
-            return;
+
+        if (current.isBefore(mandatoryRestEnd)) {
+            restReservations.add(new TimeSlotReservation(
+                    current,
+                    mandatoryRestEnd,
+                    Reason.REST
+            ));
         }
 
-        employee.addTimeSlotReservation(new TimeSlotReservation(
-                workReservation.to(),
-                actualRestEnd,
-                Reason.REST
-        ));
+        return restReservations;
     }
 }

@@ -1,7 +1,6 @@
 package cz.muni.fi.pa165.airportservice.presentation.rest.requests;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
 
 public record CreateAirportRequest(
         @NotBlank(message = "country must not be blank")
@@ -12,9 +11,7 @@ public record CreateAirportRequest(
         String airportCode,
         @NotBlank(message = "timeZone must not be blank")
         String timeZone,
-        @Positive(message = "xCoordinate must be positive")
         int xCoordinate,
-        @Positive(message = "yCoordinate must be positive")
         int yCoordinate
 ) {
 }
