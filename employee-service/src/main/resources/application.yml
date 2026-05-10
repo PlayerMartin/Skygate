@@ -8,6 +8,13 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:employee}
     password: ${SPRING_DATASOURCE_PASSWORD:employee}
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://id.muni.cz/oidc/
+          audiences: ${OAUTH_CLIENT_ID}
+
   jpa:
     hibernate:
       ddl-auto: validate
@@ -18,7 +25,7 @@ spring:
 app:
   database:
     clear: ${EMPLOYEE_DATABASE_CLEAR:false}
-    
+
 server:
   port: 8082
 
