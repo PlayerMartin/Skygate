@@ -240,7 +240,7 @@ class EmployeeIntegrationTest {
                   "lastName": "Doe",
                   "role": "PILOT",
                   "status": "ACTIVE",
-                  "qualifications": [],
+                  "qualifications": ["SAFETY_TRAINING"],
                   "languages": ["ENGLISH"]
                 }
                 """;
@@ -250,7 +250,7 @@ class EmployeeIntegrationTest {
                         .content(invalidJson))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("Validation failed"));
+                .andExpect(jsonPath("$.message").value("firstName: must not be blank"));
     }
 
     @Test

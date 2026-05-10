@@ -209,7 +209,7 @@ class EmployeeControllerTest {
                 "Doe",
                 Role.PILOT,
                 Status.ACTIVE,
-                Set.of(),
+                Set.of(Qualification.SAFETY_TRAINING),
                 Set.of(Language.ENGLISH)
         );
 
@@ -217,7 +217,7 @@ class EmployeeControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Validation failed"));
+                .andExpect(jsonPath("$.message").value("firstName: must not be blank"));
     }
 
     @Test
@@ -252,7 +252,7 @@ class EmployeeControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Validation failed"));
+                .andExpect(jsonPath("$.message").value("validInterval: 'from' must be before 'to'"));
     }
 
     @Test
