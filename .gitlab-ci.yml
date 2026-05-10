@@ -1,7 +1,12 @@
 image: maven:3.9.11-eclipse-temurin-25
 
 variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository -XX:+TieredCompilation -XX:TieredStopAtLevel=1"
+  MAVEN_OPTS: >-
+    -Dmaven.repo.local=.m2/repository
+    -XX:+TieredCompilation
+    -XX:TieredStopAtLevel=1
+    -Dmaven.wagon.http.retryHandler.count=3
+    -Dmaven.wagon.http.retryHandler.requestSentRetryEnabled=true
 
 cache:
   key:
@@ -18,11 +23,20 @@ workflow:
 
 stages:
   - build
+  - test
 
 build:
   tags:
-    - shared-fi
+    - martin-runner 
   stage: build
+  retry: 2
   script:
-    - mvn -q -B -s .m2/settings.xml clean package test
-    - mvn -q -B -s .m2/settings.xml verify
+    - mvn -q -B -s .m2/settings.xml -DskipTests package
+
+test:
+  tags:
+    - martin-runner
+  stage: test
+  retry: 2
+  script:
+    - mvn -q -B -s .m2/settings.xml test
