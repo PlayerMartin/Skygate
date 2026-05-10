@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -32,18 +33,26 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 
 @WebMvcTest(EmployeeController.class)
 class EmployeeControllerTest {
 
+    private static final String TEST_READ_SCOPE = "test_read";
+    private static final String TEST_WRITE_SCOPE = "test_write";
+
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+
     @Autowired
     private MockMvc mockMvc;
+
     @MockitoBean
     private EmployeeFacade employeeFacade;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     private EmployeeSummaryDto summaryDto;
     private EmployeeDetailDto detailDto;
@@ -62,7 +71,8 @@ class EmployeeControllerTest {
     void getAllEmployees_returnsList() throws Exception {
         when(employeeFacade.getAllEmployees()).thenReturn(List.of(summaryDto));
 
-        mockMvc.perform(get("/api/employees"))
+        mockMvc.perform(get("/api/employees")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_READ_SCOPE))))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$[0].id").value(summaryDto.id()))
@@ -75,7 +85,8 @@ class EmployeeControllerTest {
     void getEmployeeById_returnsEmployee() throws Exception {
         when(employeeFacade.getEmployeeById(1)).thenReturn(detailDto);
 
-        mockMvc.perform(get("/api/employees/{id}", 1))
+        mockMvc.perform(get("/api/employees/{id}", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_READ_SCOPE))))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").value(detailDto.id()))
@@ -89,6 +100,7 @@ class EmployeeControllerTest {
         when(employeeFacade.createEmployee(any())).thenReturn(detailDto);
 
         mockMvc.perform(post("/api/employees")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(employeeRequest)))
                 .andExpect(status().isCreated())
@@ -101,7 +113,8 @@ class EmployeeControllerTest {
 
     @Test
     void deleteEmployee_callsFacade() throws Exception {
-        mockMvc.perform(delete("/api/employees/{id}", 1))
+        mockMvc.perform(delete("/api/employees/{id}", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE))))
                 .andExpect(status().isNoContent());
 
         verify(employeeFacade).deleteEmployee(1);
@@ -112,6 +125,7 @@ class EmployeeControllerTest {
         when(employeeFacade.updateEmployee(eq(1), any())).thenReturn(detailDto);
 
         mockMvc.perform(put("/api/employees/{id}", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(employeeRequest)))
                 .andExpect(status().isOk())
@@ -132,6 +146,7 @@ class EmployeeControllerTest {
         when(employeeFacade.addTimeReservation(eq(1), any())).thenReturn(detailDto);
 
         mockMvc.perform(post("/api/employees/{id}/time-reservation", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -153,6 +168,7 @@ class EmployeeControllerTest {
         when(employeeFacade.checkAvailability(eq(1), any())).thenReturn(availabilityCheckDto);
 
         mockMvc.perform(post("/api/employees/{id}/availability", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -162,7 +178,6 @@ class EmployeeControllerTest {
 
         verify(employeeFacade).checkAvailability(eq(1), any());
     }
-
 
     @Test
     void findEligibleCrewMembers_returnsCrewDto() throws Exception {
@@ -183,6 +198,7 @@ class EmployeeControllerTest {
         when(employeeFacade.findEligibleCrewMembers(any())).thenReturn(crewDto);
 
         mockMvc.perform(post("/api/employees/eligible-crew-members")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -196,7 +212,8 @@ class EmployeeControllerTest {
     void getEmployeeById_nonExistingEmployee_returns404() throws Exception {
         when(employeeFacade.getEmployeeById(999)).thenThrow(new EmployeeNotFoundException(999));
 
-        mockMvc.perform(get("/api/employees/{id}", 999))
+        mockMvc.perform(get("/api/employees/{id}", 999)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_READ_SCOPE))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value("Employee with id 999 does not exist"));
@@ -214,6 +231,7 @@ class EmployeeControllerTest {
         );
 
         mockMvc.perform(post("/api/employees")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
@@ -234,6 +252,7 @@ class EmployeeControllerTest {
                 """;
 
         mockMvc.perform(post("/api/employees")
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidEnumJson))
                 .andExpect(status().isBadRequest())
@@ -249,6 +268,7 @@ class EmployeeControllerTest {
         );
 
         mockMvc.perform(post("/api/employees/{id}/time-reservation", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
@@ -266,10 +286,10 @@ class EmployeeControllerTest {
                 .thenThrow(new ReservationException("This time slot is already reserved for this employee"));
 
         mockMvc.perform(post("/api/employees/{id}/time-reservation", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("This time slot is already reserved for this employee"));
     }
-
 }
