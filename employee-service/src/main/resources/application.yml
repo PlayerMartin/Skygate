@@ -2,6 +2,7 @@ spring:
   application:
     name: employee-service
 
+
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/employee_service}
     username: ${SPRING_DATASOURCE_USERNAME:employee}
@@ -14,7 +15,10 @@ spring:
     properties:
       hibernate:
         format_sql: true
-
+app:
+  database:
+    clear: ${EMPLOYEE_DATABASE_CLEAR:false}
+    
 server:
   port: 8082
 

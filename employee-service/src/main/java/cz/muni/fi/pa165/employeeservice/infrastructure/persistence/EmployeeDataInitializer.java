@@ -7,6 +7,7 @@ import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
 import cz.muni.fi.pa165.shared.enums.employee.Role;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,8 +19,13 @@ import java.util.List;
 public class EmployeeDataInitializer {
 
     @Bean
-    ApplicationRunner employeeSeedDataLoader(EmployeeJpaRepository employeeJpaRepository) {
+    ApplicationRunner employeeSeedDataLoader(EmployeeJpaRepository employeeJpaRepository,
+                                             @Value("${app.seed.clear:false}") boolean clearDatabase) {
         return args -> {
+            if (clearDatabase) {
+                employeeJpaRepository.deleteAll();
+            }
+
             if (employeeJpaRepository.count() > 0) {
                 return;
             }
