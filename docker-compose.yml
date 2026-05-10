@@ -32,6 +32,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: employee
       MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
       EMPLOYEE_DATABASE_CLEAR: ${EMPLOYEE_DATABASE_CLEAR:false}
+      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID}
 
     depends_on:
       employee-db:
