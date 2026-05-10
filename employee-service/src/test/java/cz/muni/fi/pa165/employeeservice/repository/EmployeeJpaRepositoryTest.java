@@ -16,7 +16,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -36,6 +38,9 @@ class EmployeeJpaRepositoryTest {
 
     @Autowired
     private EmployeeRepository employeeRepository;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     @PersistenceContext
     private EntityManager em;
@@ -152,7 +157,6 @@ class EmployeeJpaRepositoryTest {
                 .hasRootCauseInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Employee id in path and payload must match");
     }
-
 
     @Test
     void delete_existingEmployee_returnsTrueAndRemovesEmployee() {
@@ -280,5 +284,4 @@ class EmployeeJpaRepositoryTest {
                 .extracting(TimeSlotReservation::reason)
                 .containsExactlyInAnyOrder(Reason.WORK, Reason.VACATION);
     }
-
 }

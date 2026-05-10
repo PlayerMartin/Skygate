@@ -5,6 +5,7 @@ import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.facade.EmployeeFacade;
+import cz.muni.fi.pa165.employeeservice.config.SecurityConfig;
 import cz.muni.fi.pa165.employeeservice.presentation.exceptions.ApiError;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
@@ -14,11 +15,20 @@ import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -34,6 +44,7 @@ import java.util.List;
 @Validated
 @RestController
 @RequestMapping("/api/employees")
+@SecurityRequirement(name = SecurityConfig.SECURITY_SCHEME_NAME)
 public class EmployeeController {
 
     private final EmployeeFacade employeeFacade;
