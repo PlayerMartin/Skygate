@@ -1,0 +1,14 @@
+server:
+  port: 8090
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    oauth:
+      client-id: ${OAUTH_CLIENT_ID}
+      client-secret: ${OAUTH_CLIENT_SECRET}
+      usePkceWithAuthorizationCodeGrant: true
+
+spring:
+  application:
+    name: swagger-auth-ui

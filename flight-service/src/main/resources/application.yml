@@ -17,9 +17,19 @@ spring:
     broker-url: ${SPRING_ARTEMIS_BROKER_URL:tcp://localhost:61616}
     user: ${SPRING_ARTEMIS_USER:airport}
     password: ${SPRING_ARTEMIS_PASSWORD:airport}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://id.muni.cz/oidc/
+          audiences: ${OAUTH_CLIENT_ID}
 
 server:
   port: 8083
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
 
 management:
   endpoints:

@@ -2,11 +2,13 @@ package cz.muni.fi.pa165.flightservice.presentation.rest;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
 import cz.muni.fi.pa165.flightservice.application.facade.FlightFacade;
+import cz.muni.fi.pa165.flightservice.config.SecurityConfig;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
 import cz.muni.fi.pa165.flightservice.presentation.rest.requests.CreateFlightRequest;
 import cz.muni.fi.pa165.flightservice.presentation.rest.requests.RequestMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/flights")
 @Tag(name = "Flights", description = "Flight management operations")
+@SecurityRequirement(name = SecurityConfig.SECURITY_SCHEME_NAME)
 public class FlightController {
     private final FlightFacade flightFacade;
 

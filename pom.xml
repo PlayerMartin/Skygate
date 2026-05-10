@@ -21,6 +21,7 @@
         <module>airport-service</module>
         <module>plane-service</module>
         <module>employee-service</module>
+        <module>swagger-auth-ui</module>
     </modules>
 
     <properties>
