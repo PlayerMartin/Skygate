@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -24,6 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -40,12 +42,15 @@ class AirportControllerTest {
     private MockMvc mockMvc;
     @MockitoBean
     private AirportFacade airportFacade;
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     @Test
     void getAll_airportsExist_returnsOkWithList() throws Exception {
         when(airportFacade.getAll()).thenReturn(List.of(BRQ_DTO, VIE_DTO));
 
         String responseJson = mockMvc.perform(get("/api/airports")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_read")))
                         .accept(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
                 .andReturn()
@@ -63,6 +68,7 @@ class AirportControllerTest {
         when(airportFacade.getById(1)).thenReturn(BRQ_DTO);
 
         String responseJson = mockMvc.perform(get("/api/airports/{id}", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", "test_read")))
                         .accept(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
                 .andReturn()
@@ -79,6 +85,7 @@ class AirportControllerTest {
                 .thenThrow(new AirportNotFoundException("Airport with id 99 does not exist"));
 
         String responseJson = mockMvc.perform(get("/api/airports/{id}", 99)
+                        .with(jwt().jwt(token -> token.claim("scope", "test_read")))
                         .accept(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isNotFound())
                 .andReturn()
@@ -97,6 +104,7 @@ class AirportControllerTest {
         when(airportFacade.getLocalTime(1)).thenReturn(localTimeDto);
 
         String responseJson = mockMvc.perform(get("/api/airports/{id}/local-time", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", "test_read")))
                         .accept(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
                 .andReturn()
@@ -113,6 +121,7 @@ class AirportControllerTest {
         when(airportFacade.getDistanceBetween(1, 2)).thenReturn(distanceDto);
 
         String responseJson = mockMvc.perform(get("/api/airports/distance")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_read")))
                         .param("fromId", "1")
                         .param("toId", "2")
                         .accept(MediaType.APPLICATION_JSON_VALUE))
@@ -134,6 +143,7 @@ class AirportControllerTest {
         );
 
         String responseJson = mockMvc.perform(post("/api/airports")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON_VALUE)
                         .content(ObjectConverter.convertObjectToJson(request)))
@@ -150,7 +160,8 @@ class AirportControllerTest {
     void delete_existingId_returnsNoContent() throws Exception {
         doNothing().when(airportFacade).delete(1);
 
-        mockMvc.perform(delete("/api/airports/{id}", 1))
+        mockMvc.perform(delete("/api/airports/{id}", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
                 .andExpect(status().isNoContent());
     }
 
@@ -162,6 +173,7 @@ class AirportControllerTest {
         when(airportFacade.addWaitingPassengers(1, 4)).thenReturn(updatedAirport);
 
         String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/add", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
                         .param("n", "4")
                         .accept(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
@@ -176,6 +188,7 @@ class AirportControllerTest {
     @Test
     void addWaitingPassengers_negativeAmount_returnsBadRequest() throws Exception {
         String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/add", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
                         .param("n", "-1")
                         .accept(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isBadRequest())
@@ -197,6 +210,7 @@ class AirportControllerTest {
         when(airportFacade.resetWaitingPassengers(1)).thenReturn(updatedAirport);
 
         String responseJson = mockMvc.perform(patch("/api/airports/{id}/waiting-passengers/reset", 1)
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
                         .accept(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
                 .andReturn()

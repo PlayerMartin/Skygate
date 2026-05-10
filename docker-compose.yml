@@ -12,6 +12,7 @@ services:
       SPRING_ARTEMIS_USER: airport
       SPRING_ARTEMIS_PASSWORD: airport
       MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID}
     depends_on:
       airport-db:
         condition: service_healthy
@@ -78,7 +79,7 @@ services:
       - app-network
 
   flight-db:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_DB: flight_service
       POSTGRES_USER: flight
@@ -118,7 +119,7 @@ services:
       - app-network
 
   plane-db:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_DB: plane_service
       POSTGRES_USER: plane
@@ -136,7 +137,7 @@ services:
       - app-network
 
   airport-db:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_DB: airport_service
       POSTGRES_USER: airport
