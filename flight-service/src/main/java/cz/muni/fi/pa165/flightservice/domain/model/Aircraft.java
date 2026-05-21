@@ -26,12 +26,18 @@ public class Aircraft {
     @Column(name = "rangeKm", nullable = false)
     private int rangeKm;
 
-    public Aircraft(int foreignId, int capacity, int rangeKm) {
+    @Column(nullable = false)
+    private int speed;
+
+    public Aircraft(int foreignId, int capacity, int rangeKm, int speed) {
         if (capacity <= 0)
             throw new IllegalArgumentException("Total seats must be positive");
+        if (speed <= 0)
+            throw new IllegalArgumentException("Speed must be positive");
         this.foreignId = foreignId;
         this.capacity = capacity;
         this.rangeKm = rangeKm;
+        this.speed = speed;
     }
 
     @Override

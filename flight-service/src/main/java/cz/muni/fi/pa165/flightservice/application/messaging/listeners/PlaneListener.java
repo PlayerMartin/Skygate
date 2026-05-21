@@ -28,6 +28,7 @@ public class PlaneListener {
         aircraftRepository.getByForeignId(event.id()).ifPresent(aircraft -> {
             aircraft.setCapacity(event.capacity());
             aircraft.setRangeKm(event.rangeKm());
+            aircraft.setSpeed(event.speed());
             aircraftRepository.update(aircraft);
         });
     }
