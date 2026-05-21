@@ -49,6 +49,7 @@ public class FlightController {
     @Operation(summary = "Create a new flight")
     @ApiResponse(responseCode = "201", description = "Flight created")
     @ApiResponse(responseCode = "400", description = "Invalid flight data")
+    @ApiResponse(responseCode = "409", description = "Flight resources are already reserved")
     public ResponseEntity<FlightDTO> create(@Valid @RequestBody CreateFlightRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(flightFacade.create(RequestMapper.toDto(request)));
     }
