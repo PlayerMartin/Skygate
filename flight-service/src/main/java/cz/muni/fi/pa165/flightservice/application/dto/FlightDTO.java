@@ -16,6 +16,7 @@ public class FlightDTO {
     private int originId;
     private int destinationId;
     private int aircraftId;
+    private int passengerCount;
     private List<Integer> cabinCrewIds;
     private String departureGateCode;
     private String arrivalGateCode;

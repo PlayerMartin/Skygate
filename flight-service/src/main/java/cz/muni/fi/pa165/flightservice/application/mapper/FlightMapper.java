@@ -17,6 +17,7 @@ public class FlightMapper {
                 flight.getOrigin().getForeignId(),
                 flight.getDestination().getForeignId(),
                 flight.getAircraft().getForeignId(),
+                flight.getPassengerCount(),
                 flight.getCabinCrew().stream().map(Employee::getForeignId).toList(),
                 flight.getDepartureGateCode(),
                 flight.getArrivalGateCode(),
