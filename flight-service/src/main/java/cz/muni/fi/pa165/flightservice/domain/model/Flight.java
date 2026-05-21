@@ -96,6 +96,8 @@ public class Flight {
             throw new IllegalArgumentException("Cabin crew must have at least one non-null member");
         if (!scheduledArrival.isAfter(scheduledDeparture))
             throw new IllegalArgumentException("Arrival must be after departure");
+        requireGateExists(origin, departureGateCode, "Departure gate");
+        requireGateExists(destination, arrivalGateCode, "Arrival gate");
 
         this.id = 0;
         this.passengerCount = 0;
@@ -156,21 +158,25 @@ public class Flight {
 
     public void setOrigin(Airport origin) {
         requireStatus(FlightStatus.SCHEDULED);
+        requireGateExists(origin, departureGateCode, "Departure gate");
         this.origin = origin;
     }
 
     public void setDestination(Airport destination) {
         requireStatus(FlightStatus.SCHEDULED);
+        requireGateExists(destination, arrivalGateCode, "Arrival gate");
         this.destination = destination;
     }
 
     public void setDepartureGateCode(String departureGateCode) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        requireGateExists(origin, departureGateCode, "Departure gate");
         this.departureGateCode = departureGateCode;
     }
 
     public void setArrivalGateCode(String arrivalGateCode) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        requireGateExists(destination, arrivalGateCode, "Arrival gate");
         this.arrivalGateCode = arrivalGateCode;
     }
 
@@ -192,6 +198,13 @@ public class Flight {
     public void reassignAircraft(Aircraft aircraft) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
         this.aircraft = aircraft;
+    }
+
+    private static void requireGateExists(Airport airport, String gateCode, String label) {
+        boolean exists = airport.getGates().stream()
+                .anyMatch(g -> g.getCode().equals(gateCode));
+        if (!exists)
+            throw new IllegalArgumentException(label + " '" + gateCode + "' does not exist at airport " + airport.getForeignId());
     }
 
     private void requireStatus(FlightStatus... allowed) {
