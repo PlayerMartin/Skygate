@@ -6,6 +6,7 @@ import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
 import cz.muni.fi.pa165.shared.messaging.events.airport.AirportCreatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.employee.EmployeeCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.employee.EmployeeUpdatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.flight.FlightCreatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.flight.FlightUpdatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneCreatedEvent;
@@ -23,14 +24,14 @@ public class FlightEventMapper {
         if (event == null) {
             return null;
         }
-        return new Employee(event.id());
+        return new Employee(event.id(), event.role());
     }
 
     public static Aircraft toAircraft(PlaneCreatedEvent event) {
         if (event == null) {
             return null;
         }
-        return new Aircraft(event.id(), event.capacity(), event.rangeKm());
+        return new Aircraft(event.id(), event.capacity(), event.rangeKm(), event.speed());
     }
 
     public static FlightCreatedEvent toCreatedEvent(Flight flight) {
