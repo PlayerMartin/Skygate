@@ -144,27 +144,17 @@ public class FlightService {
     }
 
     @Transactional
-    public Optional<FlightDTO> setOrigin(int id, int airportId) {
-        Airport airport = airportRepository.getByForeignId(airportId)
-                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + airportId));
-        return updateFlight(id, f -> f.setOrigin(airport));
+    public Optional<FlightDTO> setOrigin(int id, int originId, String departureGateCode) {
+        Airport origin = airportRepository.getByForeignId(originId)
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + originId));
+        return updateFlight(id, f -> f.setOrigin(origin, departureGateCode));
     }
 
     @Transactional
-    public Optional<FlightDTO> setDestination(int id, int airportId) {
-        Airport airport = airportRepository.getByForeignId(airportId)
-                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + airportId));
-        return updateFlight(id, f -> f.setDestination(airport));
-    }
-
-    @Transactional
-    public Optional<FlightDTO> setDepartureGateCode(int id, String departureGateCode) {
-        return updateFlight(id, f -> f.setDepartureGateCode(departureGateCode));
-    }
-
-    @Transactional
-    public Optional<FlightDTO> setArrivalGateCode(int id, String arrivalGateCode) {
-        return updateFlight(id, f -> f.setArrivalGateCode(arrivalGateCode));
+    public Optional<FlightDTO> setDestination(int id, int destinationId, String arrivalGateCode) {
+        Airport destination = airportRepository.getByForeignId(destinationId)
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + destinationId));
+        return updateFlight(id, f -> f.setDestination(destination, arrivalGateCode));
     }
 
     public boolean delete(int id) {

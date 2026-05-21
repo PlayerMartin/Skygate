@@ -275,13 +275,15 @@ class FlightIntegrationTest {
     }
 
     @Test
-    void setGateCode() throws Exception {
+    void setOrigin_gateCodeProvided_updatesOriginAndGate() throws Exception {
         int id = createFlight();
 
-        mockMvc.perform(patch("/api/flights/" + id + "/departure-gate-code")
+        mockMvc.perform(patch("/api/flights/" + id + "/origin")
                         .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .param("departureGateCode", "B12"))
+                        .param("airportId", "1")
+                        .param("gateCode", "B12"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.originId").value(1))
                 .andExpect(jsonPath("$.departureGateCode").value("B12"));
     }
 

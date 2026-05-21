@@ -166,27 +166,17 @@ public class Flight {
         this.status = FlightStatus.CANCELLED;
     }
 
-    public void setOrigin(Airport origin) {
+    public void setOrigin(Airport origin, String departureGateCode) {
         requireStatus(FlightStatus.SCHEDULED);
         requireGateExists(origin, departureGateCode, "Departure gate");
         this.origin = origin;
-    }
-
-    public void setDestination(Airport destination) {
-        requireStatus(FlightStatus.SCHEDULED);
-        requireGateExists(destination, arrivalGateCode, "Arrival gate");
-        this.destination = destination;
-    }
-
-    public void setDepartureGateCode(String departureGateCode) {
-        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
-        requireGateExists(origin, departureGateCode, "Departure gate");
         this.departureGateCode = departureGateCode;
     }
 
-    public void setArrivalGateCode(String arrivalGateCode) {
-        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+    public void setDestination(Airport destination, String arrivalGateCode) {
+        requireStatus(FlightStatus.SCHEDULED);
         requireGateExists(destination, arrivalGateCode, "Arrival gate");
+        this.destination = destination;
         this.arrivalGateCode = arrivalGateCode;
     }
 

@@ -153,50 +153,26 @@ class FlightFacadeTest {
     @Test
     void setOrigin_idsProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.setOrigin(42, 1)).thenReturn(Optional.of(expected));
+        when(flightService.setOrigin(42, 1, "B12")).thenReturn(Optional.of(expected));
 
-        Optional<FlightDTO> result = flightFacade.setOrigin(42, 1);
+        Optional<FlightDTO> result = flightFacade.setOrigin(42, 1, "B12");
 
-        assertTrue(result.isPresent());
         assertSame(expected, result.get());
-        verify(flightService).setOrigin(42, 1);
+        verify(flightService).setOrigin(42, 1, "B12");
     }
 
     @Test
     void setDestination_idsProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.setDestination(42, 2)).thenReturn(Optional.of(expected));
+        when(flightService.setDestination(42, 2, "A1")).thenReturn(Optional.of(expected));
 
-        Optional<FlightDTO> result = flightFacade.setDestination(42, 2);
+        Optional<FlightDTO> result = flightFacade.setDestination(42, 2, "A1");
 
-        assertTrue(result.isPresent());
         assertSame(expected, result.get());
-        verify(flightService).setDestination(42, 2);
+        verify(flightService).setDestination(42, 2, "A1");
     }
 
-    @Test
-    void setDepartureGateCode_valueProvided_delegatesToService() {
-        FlightDTO expected = FlightTestData.dto();
-        when(flightService.setDepartureGateCode(42, "B12")).thenReturn(Optional.of(expected));
 
-        Optional<FlightDTO> result = flightFacade.setDepartureGateCode(42, "B12");
-
-        assertTrue(result.isPresent());
-        assertSame(expected, result.get());
-        verify(flightService).setDepartureGateCode(42, "B12");
-    }
-
-    @Test
-    void setArrivalGateCode_valueProvided_delegatesToService() {
-        FlightDTO expected = FlightTestData.dto();
-        when(flightService.setArrivalGateCode(42, "C12")).thenReturn(Optional.of(expected));
-
-        Optional<FlightDTO> result = flightFacade.setArrivalGateCode(42, "C12");
-
-        assertTrue(result.isPresent());
-        assertSame(expected, result.get());
-        verify(flightService).setArrivalGateCode(42, "C12");
-    }
 
     @Test
     void delete_existingFlight_delegatesToService() {

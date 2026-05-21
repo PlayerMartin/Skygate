@@ -157,7 +157,7 @@ class FlightJpaRepositoryTest {
         em.persist(newDest);
         em.flush();
 
-        created.setDestination(newDest);
+        created.setDestination(newDest, "B34");
         Flight updated = flightJpaRepository.update(created);
 
         assertThat(updated.getDestination().getForeignId()).isEqualTo(4);

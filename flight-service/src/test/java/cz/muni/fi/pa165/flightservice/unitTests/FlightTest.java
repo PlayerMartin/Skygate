@@ -76,21 +76,22 @@ class FlightTest {
     }
 
     @Test
-    void setOrigin_scheduledFlight_changesOrigin() {
+    void setOrigin_scheduledFlight_changesOriginAndGate() {
         Flight flight = FlightTestData.scheduledFlight();
 
-        flight.setOrigin(FlightTestData.prague(99));
+        flight.setOrigin(FlightTestData.prague(99), "B12");
 
         assertEquals(99, flight.getOrigin().getForeignId());
+        assertEquals("B12", flight.getDepartureGateCode());
     }
 
     @Test
-    void setDepartureGateCode_delayedFlight_changesGateCode() {
+    void setDestination_scheduledFlight_changesDestinationAndGate() {
         Flight flight = FlightTestData.scheduledFlight();
-        flight.delay();
 
-        flight.setDepartureGateCode("B12");
+        flight.setDestination(FlightTestData.newYork(88), "B20");
 
-        assertEquals("B12", flight.getDepartureGateCode());
+        assertEquals(88, flight.getDestination().getForeignId());
+        assertEquals("B20", flight.getArrivalGateCode());
     }
 }
