@@ -19,22 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class FlightTest {
 
     @Test
-    void constructor_arrivalBeforeDeparture_throwsIllegalArgumentException() {
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> new Flight(
-                        FlightTestData.prague(1),
-                        FlightTestData.newYork(2),
-                        "A10",
-                        "B20",
-                        FlightTestData.SCHEDULED_ARRIVAL,
-                        FlightTestData.SCHEDULED_DEPARTURE,
-                        FlightTestData.aircraft(100),
-                        FlightTestData.captain(101),
-                        FlightTestData.coPilot(102),
-                        List.of(FlightTestData.flightAttendant(103))));
+    void constructor_calculatesArrivalFromDistanceAndSpeed() {
+        Flight flight = FlightTestData.scheduledFlight();
 
-        assertEquals("Arrival must be after departure", ex.getMessage());
+        assertEquals(FlightTestData.SCHEDULED_DEPARTURE, flight.getScheduledDeparture());
+        assertEquals(FlightTestData.SCHEDULED_DEPARTURE.plusSeconds(20000), flight.getScheduledArrival());
     }
 
     @Test

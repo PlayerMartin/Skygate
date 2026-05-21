@@ -7,10 +7,13 @@ import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
+import cz.muni.fi.pa165.flightservice.domain.model.Gate;
 import cz.muni.fi.pa165.flightservice.presentation.rest.requests.CreateFlightRequest;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
 /**
  *
@@ -23,28 +26,35 @@ public final class FlightTestData {
     private FlightTestData() {
     }
 
+    private static Airport withGates(Airport airport, String... codes) {
+        for (String code : codes) {
+            airport.addGate(new Gate(Objects.hash(airport.getForeignId(), code), code, airport));
+        }
+        return airport;
+    }
+
     public static Airport prague(int id) {
-        return new Airport(0, id, 0, 0);
+        return withGates(new Airport(0, id, 0, 0), "A10", "B20", "B12", "C12");
     }
 
     public static Airport newYork(int id) {
-        return new Airport(0, id, 5000, 0);
+        return withGates(new Airport(0, id, 5000, 0), "A10", "B20", "B12", "C12");
     }
 
     public static Aircraft aircraft(int id) {
-        return new Aircraft(id, 180, 6000);
+        return new Aircraft(id, 180, 6000, 900);
     }
 
     public static Employee captain(int id) {
-        return new Employee(id);
+        return new Employee(id, Role.PILOT);
     }
 
     public static Employee coPilot(int id) {
-        return new Employee(id);
+        return new Employee(id, Role.PILOT);
     }
 
     public static Employee flightAttendant(int id) {
-        return new Employee(id);
+        return new Employee(id, Role.FLIGHT_ATTENDANT);
     }
 
     public static Flight scheduledFlight() {
@@ -54,7 +64,6 @@ public final class FlightTestData {
                 "A10",
                 "B20",
                 SCHEDULED_DEPARTURE,
-                SCHEDULED_ARRIVAL,
                 aircraft(100),
                 captain(101),
                 coPilot(102),

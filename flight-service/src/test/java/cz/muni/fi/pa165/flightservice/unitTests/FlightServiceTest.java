@@ -299,7 +299,7 @@ class FlightServiceTest {
     void create_flightExceedsAircraftRange_throwsException() {
         when(airportRepository.getByForeignId(1)).thenReturn(Optional.of(FlightTestData.prague(1)));
         when(airportRepository.getByForeignId(2)).thenReturn(Optional.of(FlightTestData.newYork(2)));
-        when(aircraftRepository.getByForeignId(100)).thenReturn(Optional.of(new Aircraft(100, 180, 3000)));
+        when(aircraftRepository.getByForeignId(100)).thenReturn(Optional.of(new Aircraft(100, 180, 3000, 900)));
         when(employeeRepository.getByForeignId(101)).thenReturn(Optional.of(FlightTestData.captain(101)));
         when(employeeRepository.getByForeignId(102)).thenReturn(Optional.of(FlightTestData.coPilot(102)));
         when(employeeRepository.getByForeignId(103)).thenReturn(Optional.of(FlightTestData.flightAttendant(103)));
