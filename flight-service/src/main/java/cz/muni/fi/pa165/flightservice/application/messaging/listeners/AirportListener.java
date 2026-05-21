@@ -6,13 +6,17 @@ import cz.muni.fi.pa165.flightservice.domain.model.Gate;
 import cz.muni.fi.pa165.flightservice.domain.repository.AirportRepository;
 import cz.muni.fi.pa165.shared.messaging.config.MessagingQueues;
 import cz.muni.fi.pa165.shared.messaging.events.airport.AirportCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.airport.AirportGateEvent;
 import cz.muni.fi.pa165.shared.messaging.events.airport.AirportUpdatedEvent;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
@@ -23,37 +27,49 @@ public class AirportListener {
         this.airportRepository = airportRepository;
     }
 
-    @JmsListener(destination = MessagingQueues.AIRPORT_EVENTS_QUEUE)
+    @JmsListener(
+            destination = MessagingQueues.AIRPORT_EVENTS_QUEUE,
+            selector = "_type = 'cz.muni.fi.pa165.shared.messaging.events.airport.AirportCreatedEvent'")
+    @Transactional
     public void onAirportCreated(AirportCreatedEvent event) {
         Airport airport = FlightEventMapper.toAirport(event);
         airportRepository.create(airport);
     }
 
-    @JmsListener(destination = MessagingQueues.AIRPORT_EVENTS_QUEUE)
+    @JmsListener(
+            destination = MessagingQueues.AIRPORT_EVENTS_QUEUE,
+            selector = "_type = 'cz.muni.fi.pa165.shared.messaging.events.airport.AirportUpdatedEvent'")
+    @Transactional
     public void onAirportUpdated(AirportUpdatedEvent event) {
-        airportRepository.getByForeignId(event.id()).ifPresent(airport -> {
-            airport.setXCoord(event.xCoord());
-            airport.setYCoord(event.yCoord());
+        Optional<Airport> airportOptional = airportRepository.getByForeignId(event.id());
+        if (airportOptional.isEmpty()) {
+            return;
+        }
 
-            Set<String> incomingCodes = event.gates().stream()
-                    .map(g -> g.gateCode())
-                    .collect(Collectors.toSet());
+        Airport airport = airportOptional.get();
+        airport.setXCoord(event.xCoord());
+        airport.setYCoord(event.yCoord());
 
-            List<Gate> toRemove = airport.getGates().stream()
-                    .filter(g -> !incomingCodes.contains(g.getCode()))
-                    .toList();
-            toRemove.forEach(airport::removeGate);
+        Map<String, AirportGateEvent> incomingGatesByCode = event.gates().stream()
+                .collect(Collectors.toMap(
+                        AirportGateEvent::gateCode,
+                        Function.identity(),
+                        (existing, duplicate) -> existing));
+        Set<String> incomingCodes = incomingGatesByCode.keySet();
 
-            incomingCodes.forEach(code -> {
-                boolean exists = airport.getGates().stream()
-                        .anyMatch(g -> g.getCode().equals(code));
-                if (!exists) {
-                    Gate gate = new Gate(Objects.hash(event.id(), code), code, airport);
-                    airport.addGate(gate);
-                }
-            });
+        List<Gate> toRemove = airport.getGates().stream()
+                .filter(g -> !incomingCodes.contains(g.getCode()))
+                .toList();
+        toRemove.forEach(airport::removeGate);
 
-            airportRepository.update(airport);
+        incomingGatesByCode.forEach((code, gateEvent) -> {
+            boolean exists = airport.getGates().stream()
+                    .anyMatch(g -> g.getCode().equals(code));
+            if (!exists) {
+                airport.addGate(FlightEventMapper.toGate(gateEvent, airport));
+            }
         });
+
+        airportRepository.update(airport);
     }
 }

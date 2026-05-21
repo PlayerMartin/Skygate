@@ -2,6 +2,7 @@ package cz.muni.fi.pa165.flightservice.application.service;
 
 import cz.muni.fi.pa165.flightservice.application.dto.FlightCreateDTO;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
+import cz.muni.fi.pa165.flightservice.application.exception.FlightReservationConflictException;
 import cz.muni.fi.pa165.flightservice.application.mapper.FlightEventMapper;
 import cz.muni.fi.pa165.flightservice.application.mapper.FlightMapper;
 import cz.muni.fi.pa165.flightservice.application.messaging.FlightEventPublisher;
@@ -14,18 +15,30 @@ import cz.muni.fi.pa165.flightservice.domain.repository.AirportRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.FlightRepository;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
+import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 
 @Service
 @Transactional
 public class FlightService {
+    private static final Duration RESERVATION_BUFFER = Duration.ofMinutes(30);
+    private static final List<FlightStatus> RESERVATION_BLOCKING_STATUSES = List.of(
+            FlightStatus.SCHEDULED,
+            FlightStatus.DELAYED,
+            FlightStatus.IN_PROGRESS);
+
     private final FlightRepository flightRepository;
     private final AircraftRepository aircraftRepository;
     private final AirportRepository airportRepository;
@@ -74,16 +87,19 @@ public class FlightService {
                         .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + crewId)))
                 .toList();
 
-        Flight created = flightRepository.create(
-                        Flight.builder()
-                                .origin(origin)
-                                .destination(destination)
-                                .departureGateCode(dto.departureGateCode())
-                                .arrivalGateCode(dto.arrivalGateCode())
-                                .scheduledDeparture(dto.scheduledDeparture())
-                                .aircraft(aircraft)
-                                .withCrew(captain, coPilot, cabinCrew)
-                                .build())
+        Flight flight = Flight.builder()
+                .origin(origin)
+                .destination(destination)
+                .departureGateCode(dto.departureGateCode())
+                .arrivalGateCode(dto.arrivalGateCode())
+                .scheduledDeparture(dto.scheduledDeparture())
+                .aircraft(aircraft)
+                .withCrew(captain, coPilot, cabinCrew)
+                .build();
+
+        validateReservationAvailability(flight);
+
+        Flight created = flightRepository.create(flight)
                 .orElseThrow(() -> new IllegalStateException("Failed to create flight"));
 
         eventPublisher.flightCreated(FlightEventMapper.toCreatedEvent(created));
@@ -179,5 +195,85 @@ public class FlightService {
                 .map(empId -> employeeRepository.getByForeignId(empId)
                         .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + empId)))
                 .toList();
+    }
+
+    private void validateReservationAvailability(Flight candidate) {
+        List<Integer> employeeIds = allEmployeeIds(candidate);
+
+        List<Flight> conflicts = flightRepository.getReservationConflicts(
+                candidate.getAircraft().getForeignId(),
+                candidate.getOrigin().getForeignId(),
+                candidate.getDepartureGateCode(),
+                candidate.getDestination().getForeignId(),
+                candidate.getArrivalGateCode(),
+                employeeIds,
+                candidate.getScheduledDeparture().minus(RESERVATION_BUFFER),
+                candidate.getScheduledArrival().plus(RESERVATION_BUFFER),
+                RESERVATION_BLOCKING_STATUSES);
+
+        if (!conflicts.isEmpty()) {
+            throw new FlightReservationConflictException(buildReservationConflictMessage(candidate, conflicts));
+        }
+    }
+
+    private List<Integer> allEmployeeIds(Flight flight) {
+        List<Integer> employeeIds = new ArrayList<>();
+        employeeIds.add(flight.getPilot().getForeignId());
+        employeeIds.add(flight.getCoPilot().getForeignId());
+        flight.getCabinCrew().stream()
+                .map(Employee::getForeignId)
+                .forEach(employeeIds::add);
+        return employeeIds.stream().distinct().toList();
+    }
+
+    private String buildReservationConflictMessage(Flight candidate, List<Flight> conflicts) {
+        Set<String> details = new LinkedHashSet<>();
+        for (Flight conflict : conflicts) {
+            collectAircraftConflict(candidate, conflict, details);
+            collectGateConflicts(candidate, conflict, details);
+            collectEmployeeConflicts(candidate, conflict, details);
+        }
+
+        if (details.isEmpty()) {
+            return "Requested flight resources are already reserved by another active flight";
+        }
+        return "Requested flight resources are already reserved: " + String.join("; ", details);
+    }
+
+    private void collectAircraftConflict(Flight candidate, Flight conflict, Set<String> details) {
+        int aircraftId = candidate.getAircraft().getForeignId();
+        if (conflict.getAircraft().getForeignId() == aircraftId) {
+            details.add("aircraft " + aircraftId + " by flight " + conflict.getId());
+        }
+    }
+
+    private void collectGateConflicts(Flight candidate, Flight conflict, Set<String> details) {
+        List<AirportGate> candidateAirportGates = List.of(
+                new AirportGate(candidate.getOrigin().getForeignId(), candidate.getDepartureGateCode()),
+                new AirportGate(candidate.getDestination().getForeignId(), candidate.getArrivalGateCode()));
+        List<AirportGate> conflictAirportGates = List.of(
+                new AirportGate(conflict.getOrigin().getForeignId(), conflict.getDepartureGateCode()),
+                new AirportGate(conflict.getDestination().getForeignId(), conflict.getArrivalGateCode()));
+
+        for (AirportGate candidateAirportGate : candidateAirportGates) {
+            for (AirportGate conflictAirportGate : conflictAirportGates) {
+                if (candidateAirportGate.airportId() == conflictAirportGate.airportId()
+                        && Objects.equals(candidateAirportGate.gateCode(), conflictAirportGate.gateCode())) {
+                    details.add("gate " + candidateAirportGate.gateCode()
+                            + " at airport " + candidateAirportGate.airportId()
+                            + " by flight " + conflict.getId());
+                }
+            }
+        }
+    }
+
+    private void collectEmployeeConflicts(Flight candidate, Flight conflict, Set<String> details) {
+        Set<Integer> candidateEmployeeIds = new LinkedHashSet<>(allEmployeeIds(candidate));
+        allEmployeeIds(conflict).stream()
+                .filter(candidateEmployeeIds::contains)
+                .forEach(employeeId -> details.add("employee " + employeeId + " by flight " + conflict.getId()));
+    }
+
+    private record AirportGate(int airportId, String gateCode) {
     }
 }
