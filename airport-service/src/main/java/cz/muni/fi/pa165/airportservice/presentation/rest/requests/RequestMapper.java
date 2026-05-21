@@ -1,6 +1,7 @@
 package cz.muni.fi.pa165.airportservice.presentation.rest.requests;
 
 import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportGateDto;
 import cz.muni.fi.pa165.airportservice.application.dto.UpdateAirportDto;
 
 public class RequestMapper {
@@ -25,5 +26,9 @@ public class RequestMapper {
                 request.xCoordinate(),
                 request.yCoordinate()
         );
+    }
+
+    public static CreateAirportGateDto toDto(CreateAirportGateRequest request) {
+        return new CreateAirportGateDto(request.gateCode());
     }
 }

@@ -28,7 +28,7 @@ class AirportFacadeTest {
     private AirportFacade airportFacade;
 
     private static final AirportDto BRQ_DTO = new AirportDto(
-            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 4
+            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 4, List.of()
     );
     private static final CreateAirportDto CREATE_BRQ_DTO = new CreateAirportDto(
             "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340

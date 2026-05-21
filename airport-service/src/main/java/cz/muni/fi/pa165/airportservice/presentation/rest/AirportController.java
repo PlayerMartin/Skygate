@@ -5,6 +5,7 @@ import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
 import cz.muni.fi.pa165.airportservice.application.facade.AirportFacade;
 import cz.muni.fi.pa165.airportservice.config.SecurityConfig;
+import cz.muni.fi.pa165.airportservice.presentation.rest.requests.CreateAirportGateRequest;
 import cz.muni.fi.pa165.airportservice.presentation.rest.requests.CreateAirportRequest;
 import cz.muni.fi.pa165.airportservice.presentation.rest.requests.RequestMapper;
 import cz.muni.fi.pa165.airportservice.presentation.rest.requests.UpdateAirportRequest;
@@ -83,6 +84,27 @@ public class AirportController {
     @ApiResponse(responseCode = "404", description = "Airport not found")
     public ResponseEntity<AirportDto> update(@PathVariable int id, @Valid @RequestBody UpdateAirportRequest request) {
         return ResponseEntity.ok(airportFacade.update(id, RequestMapper.toDto(request)));
+    }
+
+    @PostMapping("/{id}/gates")
+    @Operation(summary = "Add a gate to an airport")
+    @ApiResponse(responseCode = "200", description = "Gate added")
+    @ApiResponse(responseCode = "400", description = "Invalid gate data")
+    @ApiResponse(responseCode = "404", description = "Airport not found")
+    public ResponseEntity<AirportDto> addGate(
+            @PathVariable int id,
+            @Valid @RequestBody CreateAirportGateRequest request
+    ) {
+        return ResponseEntity.ok(airportFacade.addGate(id, RequestMapper.toDto(request)));
+    }
+
+    @DeleteMapping("/{id}/gates/{gateId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Remove a gate from an airport")
+    @ApiResponse(responseCode = "204", description = "Gate removed")
+    @ApiResponse(responseCode = "404", description = "Airport or gate not found")
+    public void removeGate(@PathVariable int id, @PathVariable int gateId) {
+        airportFacade.removeGate(id, gateId);
     }
 
     @PatchMapping("/{id}/waiting-passengers/add")

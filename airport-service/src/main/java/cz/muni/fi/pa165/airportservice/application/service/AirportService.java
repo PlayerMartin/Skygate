@@ -1,6 +1,7 @@
 package cz.muni.fi.pa165.airportservice.application.service;
 
 import cz.muni.fi.pa165.airportservice.application.dto.*;
+import cz.muni.fi.pa165.airportservice.application.exception.AirportGateNotFoundException;
 import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
 import cz.muni.fi.pa165.airportservice.application.mapper.AirportEventMapper;
 import cz.muni.fi.pa165.airportservice.application.mapper.AirportMapper;
@@ -33,8 +34,13 @@ public class AirportService {
     public AirportDto update(int id, UpdateAirportDto airportDto) {
         Airport existingAirport = getAirportByIdOrThrow(id);
         Airport airportToUpdate = AirportMapper.toDomain(airportDto);
-        airportToUpdate.setWaitingPassengerCount(existingAirport.getWaitingPassengerCount());
-        Airport updatedAirport = airportRepository.update(id, airportToUpdate);
+        existingAirport.setCountry(airportToUpdate.getCountry());
+        existingAirport.setCity(airportToUpdate.getCity());
+        existingAirport.setAirportCode(airportToUpdate.getAirportCode());
+        existingAirport.setTimeZone(airportToUpdate.getTimeZone());
+        existingAirport.setXCoordinate(airportToUpdate.getXCoordinate());
+        existingAirport.setYCoordinate(airportToUpdate.getYCoordinate());
+        Airport updatedAirport = airportRepository.update(id, existingAirport);
         publisher.publishAirportUpdatedEvent(AirportEventMapper.toUpdatedEvent(updatedAirport));
         return AirportMapper.toDto(updatedAirport);
     }
@@ -101,6 +107,24 @@ public class AirportService {
         airport.setWaitingPassengerCount(0);
 
         return AirportMapper.toDto(airportRepository.update(id, airport));
+    }
+
+    public AirportDto addGate(int airportId, CreateAirportGateDto gateDto) {
+        Airport airport = getAirportByIdOrThrow(airportId);
+        airport.addGate(gateDto.gateCode());
+        Airport updatedAirport = airportRepository.update(airportId, airport);
+        publisher.publishAirportUpdatedEvent(AirportEventMapper.toUpdatedEvent(updatedAirport));
+
+        return AirportMapper.toDto(updatedAirport);
+    }
+
+    public void removeGate(int airportId, int gateId) {
+        Airport airport = getAirportByIdOrThrow(airportId);
+        airport.removeGate(gateId)
+                .orElseThrow(() -> new AirportGateNotFoundException(
+                        "Gate with id " + gateId + " does not exist at airport " + airportId));
+        Airport updatedAirport = airportRepository.update(airportId, airport);
+        publisher.publishAirportUpdatedEvent(AirportEventMapper.toUpdatedEvent(updatedAirport));
     }
 
     private Airport getAirportByIdOrThrow(int id) {

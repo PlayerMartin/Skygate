@@ -49,4 +49,12 @@ public class AirportFacade {
     public AirportDto resetWaitingPassengers(int id) {
         return airportService.resetWaitingPassengers(id);
     }
+
+    public AirportDto addGate(int airportId, CreateAirportGateDto gateDto) {
+        return airportService.addGate(airportId, gateDto);
+    }
+
+    public void removeGate(int airportId, int gateId) {
+        airportService.removeGate(airportId, gateId);
+    }
 }
