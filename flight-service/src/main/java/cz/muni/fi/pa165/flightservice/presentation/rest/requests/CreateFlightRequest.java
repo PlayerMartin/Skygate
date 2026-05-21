@@ -13,7 +13,6 @@ public record CreateFlightRequest(
         @NotBlank(message = "departureGateCode must not be blank") String departureGateCode,
         @NotBlank(message = "arrivalGateCode must not be blank") String arrivalGateCode,
         @NotNull(message = "scheduledDeparture must not be null") Instant scheduledDeparture,
-        @NotNull(message = "scheduledArrival must not be null") Instant scheduledArrival,
         @Positive(message = "aircraftId must be positive") int aircraftId,
         @Positive(message = "captainId must be positive") int captainId,
         @Positive(message = "copilotId must be positive") int copilotId,

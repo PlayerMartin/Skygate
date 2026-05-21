@@ -10,7 +10,6 @@ public class RequestMapper {
                 request.departureGateCode(),
                 request.arrivalGateCode(),
                 request.scheduledDeparture(),
-                request.scheduledArrival(),
                 request.aircraftId(),
                 request.captainId(),
                 request.copilotId(),
@@ -18,3 +17,4 @@ public class RequestMapper {
         );
     }
 }
+

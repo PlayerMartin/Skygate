@@ -9,7 +9,6 @@ public record FlightCreateDTO(
     String departureGateCode,
     String arrivalGateCode,
     Instant scheduledDeparture,
-    Instant scheduledArrival,
     int aircraftId,
     int captainId,
     int coPilotId,

@@ -21,7 +21,6 @@ import java.util.Objects;
  */
 public final class FlightTestData {
     public static final Instant SCHEDULED_DEPARTURE = Instant.parse("2026-03-27T10:15:30Z");
-    public static final Instant SCHEDULED_ARRIVAL = Instant.parse("2026-03-27T12:45:30Z");
 
     private FlightTestData() {
     }
@@ -101,7 +100,6 @@ public final class FlightTestData {
                 "A10",
                 "B20",
                 SCHEDULED_DEPARTURE,
-                SCHEDULED_ARRIVAL,
                 100,
                 101,
                 102,
@@ -115,7 +113,6 @@ public final class FlightTestData {
                 "A10",
                 "B20",
                 SCHEDULED_DEPARTURE,
-                SCHEDULED_ARRIVAL,
                 100,
                 101,
                 102,

@@ -115,7 +115,6 @@ class FlightIntegrationTest {
                 "A1",
                 "B2",
                 Instant.now().plusSeconds(3600),
-                Instant.now().plusSeconds(7200),
                 aircraft.getForeignId(),
                 captain.getForeignId(),
                 coPilot.getForeignId(),
@@ -158,7 +157,6 @@ class FlightIntegrationTest {
                 "A1",
                 "B2",
                 Instant.now().plusSeconds(3600),
-                Instant.now().plusSeconds(7200),
                 aircraft.getForeignId(),
                 captain.getForeignId(),
                 coPilot.getForeignId(),
@@ -223,7 +221,6 @@ class FlightIntegrationTest {
                 "", // invalid
                 "B2",
                 Instant.now().plusSeconds(3600),
-                Instant.now().plusSeconds(7200),
                 aircraft.getForeignId(),
                 captain.getForeignId(),
                 coPilot.getForeignId(),
