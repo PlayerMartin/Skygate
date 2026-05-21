@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
-import java.time.ZonedDateTime;
 import java.util.*;
 
 @Entity
@@ -21,7 +20,7 @@ public class Flight {
             joinColumns = @JoinColumn(name = "flight_id"),
             inverseJoinColumns = @JoinColumn(name = "employee_id")
     )
-    private List<Employee> cabinCrew = new ArrayList<>();
+    private final List<Employee> cabinCrew = new ArrayList<>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -47,8 +46,11 @@ public class Flight {
     @JoinColumn(name = "aircraft_id", nullable = false)
     private Aircraft aircraft;
 
-    @Column(name = "gate_code", nullable = false)
-    private String gateCode;
+    @Column(name = "departure_gate_code", nullable = false)
+    private String departureGateCode;
+
+    @Column(name = "arrival_gate_code", nullable = false)
+    private String arrivalGateCode;
 
     @Column(name = "scheduled_departure", nullable = false)
     private Instant scheduledDeparture;
@@ -72,7 +74,8 @@ public class Flight {
     public Flight(
             Airport origin,
             Airport destination,
-            String gateCode,
+            String departureGateCode,
+            String arrivalGateCode,
             Instant scheduledDeparture,
             Instant scheduledArrival,
             Aircraft aircraft,
@@ -84,7 +87,8 @@ public class Flight {
         Objects.requireNonNull(aircraft, "Aircraft is required");
         Objects.requireNonNull(pilot, "Captain is required");
         Objects.requireNonNull(coPilot, "Co-pilot is required");
-        Objects.requireNonNull(gateCode, "Gate code is required");
+        Objects.requireNonNull(departureGateCode, "Departure gate code is required");
+        Objects.requireNonNull(arrivalGateCode, "Arrival gate code is required");
         Objects.requireNonNull(scheduledDeparture, "Scheduled departure is required");
         Objects.requireNonNull(scheduledArrival, "Scheduled arrival is required");
         Objects.requireNonNull(cabinCrew, "Cabin crew is required");
@@ -99,7 +103,8 @@ public class Flight {
         this.coPilot = coPilot;
         this.origin = origin;
         this.destination = destination;
-        this.gateCode = gateCode;
+        this.departureGateCode = departureGateCode;
+        this.arrivalGateCode = arrivalGateCode;
         this.scheduledDeparture = scheduledDeparture;
         this.scheduledArrival = scheduledArrival;
         this.aircraft = aircraft;
@@ -107,6 +112,10 @@ public class Flight {
         cabinCrew.stream()
                 .filter(Objects::nonNull)
                 .forEach(this.cabinCrew::add);
+    }
+
+    public static FlightBuilder builder() {
+        return new FlightBuilder();
     }
 
     public void setPilot(Employee pilot) {
@@ -155,15 +164,14 @@ public class Flight {
         this.destination = destination;
     }
 
-    public void setGateCode(String gateCode) {
+    public void setDepartureGateCode(String departureGateCode) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
-        this.gateCode = gateCode;
+        this.departureGateCode = departureGateCode;
     }
 
-    public ZonedDateTime localActualArrival() {
-        if (actualArrival == null)
-            return null;
-        return actualArrival.atZone(destination.getTimeZoneId());
+    public void setArrivalGateCode(String arrivalGateCode) {
+        requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        this.arrivalGateCode = arrivalGateCode;
     }
 
     public void addCabinCrew(Employee employee) {
@@ -213,14 +221,11 @@ public class Flight {
         return "Flight[" + id + " " + status + "]";
     }
 
-    public static FlightBuilder builder() {
-        return new FlightBuilder();
-    }
-
     public static class FlightBuilder {
         private Airport origin;
         private Airport destination;
-        private String gateCode;
+        private String departureGateCode;
+        private String arrivalGateCode;
         private Instant scheduledDeparture;
         private Instant scheduledArrival;
         private Aircraft aircraft;
@@ -238,8 +243,13 @@ public class Flight {
             return this;
         }
 
-        public FlightBuilder gateCode(String gateCode) {
-            this.gateCode = gateCode;
+        public FlightBuilder departureGateCode(String departureGateCode) {
+            this.departureGateCode = departureGateCode;
+            return this;
+        }
+
+        public FlightBuilder arrivalGateCode(String arrivalGateCode) {
+            this.arrivalGateCode = arrivalGateCode;
             return this;
         }
 
@@ -265,7 +275,8 @@ public class Flight {
             return new Flight(
                     origin,
                     destination,
-                    gateCode,
+                    departureGateCode,
+                    arrivalGateCode,
                     scheduledDeparture,
                     scheduledArrival,
                     aircraft,

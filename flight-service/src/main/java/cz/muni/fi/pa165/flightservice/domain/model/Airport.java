@@ -5,7 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
@@ -14,6 +16,9 @@ import java.util.Objects;
 @NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
 @Table(name = "airport")
 public class Airport {
+    @OneToMany(mappedBy = "airport", cascade = CascadeType.ALL, orphanRemoval = true)
+    private final List<Gate> gates = new ArrayList<>();
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Setter(lombok.AccessLevel.NONE)
@@ -23,32 +28,38 @@ public class Airport {
     @Column(nullable = false, unique = true)
     private int foreignId;
 
-    @Column(nullable = false)
-    private String code;
+    @Column(name = "x_coord", nullable = false)
+    private int xCoord;
 
-    @Column(nullable = false)
-    private String name;
+    @Column(name = "y_coord", nullable = false)
+    private int yCoord;
 
-    @Column(nullable = false)
-    private String city;
-
-    @Column(nullable = false)
-    private String country;
-
-    @Column(nullable = false)
-    private ZoneId timeZoneId;
-
-
-    public Airport(int id, int foreignId, String code, String name, String city, String country, ZoneId timeZoneId) {
-        Objects.requireNonNull(code, "Airport code required");
-        Objects.requireNonNull(timeZoneId, "Time zone is required");
+    public Airport(int id, int foreignId, int xCoord, int yCoord) {
         this.id = id;
         this.foreignId = foreignId;
-        this.code = code.toUpperCase();
-        this.name = name;
-        this.city = city;
-        this.country = country;
-        this.timeZoneId = timeZoneId;
+        this.xCoord = xCoord;
+        this.yCoord = yCoord;
+    }
+
+    public double distanceTo(Airport other) {
+        int dx = this.xCoord - other.xCoord;
+        int dy = this.yCoord - other.yCoord;
+        return Math.sqrt(dx * (double) dx + dy * (double) dy);
+    }
+
+    public void addGate(Gate gate) {
+        Objects.requireNonNull(gate, "Gate must not be null");
+        gates.add(gate);
+        gate.setAirport(this);
+    }
+
+    public void removeGate(Gate gate) {
+        gates.remove(gate);
+        gate.setAirport(null);
+    }
+
+    public List<Gate> getGates() {
+        return Collections.unmodifiableList(gates);
     }
 
     @Override
@@ -65,6 +76,6 @@ public class Airport {
 
     @Override
     public String toString() {
-        return "Airport[" + code + "]";
+        return "Airport[" + foreignId + "]";
     }
 }
