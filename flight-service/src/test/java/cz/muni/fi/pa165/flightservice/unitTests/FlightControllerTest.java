@@ -49,7 +49,7 @@ class FlightControllerTest {
                         .queryParam("destinationAirportID", "2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(42))
-                .andExpect(jsonPath("$[0].gateCode").value("A10"))
+                .andExpect(jsonPath("$[0].departureGateCode").value("A10"))
                 .andExpect(jsonPath("$[0].aircraftId").value(100));
 
         ArgumentCaptor<SearchFilter> captor = ArgumentCaptor.forClass(SearchFilter.class);

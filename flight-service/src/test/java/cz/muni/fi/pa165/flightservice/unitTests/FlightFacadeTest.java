@@ -175,15 +175,27 @@ class FlightFacadeTest {
     }
 
     @Test
-    void setGateCode_valueProvided_delegatesToService() {
+    void setDepartureGateCode_valueProvided_delegatesToService() {
         FlightDTO expected = FlightTestData.dto();
-        when(flightService.setGateCode(42, "B12")).thenReturn(Optional.of(expected));
+        when(flightService.setDepartureGateCode(42, "B12")).thenReturn(Optional.of(expected));
 
-        Optional<FlightDTO> result = flightFacade.setGateCode(42, "B12");
+        Optional<FlightDTO> result = flightFacade.setDepartureGateCode(42, "B12");
 
         assertTrue(result.isPresent());
         assertSame(expected, result.get());
-        verify(flightService).setGateCode(42, "B12");
+        verify(flightService).setDepartureGateCode(42, "B12");
+    }
+
+    @Test
+    void setArrivalGateCode_valueProvided_delegatesToService() {
+        FlightDTO expected = FlightTestData.dto();
+        when(flightService.setArrivalGateCode(42, "C12")).thenReturn(Optional.of(expected));
+
+        Optional<FlightDTO> result = flightFacade.setArrivalGateCode(42, "C12");
+
+        assertTrue(result.isPresent());
+        assertSame(expected, result.get());
+        verify(flightService).setArrivalGateCode(42, "C12");
     }
 
     @Test

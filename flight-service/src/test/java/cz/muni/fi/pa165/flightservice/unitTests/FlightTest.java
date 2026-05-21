@@ -6,8 +6,6 @@ import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,6 +26,7 @@ class FlightTest {
                         FlightTestData.prague(1),
                         FlightTestData.newYork(2),
                         "A10",
+                        "B20",
                         FlightTestData.SCHEDULED_ARRIVAL,
                         FlightTestData.SCHEDULED_DEPARTURE,
                         FlightTestData.aircraft(100),
@@ -88,19 +87,6 @@ class FlightTest {
     }
 
     @Test
-    void localActualArrival_completedFlight_returnsDestinationZoneDateTime() {
-        Flight flight = FlightTestData.scheduledFlight();
-        Instant departure = Instant.parse("2026-03-27T10:20:00Z");
-        Instant arrival = Instant.parse("2026-03-27T12:50:00Z");
-
-        flight.depart(departure, 0);
-        flight.complete(arrival);
-
-        ZonedDateTime expected = arrival.atZone(ZoneId.of("America/New_York"));
-        assertEquals(expected, flight.localActualArrival());
-    }
-
-    @Test
     void setOrigin_scheduledFlight_changesOrigin() {
         Flight flight = FlightTestData.scheduledFlight();
 
@@ -110,12 +96,12 @@ class FlightTest {
     }
 
     @Test
-    void setGateCode_delayedFlight_changesGateCode() {
+    void setDepartureGateCode_delayedFlight_changesGateCode() {
         Flight flight = FlightTestData.scheduledFlight();
         flight.delay();
 
-        flight.setGateCode("B12");
+        flight.setDepartureGateCode("B12");
 
-        assertEquals("B12", flight.getGateCode());
+        assertEquals("B12", flight.getDepartureGateCode());
     }
 }

@@ -8,10 +8,8 @@ import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
 import cz.muni.fi.pa165.flightservice.presentation.rest.requests.CreateFlightRequest;
-import cz.muni.fi.pa165.shared.enums.employee.Role;
 
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.List;
 
 /**
@@ -26,28 +24,27 @@ public final class FlightTestData {
     }
 
     public static Airport prague(int id) {
-        return new Airport(0, id, "PRG", "Vaclav Havel Airport Prague", "Prague", "Czech Republic",
-                ZoneId.of("Europe/Prague"));
+        return new Airport(0, id, 0, 0);
     }
 
     public static Airport newYork(int id) {
-        return new NewYorkWithId(id);
+        return new Airport(0, id, 5000, 0);
     }
 
     public static Aircraft aircraft(int id) {
-        return new Aircraft(id, "OK-123", "Boeing 737", 180, 10, 10);
+        return new Aircraft(id, 180, 6000);
     }
 
     public static Employee captain(int id) {
-        return new Employee(id, "John", "Doe", Role.PILOT);
+        return new Employee(id);
     }
 
     public static Employee coPilot(int id) {
-        return new Employee(id, "Jane", "Smith", Role.PILOT);
+        return new Employee(id);
     }
 
     public static Employee flightAttendant(int id) {
-        return new Employee(id, "Alice", "Brown", Role.FLIGHT_ATTENDANT);
+        return new Employee(id);
     }
 
     public static Flight scheduledFlight() {
@@ -55,6 +52,7 @@ public final class FlightTestData {
                 prague(1),
                 newYork(2),
                 "A10",
+                "B20",
                 SCHEDULED_DEPARTURE,
                 SCHEDULED_ARRIVAL,
                 aircraft(100),
@@ -92,6 +90,7 @@ public final class FlightTestData {
                 1,
                 2,
                 "A10",
+                "B20",
                 SCHEDULED_DEPARTURE,
                 SCHEDULED_ARRIVAL,
                 100,
@@ -105,6 +104,7 @@ public final class FlightTestData {
                 1,
                 2,
                 "A10",
+                "B20",
                 SCHEDULED_DEPARTURE,
                 SCHEDULED_ARRIVAL,
                 100,
@@ -115,12 +115,5 @@ public final class FlightTestData {
 
     public static FlightDTO dto() {
         return FlightMapper.toDto(scheduledFlight());
-    }
-
-    private static class NewYorkWithId extends Airport {
-        public NewYorkWithId(int id) {
-            super(0, id, "JFK", "John F. Kennedy International Airport", "New York", "United States",
-                    ZoneId.of("America/New_York"));
-        }
     }
 }

@@ -12,7 +12,6 @@ import cz.muni.fi.pa165.flightservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.FlightRepository;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
 import cz.muni.fi.pa165.flightservice.presentation.rest.requests.CreateFlightRequest;
-import cz.muni.fi.pa165.shared.enums.employee.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +26,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.List;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -75,27 +73,27 @@ class FlightIntegrationTest {
                 .forEach(a -> aircraftRepository.delete(a.getId()));
 
         origin = airportRepository.create(
-                new Airport(0, 1, "VIE", "Vienna", "Vienna", "AT", ZoneId.of("Europe/Vienna"))
+                new Airport(0, 1, 0, 0)
         ).orElseThrow();
 
         destination = airportRepository.create(
-                new Airport(0, 2, "PRG", "Prague", "Prague", "CZ", ZoneId.of("Europe/Prague"))
+                new Airport(0, 2, 1000, 0)
         ).orElseThrow();
 
         aircraft = aircraftRepository.create(
-                new Aircraft(1, "OK-001", "A320", 180, 10, 10)
+                new Aircraft(1, 180, 5000)
         ).orElseThrow();
 
         captain = employeeRepository.create(
-                new Employee(1, "John", "Doe", Role.PILOT)
+                new Employee(1)
         ).orElseThrow();
 
         coPilot = employeeRepository.create(
-                new Employee(2, "Jane", "Doe", Role.PILOT)
+                new Employee(2)
         ).orElseThrow();
 
         crew = employeeRepository.create(
-                new Employee(3, "Crew", "One", Role.FLIGHT_ATTENDANT)
+                new Employee(3)
         ).orElseThrow();
     }
 
@@ -105,6 +103,7 @@ class FlightIntegrationTest {
                 origin.getForeignId(),
                 destination.getForeignId(),
                 "A1",
+                "B2",
                 Instant.now().plusSeconds(3600),
                 Instant.now().plusSeconds(7200),
                 aircraft.getForeignId(),
@@ -147,6 +146,7 @@ class FlightIntegrationTest {
                 origin.getForeignId(),
                 destination.getForeignId(),
                 "A1",
+                "B2",
                 Instant.now().plusSeconds(3600),
                 Instant.now().plusSeconds(7200),
                 aircraft.getForeignId(),
@@ -211,6 +211,7 @@ class FlightIntegrationTest {
                 origin.getForeignId(),
                 destination.getForeignId(),
                 "", // invalid
+                "B2",
                 Instant.now().plusSeconds(3600),
                 Instant.now().plusSeconds(7200),
                 aircraft.getForeignId(),
@@ -231,7 +232,7 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         Employee crew2 = employeeRepository.create(
-                new Employee(4, "Crew", "Two", Role.FLIGHT_ATTENDANT)
+                new Employee(4)
         ).orElseThrow();
 
         mockMvc.perform(post("/api/flights/" + id + "/cabin-crew")
@@ -257,7 +258,7 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         Aircraft newAircraft = aircraftRepository.create(
-                new Aircraft(2, "OK-999", "B737", 160, 10, 10)
+                new Aircraft(2, 160, 5000)
         ).orElseThrow();
 
         mockMvc.perform(patch("/api/flights/" + id + "/aircraft/" + newAircraft.getForeignId())
@@ -270,11 +271,11 @@ class FlightIntegrationTest {
     void setGateCode() throws Exception {
         int id = createFlight();
 
-        mockMvc.perform(patch("/api/flights/" + id + "/gate-code")
+        mockMvc.perform(patch("/api/flights/" + id + "/departure-gate-code")
                         .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .param("gateCode", "B12"))
+                        .param("departureGateCode", "B12"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.gateCode").value("B12"));
+                .andExpect(jsonPath("$.departureGateCode").value("B12"));
     }
 
     @Test
