@@ -74,18 +74,13 @@ public class FlightService {
                         .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + crewId)))
                 .toList();
 
-        double distance = origin.distanceTo(destination);
-        if (distance > aircraft.getRangeKm())
-            throw new IllegalArgumentException(
-                    "Flight distance (%.2f km) exceeds aircraft range (%d km)".formatted(distance, aircraft.getRangeKm()));
-
         Flight created = flightRepository.create(
                         Flight.builder()
                                 .origin(origin)
                                 .destination(destination)
                                 .departureGateCode(dto.departureGateCode())
                                 .arrivalGateCode(dto.arrivalGateCode())
-                                .scheduled(dto.scheduledDeparture(), dto.scheduledArrival())
+                                .scheduledDeparture(dto.scheduledDeparture())
                                 .aircraft(aircraft)
                                 .withCrew(captain, coPilot, cabinCrew)
                                 .build())

@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.flightservice.domain.model;
 
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -77,7 +78,6 @@ public class Flight {
             String departureGateCode,
             String arrivalGateCode,
             Instant scheduledDeparture,
-            Instant scheduledArrival,
             Aircraft aircraft,
             Employee pilot,
             Employee coPilot,
@@ -90,14 +90,22 @@ public class Flight {
         Objects.requireNonNull(departureGateCode, "Departure gate code is required");
         Objects.requireNonNull(arrivalGateCode, "Arrival gate code is required");
         Objects.requireNonNull(scheduledDeparture, "Scheduled departure is required");
-        Objects.requireNonNull(scheduledArrival, "Scheduled arrival is required");
         Objects.requireNonNull(cabinCrew, "Cabin crew is required");
         if (cabinCrew.stream().noneMatch(Objects::nonNull))
             throw new IllegalArgumentException("Cabin crew must have at least one non-null member");
-        if (!scheduledArrival.isAfter(scheduledDeparture))
-            throw new IllegalArgumentException("Arrival must be after departure");
+        requireRole(pilot, Role.PILOT, "Pilot");
+        requireRole(coPilot, Role.PILOT, "Co-pilot");
+        cabinCrew.stream().filter(Objects::nonNull)
+                .forEach(e -> requireRole(e, Role.FLIGHT_ATTENDANT, "Cabin crew"));
         requireGateExists(origin, departureGateCode, "Departure gate");
         requireGateExists(destination, arrivalGateCode, "Arrival gate");
+
+        double distance = origin.distanceTo(destination);
+        if (distance > aircraft.getRangeKm())
+            throw new IllegalArgumentException(
+                    "Flight distance (%.2f km) exceeds aircraft range (%d km)".formatted(distance, aircraft.getRangeKm()));
+
+        long flightTimeMillis = (long) ((distance / aircraft.getSpeed()) * 3600 * 1000);
 
         this.id = 0;
         this.passengerCount = 0;
@@ -108,7 +116,7 @@ public class Flight {
         this.departureGateCode = departureGateCode;
         this.arrivalGateCode = arrivalGateCode;
         this.scheduledDeparture = scheduledDeparture;
-        this.scheduledArrival = scheduledArrival;
+        this.scheduledArrival = scheduledDeparture.plusMillis(flightTimeMillis);
         this.aircraft = aircraft;
         this.status = FlightStatus.SCHEDULED;
         cabinCrew.stream()
@@ -122,11 +130,13 @@ public class Flight {
 
     public void setPilot(Employee pilot) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        requireRole(pilot, Role.PILOT, "Pilot");
         this.pilot = pilot;
     }
 
     public void setCoPilot(Employee coPilot) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        requireRole(coPilot, Role.PILOT, "Co-pilot");
         this.coPilot = coPilot;
     }
 
@@ -182,6 +192,7 @@ public class Flight {
 
     public void addCabinCrew(Employee employee) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        requireRole(employee, Role.FLIGHT_ATTENDANT, "Cabin crew");
         if (!cabinCrew.contains(employee))
             cabinCrew.add(employee);
     }
@@ -198,6 +209,11 @@ public class Flight {
     public void reassignAircraft(Aircraft aircraft) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
         this.aircraft = aircraft;
+    }
+
+    private static void requireRole(Employee employee, Role expected, String label) {
+        if (employee.getRole() != expected)
+            throw new IllegalArgumentException(label + " must have role " + expected + " but was " + employee.getRole());
     }
 
     private static void requireGateExists(Airport airport, String gateCode, String label) {
@@ -240,7 +256,6 @@ public class Flight {
         private String departureGateCode;
         private String arrivalGateCode;
         private Instant scheduledDeparture;
-        private Instant scheduledArrival;
         private Aircraft aircraft;
         private Employee pilot;
         private Employee coPilot;
@@ -266,9 +281,8 @@ public class Flight {
             return this;
         }
 
-        public FlightBuilder scheduled(Instant departure, Instant arrival) {
+        public FlightBuilder scheduledDeparture(Instant departure) {
             this.scheduledDeparture = departure;
-            this.scheduledArrival = arrival;
             return this;
         }
 
@@ -291,7 +305,6 @@ public class Flight {
                     departureGateCode,
                     arrivalGateCode,
                     scheduledDeparture,
-                    scheduledArrival,
                     aircraft,
                     pilot,
                     coPilot,
