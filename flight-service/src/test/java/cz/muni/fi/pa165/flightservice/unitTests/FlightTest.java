@@ -6,8 +6,6 @@ import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,21 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class FlightTest {
 
     @Test
-    void constructor_arrivalBeforeDeparture_throwsIllegalArgumentException() {
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> new Flight(
-                        FlightTestData.prague(1),
-                        FlightTestData.newYork(2),
-                        "A10",
-                        FlightTestData.SCHEDULED_ARRIVAL,
-                        FlightTestData.SCHEDULED_DEPARTURE,
-                        FlightTestData.aircraft(100),
-                        FlightTestData.captain(101),
-                        FlightTestData.coPilot(102),
-                        List.of(FlightTestData.flightAttendant(103))));
+    void constructor_calculatesArrivalFromDistanceAndSpeed() {
+        Flight flight = FlightTestData.scheduledFlight();
 
-        assertEquals("Arrival must be after departure", ex.getMessage());
+        assertEquals(FlightTestData.SCHEDULED_DEPARTURE, flight.getScheduledDeparture());
+        assertEquals(FlightTestData.SCHEDULED_DEPARTURE.plusSeconds(20000), flight.getScheduledArrival());
     }
 
     @Test
@@ -88,34 +76,22 @@ class FlightTest {
     }
 
     @Test
-    void localActualArrival_completedFlight_returnsDestinationZoneDateTime() {
-        Flight flight = FlightTestData.scheduledFlight();
-        Instant departure = Instant.parse("2026-03-27T10:20:00Z");
-        Instant arrival = Instant.parse("2026-03-27T12:50:00Z");
-
-        flight.depart(departure, 0);
-        flight.complete(arrival);
-
-        ZonedDateTime expected = arrival.atZone(ZoneId.of("America/New_York"));
-        assertEquals(expected, flight.localActualArrival());
-    }
-
-    @Test
-    void setOrigin_scheduledFlight_changesOrigin() {
+    void setOrigin_scheduledFlight_changesOriginAndGate() {
         Flight flight = FlightTestData.scheduledFlight();
 
-        flight.setOrigin(FlightTestData.prague(99));
+        flight.setOrigin(FlightTestData.prague(99), "B12");
 
         assertEquals(99, flight.getOrigin().getForeignId());
+        assertEquals("B12", flight.getDepartureGateCode());
     }
 
     @Test
-    void setGateCode_delayedFlight_changesGateCode() {
+    void setDestination_scheduledFlight_changesDestinationAndGate() {
         Flight flight = FlightTestData.scheduledFlight();
-        flight.delay();
 
-        flight.setGateCode("B12");
+        flight.setDestination(FlightTestData.newYork(88), "B20");
 
-        assertEquals("B12", flight.getGateCode());
+        assertEquals(88, flight.getDestination().getForeignId());
+        assertEquals("B20", flight.getArrivalGateCode());
     }
 }

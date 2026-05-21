@@ -3,6 +3,7 @@ package cz.muni.fi.pa165.flightservice.unitTests;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
 import cz.muni.fi.pa165.flightservice.application.messaging.FlightEventPublisher;
 import cz.muni.fi.pa165.flightservice.application.service.FlightService;
+import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
@@ -61,7 +62,7 @@ class FlightServiceTest {
 
         assertEquals(1, result.size());
         assertEquals(42, result.get(0).getId());
-        assertEquals("A10", result.get(0).getGateCode());
+        assertEquals("A10", result.get(0).getDepartureGateCode());
         verify(flightRepository).get(filter);
     }
 
@@ -242,10 +243,11 @@ class FlightServiceTest {
         when(airportRepository.getByForeignId(99)).thenReturn(Optional.of(origin99));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
-        Optional<FlightDTO> result = flightService.setOrigin(42, 99);
+        Optional<FlightDTO> result = flightService.setOrigin(42, 99, "B12");
 
         assertTrue(result.isPresent());
         assertEquals(99, result.get().getOriginId());
+        assertEquals("B12", result.get().getDepartureGateCode());
         verify(flightRepository).update(flight);
         verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
@@ -258,26 +260,31 @@ class FlightServiceTest {
         when(airportRepository.getByForeignId(88)).thenReturn(Optional.of(dest88));
         when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
 
-        Optional<FlightDTO> result = flightService.setDestination(42, 88);
+        Optional<FlightDTO> result = flightService.setDestination(42, 88, "B20");
 
         assertTrue(result.isPresent());
         assertEquals(88, result.get().getDestinationId());
+        assertEquals("B20", result.get().getArrivalGateCode());
         verify(flightRepository).update(flight);
         verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
-    void setGateCode_flightExists_changesGateCodeAndPersistsChanges() {
-        Flight flight = FlightTestData.scheduledFlight();
-        when(flightRepository.get(42)).thenReturn(Optional.of(flight));
-        when(flightRepository.update(flight)).thenReturn(Optional.of(flight));
+    void create_flightExceedsAircraftRange_throwsException() {
+        when(airportRepository.getByForeignId(1)).thenReturn(Optional.of(FlightTestData.prague(1)));
+        when(airportRepository.getByForeignId(2)).thenReturn(Optional.of(FlightTestData.newYork(2)));
+        when(aircraftRepository.getByForeignId(100)).thenReturn(Optional.of(new Aircraft(100, 180, 3000, 900)));
+        when(employeeRepository.getByForeignId(101)).thenReturn(Optional.of(FlightTestData.captain(101)));
+        when(employeeRepository.getByForeignId(102)).thenReturn(Optional.of(FlightTestData.coPilot(102)));
+        when(employeeRepository.getByForeignId(103)).thenReturn(Optional.of(FlightTestData.flightAttendant(103)));
+        when(employeeRepository.getByForeignId(104)).thenReturn(Optional.of(FlightTestData.flightAttendant(104)));
 
-        Optional<FlightDTO> result = flightService.setGateCode(42, "B12");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> flightService.create(FlightTestData.createDto()));
 
-        assertTrue(result.isPresent());
-        assertEquals("B12", result.get().getGateCode());
-        verify(flightRepository).update(flight);
-        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
+        assertTrue(ex.getMessage().contains("exceeds aircraft range"));
+        verify(flightRepository, never()).create(any(Flight.class));
     }
 
     @Test

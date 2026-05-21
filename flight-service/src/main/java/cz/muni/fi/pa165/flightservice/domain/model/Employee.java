@@ -24,24 +24,16 @@ public class Employee {
     @Column(nullable = false, unique = true)
     private int foreignId;
 
-    @Column(name = "first_name", nullable = false)
-    private String firstName;
-
-    @Column(name = "last_name", nullable = false)
-    private String lastName;
-
-    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Role role;
 
-    public Employee(int foreignId, String firstName, String lastName, Role role) {
+    public Employee(int foreignId, Role role) {
         if (foreignId <= 0) {
             throw new IllegalArgumentException("Employee foreignId is required");
         }
-        Objects.requireNonNull(role, "Role is required");
+        Objects.requireNonNull(role, "Employee role is required");
         this.foreignId = foreignId;
-        this.firstName = firstName;
-        this.lastName = lastName;
         this.role = role;
     }
 

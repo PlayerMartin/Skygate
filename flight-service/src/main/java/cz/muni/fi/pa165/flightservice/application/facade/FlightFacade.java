@@ -65,16 +65,12 @@ public class FlightFacade {
         return flightService.reassignAircraft(id, aircraftId);
     }
 
-    public Optional<FlightDTO> setOrigin(int id, int airportId) {
-        return flightService.setOrigin(id, airportId);
+    public Optional<FlightDTO> setOrigin(int id, int originId, String departureGateCode) {
+        return flightService.setOrigin(id, originId, departureGateCode);
     }
 
-    public Optional<FlightDTO> setDestination(int id, int airportId) {
-        return flightService.setDestination(id, airportId);
-    }
-
-    public Optional<FlightDTO> setGateCode(int id, String gateCode) {
-        return flightService.setGateCode(id, gateCode);
+    public Optional<FlightDTO> setDestination(int id, int destinationId, String arrivalGateCode) {
+        return flightService.setDestination(id, destinationId, arrivalGateCode);
     }
 
     public boolean delete(int id) {

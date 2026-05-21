@@ -18,19 +18,12 @@ public class FlightMapper {
                 flight.getDestination().getForeignId(),
                 flight.getAircraft().getForeignId(),
                 flight.getCabinCrew().stream().map(Employee::getForeignId).toList(),
-                flight.getOrigin().getCode(),
-                flight.getDestination().getCode(),
-                flight.getGateCode(),
+                flight.getDepartureGateCode(),
+                flight.getArrivalGateCode(),
                 flight.getScheduledDeparture(),
                 flight.getScheduledArrival(),
                 flight.getActualDeparture(),
                 flight.getActualArrival(),
-                flight.getActualDeparture() != null
-                        ? flight.getActualDeparture().atZone(flight.getOrigin().getTimeZoneId())
-                        : null,
-                flight.getActualArrival() != null
-                        ? flight.getActualArrival().atZone(flight.getDestination().getTimeZoneId())
-                        : null,
                 flight.getStatus()
         );
     }

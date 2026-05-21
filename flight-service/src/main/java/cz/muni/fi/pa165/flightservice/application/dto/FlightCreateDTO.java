@@ -6,9 +6,9 @@ import java.util.List;
 public record FlightCreateDTO(
     int originId,
     int destinationId,
-    String gateCode,
+    String departureGateCode,
+    String arrivalGateCode,
     Instant scheduledDeparture,
-    Instant scheduledArrival,
     int aircraftId,
     int captainId,
     int coPilotId,

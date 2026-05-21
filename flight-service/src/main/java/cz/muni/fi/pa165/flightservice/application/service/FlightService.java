@@ -78,8 +78,9 @@ public class FlightService {
                         Flight.builder()
                                 .origin(origin)
                                 .destination(destination)
-                                .gateCode(dto.gateCode())
-                                .scheduled(dto.scheduledDeparture(), dto.scheduledArrival())
+                                .departureGateCode(dto.departureGateCode())
+                                .arrivalGateCode(dto.arrivalGateCode())
+                                .scheduledDeparture(dto.scheduledDeparture())
                                 .aircraft(aircraft)
                                 .withCrew(captain, coPilot, cabinCrew)
                                 .build())
@@ -143,22 +144,17 @@ public class FlightService {
     }
 
     @Transactional
-    public Optional<FlightDTO> setOrigin(int id, int airportId) {
-        Airport airport = airportRepository.getByForeignId(airportId)
-                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + airportId));
-        return updateFlight(id, f -> f.setOrigin(airport));
+    public Optional<FlightDTO> setOrigin(int id, int originId, String departureGateCode) {
+        Airport origin = airportRepository.getByForeignId(originId)
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + originId));
+        return updateFlight(id, f -> f.setOrigin(origin, departureGateCode));
     }
 
     @Transactional
-    public Optional<FlightDTO> setDestination(int id, int airportId) {
-        Airport airport = airportRepository.getByForeignId(airportId)
-                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + airportId));
-        return updateFlight(id, f -> f.setDestination(airport));
-    }
-
-    @Transactional
-    public Optional<FlightDTO> setGateCode(int id, String gateCode) {
-        return updateFlight(id, f -> f.setGateCode(gateCode));
+    public Optional<FlightDTO> setDestination(int id, int destinationId, String arrivalGateCode) {
+        Airport destination = airportRepository.getByForeignId(destinationId)
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found: " + destinationId));
+        return updateFlight(id, f -> f.setDestination(destination, arrivalGateCode));
     }
 
     public boolean delete(int id) {
