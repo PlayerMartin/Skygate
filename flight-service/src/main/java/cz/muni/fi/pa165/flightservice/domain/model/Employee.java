@@ -1,10 +1,13 @@
 package cz.muni.fi.pa165.flightservice.domain.model;
 
 
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.Objects;
 
 @Entity
 @Getter
@@ -21,11 +24,17 @@ public class Employee {
     @Column(nullable = false, unique = true)
     private int foreignId;
 
-    public Employee(int foreignId) {
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
+    public Employee(int foreignId, Role role) {
         if (foreignId <= 0) {
             throw new IllegalArgumentException("Employee foreignId is required");
         }
+        Objects.requireNonNull(role, "Employee role is required");
         this.foreignId = foreignId;
+        this.role = role;
     }
 
     @Override
@@ -42,6 +51,6 @@ public class Employee {
 
     @Override
     public String toString() {
-        return "Employee[" + foreignId + "]";
+        return "Employee[" + foreignId + " " + role + "]";
     }
 }
