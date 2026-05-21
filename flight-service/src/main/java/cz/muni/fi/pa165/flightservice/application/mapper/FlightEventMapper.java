@@ -4,7 +4,9 @@ import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
+import cz.muni.fi.pa165.flightservice.domain.model.Gate;
 import cz.muni.fi.pa165.shared.messaging.events.airport.AirportCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.airport.AirportGateEvent;
 import cz.muni.fi.pa165.shared.messaging.events.employee.EmployeeCreatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.employee.EmployeeUpdatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.flight.FlightCreatedEvent;
@@ -17,7 +19,18 @@ public class FlightEventMapper {
         if (event == null) {
             return null;
         }
-        return new Airport(0, event.id(), event.xCoord(), event.yCoord());
+        Airport airport = new Airport(0, event.id(), event.xCoord(), event.yCoord());
+        event.gates().stream()
+                .map(gate -> toGate(gate, airport))
+                .forEach(airport::addGate);
+        return airport;
+    }
+
+    public static Gate toGate(AirportGateEvent event, Airport airport) {
+        if (event == null) {
+            return null;
+        }
+        return new Gate(event.id(), event.gateCode(), airport);
     }
 
     public static Employee toEmployee(EmployeeCreatedEvent event) {

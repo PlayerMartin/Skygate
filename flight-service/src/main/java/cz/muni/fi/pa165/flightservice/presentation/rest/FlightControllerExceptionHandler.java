@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.flightservice.presentation.rest;
 
+import cz.muni.fi.pa165.flightservice.application.exception.FlightReservationConflictException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,12 @@ public class FlightControllerExceptionHandler {
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, String>> handleIllegalState(IllegalStateException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("State-Error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(FlightReservationConflictException.class)
+    public ResponseEntity<Map<String, String>> handleReservationConflict(
+            FlightReservationConflictException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("Reservation-Conflict", exception.getMessage()));
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
