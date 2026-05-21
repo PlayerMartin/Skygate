@@ -33,10 +33,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AirportControllerTest {
 
     private static final AirportDto BRQ_DTO = new AirportDto(
-            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 4
+            1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 4, List.of()
     );
     private static final AirportDto VIE_DTO = new AirportDto(
-            2, "Austria", "Vienna", "VIE", "Europe/Vienna", 180, 310, 2
+            2, "Austria", "Vienna", "VIE", "Europe/Vienna", 180, 310, 2, List.of()
     );
     @Autowired
     private MockMvc mockMvc;
@@ -168,7 +168,7 @@ class AirportControllerTest {
     @Test
     void addWaitingPassengers_existingId_returnsOkWithUpdatedAirport() throws Exception {
         AirportDto updatedAirport = new AirportDto(
-                1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 9
+                1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 9, List.of()
         );
         when(airportFacade.addWaitingPassengers(1, 4)).thenReturn(updatedAirport);
 
@@ -205,7 +205,7 @@ class AirportControllerTest {
     @Test
     void resetWaitingPassengers_existingId_returnsOkWithUpdatedAirport() throws Exception {
         AirportDto updatedAirport = new AirportDto(
-                1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 0
+                1, "Czech Republic", "Brno", "BRQ", "Europe/Prague", 120, 340, 0, List.of()
         );
         when(airportFacade.resetWaitingPassengers(1)).thenReturn(updatedAirport);
 

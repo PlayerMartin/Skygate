@@ -3,6 +3,7 @@ package cz.muni.fi.pa165.shared.messaging.events.airport;
 import cz.muni.fi.pa165.shared.messaging.events.DomainEvent;
 
 import java.time.ZoneId;
+import java.util.List;
 
 public record AirportCreatedEvent(
         int id,
@@ -11,6 +12,7 @@ public record AirportCreatedEvent(
         String country,
         ZoneId zoneId,
         int xCoord,
-        int yCoord
+        int yCoord,
+        List<AirportGateEvent> gates
 ) implements DomainEvent {
 }

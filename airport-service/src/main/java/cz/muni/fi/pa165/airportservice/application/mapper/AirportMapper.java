@@ -1,13 +1,16 @@
 package cz.muni.fi.pa165.airportservice.application.mapper;
 
 import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.AirportGateDto;
 import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.dto.UpdateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.exception.UnknownTimeZoneException;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
+import cz.muni.fi.pa165.airportservice.domain.model.AirportGate;
 
 import java.time.DateTimeException;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.List;
 
 public final class AirportMapper {
@@ -23,7 +26,15 @@ public final class AirportMapper {
                 airport.getTimeZone().getId(),
                 airport.getXCoordinate(),
                 airport.getYCoordinate(),
-                airport.getWaitingPassengerCount()
+                airport.getWaitingPassengerCount(),
+                toGateDtoList(airport.getGates())
+        );
+    }
+
+    public static AirportGateDto toGateDto(AirportGate gate) {
+        return new AirportGateDto(
+                gate.getId(),
+                gate.getGateCode()
         );
     }
 
@@ -54,6 +65,13 @@ public final class AirportMapper {
     public static List<AirportDto> toDtoList(List<Airport> airports) {
         return airports.stream()
                 .map(AirportMapper::toDto)
+                .toList();
+    }
+
+    private static List<AirportGateDto> toGateDtoList(List<AirportGate> gates) {
+        return gates.stream()
+                .sorted(Comparator.comparing(AirportGate::getId, Comparator.nullsLast(Integer::compareTo)))
+                .map(AirportMapper::toGateDto)
                 .toList();
     }
 

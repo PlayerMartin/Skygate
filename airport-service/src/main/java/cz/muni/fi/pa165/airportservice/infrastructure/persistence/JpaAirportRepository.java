@@ -20,7 +20,7 @@ public class JpaAirportRepository implements AirportRepository {
     @Override
     public Airport create(Airport airport) {
         validateUniqueAirportCode(airport, null);
-        return airportJpaRepository.save(airport);
+        return airportJpaRepository.saveAndFlush(airport);
     }
 
     @Override
@@ -38,7 +38,7 @@ public class JpaAirportRepository implements AirportRepository {
         }
 
         validateUniqueAirportCode(airport, id);
-        return airportJpaRepository.save(airport);
+        return airportJpaRepository.saveAndFlush(airport);
     }
 
     @Override

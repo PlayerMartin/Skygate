@@ -1,19 +1,24 @@
 package cz.muni.fi.pa165.airportservice.domain.model;
 
 import cz.muni.fi.pa165.airportservice.infrastructure.persistence.ZoneIdAttributeConverter;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Getter
 @Setter
@@ -50,6 +55,9 @@ public class Airport {
 
     @Column(name = "waiting_passenger_count", nullable = false)
     private int waitingPassengerCount;
+
+    @OneToMany(mappedBy = "airport", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AirportGate> gates = new ArrayList<>();
 
     protected Airport() {
     }
@@ -99,6 +107,30 @@ public class Airport {
 
     private static String normalizeAirportCode(String airportCode) {
         return requireText(airportCode, "airportCode").toUpperCase();
+    }
+
+    public AirportGate addGate(String gateCode) {
+        AirportGate gate = new AirportGate(null, gateCode);
+        if (gates.stream().anyMatch(existingGate -> existingGate.getGateCode().equals(gate.getGateCode()))) {
+            throw new IllegalArgumentException("Gate with code " + gate.getGateCode() + " already exists at airport " + airportCode);
+        }
+
+        gate.setAirport(this);
+        gates.add(gate);
+        return gate;
+    }
+
+    public Optional<AirportGate> removeGate(Integer gateId) {
+        Optional<AirportGate> gate = gates.stream()
+                .filter(existingGate -> Objects.equals(existingGate.getId(), gateId))
+                .findFirst();
+
+        gate.ifPresent(existingGate -> {
+            gates.remove(existingGate);
+            existingGate.setAirport(null);
+        });
+
+        return gate;
     }
 
     @Override

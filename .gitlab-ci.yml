@@ -27,7 +27,7 @@ stages:
 
 build:
   tags:
-    - martin-runner 
+    - shared-fi 
   stage: build
   retry: 2
   script:
@@ -35,7 +35,7 @@ build:
 
 test:
   tags:
-    - martin-runner
+    - shared-fi
   stage: test
   retry: 2
   script:

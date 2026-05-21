@@ -33,6 +33,7 @@ class AirportJpaRepositoryTest {
 
     @BeforeEach
     void setUp() {
+        em.createQuery("DELETE FROM AirportGate").executeUpdate();
         em.createQuery("DELETE FROM Airport").executeUpdate();
         em.flush();
 
