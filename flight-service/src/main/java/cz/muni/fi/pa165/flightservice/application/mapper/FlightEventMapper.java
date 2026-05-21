@@ -16,39 +16,21 @@ public class FlightEventMapper {
         if (event == null) {
             return null;
         }
-        return new Airport(
-                0,
-                event.id(),
-                event.airportCode(),
-                event.airportCode(),
-                event.city(),
-                event.country(),
-                event.zoneId());
+        return new Airport(0, event.id(), event.xCoord(), event.yCoord());
     }
 
     public static Employee toEmployee(EmployeeCreatedEvent event) {
         if (event == null) {
             return null;
         }
-        return new Employee(
-                event.id(),
-                event.firstName(),
-                event.lastName(),
-                event.role());
+        return new Employee(event.id());
     }
 
     public static Aircraft toAircraft(PlaneCreatedEvent event) {
         if (event == null) {
             return null;
         }
-        return new Aircraft(
-                event.id(),
-                event.registrationCode(),
-                event.modelName(),
-                event.capacity(),
-                event.speed(),
-                event.rangeKm()
-        );
+        return new Aircraft(event.id(), event.capacity(), event.rangeKm());
     }
 
     public static FlightCreatedEvent toCreatedEvent(Flight flight) {
@@ -60,7 +42,8 @@ public class FlightEventMapper {
                 flight.getId(),
                 flight.getOrigin().getForeignId(),
                 flight.getDestination().getForeignId(),
-                flight.getGateCode(),
+                flight.getDepartureGateCode(),
+                flight.getArrivalGateCode(),
                 flight.getScheduledDeparture(),
                 flight.getScheduledArrival(),
                 flight.getAircraft().getForeignId(),
@@ -78,7 +61,8 @@ public class FlightEventMapper {
                 flight.getId(),
                 flight.getOrigin().getForeignId(),
                 flight.getDestination().getForeignId(),
-                flight.getGateCode(),
+                flight.getDepartureGateCode(),
+                flight.getArrivalGateCode(),
                 flight.getScheduledDeparture(),
                 flight.getScheduledArrival(),
                 flight.getAircraft().getForeignId(),
@@ -86,7 +70,6 @@ public class FlightEventMapper {
                 flight.getCoPilot().getForeignId(),
                 flight.getCabinCrew().stream().map(Employee::getForeignId).toList(),
                 flight.getPassengerCount(),
-                flight.getStatus()
-        );
+                flight.getStatus());
     }
 }

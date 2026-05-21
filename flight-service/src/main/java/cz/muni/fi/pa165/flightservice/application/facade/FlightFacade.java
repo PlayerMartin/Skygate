@@ -73,8 +73,12 @@ public class FlightFacade {
         return flightService.setDestination(id, airportId);
     }
 
-    public Optional<FlightDTO> setGateCode(int id, String gateCode) {
-        return flightService.setGateCode(id, gateCode);
+    public Optional<FlightDTO> setDepartureGateCode(int id, String departureGateCode) {
+        return flightService.setDepartureGateCode(id, departureGateCode);
+    }
+
+    public Optional<FlightDTO> setArrivalGateCode(int id, String arrivalGateCode) {
+        return flightService.setArrivalGateCode(id, arrivalGateCode);
     }
 
     public boolean delete(int id) {

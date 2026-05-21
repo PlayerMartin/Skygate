@@ -120,13 +120,24 @@ public class FlightController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PatchMapping("/{id}/gate-code")
-    @Operation(summary = "Set the gate code of a flight")
-    @ApiResponse(responseCode = "200", description = "Gate code updated")
+    @PatchMapping("/{id}/departure-gate-code")
+    @Operation(summary = "Set the departure gate code of a flight")
+    @ApiResponse(responseCode = "200", description = "Departure gate code updated")
     @ApiResponse(responseCode = "404", description = "Flight not found")
     @ApiResponse(responseCode = "409", description = "Flight is not in SCHEDULED or DELAYED status")
-    public ResponseEntity<FlightDTO> setGateCode(@PathVariable int id, @RequestParam String gateCode) {
-        return flightFacade.setGateCode(id, gateCode)
+    public ResponseEntity<FlightDTO> setDepartureGateCode(@PathVariable int id, @RequestParam String departureGateCode) {
+        return flightFacade.setDepartureGateCode(id, departureGateCode)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}/arrival-gate-code")
+    @Operation(summary = "Set the arrival gate code of a flight")
+    @ApiResponse(responseCode = "200", description = "Arrival gate code updated")
+    @ApiResponse(responseCode = "404", description = "Flight not found")
+    @ApiResponse(responseCode = "409", description = "Flight is not in SCHEDULED or DELAYED status")
+    public ResponseEntity<FlightDTO> setArrivalGateCode(@PathVariable int id, @RequestParam String arrivalGateCode) {
+        return flightFacade.setArrivalGateCode(id, arrivalGateCode)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

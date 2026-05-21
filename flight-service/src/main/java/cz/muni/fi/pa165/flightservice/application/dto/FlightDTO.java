@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.time.Instant;
-import java.time.ZonedDateTime;
 import java.util.List;
 
 @Getter
@@ -18,14 +17,11 @@ public class FlightDTO {
     private int destinationId;
     private int aircraftId;
     private List<Integer> cabinCrewIds;
-    private String originCode;
-    private String destinationCode;
-    private String gateCode;
+    private String departureGateCode;
+    private String arrivalGateCode;
     private Instant scheduledDeparture;
     private Instant scheduledArrival;
     private Instant actualDeparture;
     private Instant actualArrival;
-    private ZonedDateTime localActualDeparture;
-    private ZonedDateTime localActualArrival;
     private FlightStatus status;
 }

@@ -26,8 +26,6 @@ public class PlaneListener {
     @JmsListener(destination = MessagingQueues.PLANE_EVENTS_QUEUE)
     public void onAircraftUpdated(PlaneUpdatedEvent event) {
         aircraftRepository.getByForeignId(event.id()).ifPresent(aircraft -> {
-            aircraft.setModelName(event.modelName());
-            aircraft.setSpeed(event.speed());
             aircraft.setCapacity(event.capacity());
             aircraft.setRangeKm(event.rangeKm());
             aircraftRepository.update(aircraft);

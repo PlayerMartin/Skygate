@@ -7,7 +7,8 @@ public class RequestMapper {
         return new FlightCreateDTO(
                 request.originId(),
                 request.destinationId(),
-                request.gateCode(),
+                request.departureGateCode(),
+                request.arrivalGateCode(),
                 request.scheduledDeparture(),
                 request.scheduledArrival(),
                 request.aircraftId(),

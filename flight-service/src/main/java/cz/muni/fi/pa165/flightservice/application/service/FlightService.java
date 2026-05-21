@@ -74,11 +74,17 @@ public class FlightService {
                         .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + crewId)))
                 .toList();
 
+        double distance = origin.distanceTo(destination);
+        if (distance > aircraft.getRangeKm())
+            throw new IllegalArgumentException(
+                    "Flight distance (%.2f km) exceeds aircraft range (%d km)".formatted(distance, aircraft.getRangeKm()));
+
         Flight created = flightRepository.create(
                         Flight.builder()
                                 .origin(origin)
                                 .destination(destination)
-                                .gateCode(dto.gateCode())
+                                .departureGateCode(dto.departureGateCode())
+                                .arrivalGateCode(dto.arrivalGateCode())
                                 .scheduled(dto.scheduledDeparture(), dto.scheduledArrival())
                                 .aircraft(aircraft)
                                 .withCrew(captain, coPilot, cabinCrew)
@@ -157,8 +163,13 @@ public class FlightService {
     }
 
     @Transactional
-    public Optional<FlightDTO> setGateCode(int id, String gateCode) {
-        return updateFlight(id, f -> f.setGateCode(gateCode));
+    public Optional<FlightDTO> setDepartureGateCode(int id, String departureGateCode) {
+        return updateFlight(id, f -> f.setDepartureGateCode(departureGateCode));
+    }
+
+    @Transactional
+    public Optional<FlightDTO> setArrivalGateCode(int id, String arrivalGateCode) {
+        return updateFlight(id, f -> f.setArrivalGateCode(arrivalGateCode));
     }
 
     public boolean delete(int id) {
