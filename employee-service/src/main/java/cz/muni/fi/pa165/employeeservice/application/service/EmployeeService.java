@@ -1,6 +1,8 @@
 package cz.muni.fi.pa165.employeeservice.application.service;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
+import cz.muni.fi.pa165.employeeservice.application.mapper.EmployeeEventMapper;
+import cz.muni.fi.pa165.employeeservice.application.messaging.EmployeeEventPublisher;
 import cz.muni.fi.pa165.employeeservice.application.service.model.AvailabilityCheck;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
@@ -14,17 +16,15 @@ import java.util.Optional;
 
 import static cz.muni.fi.pa165.employeeservice.application.service.ReservationService.findReservationViolation;
 
-/**
- *
- * @author Vladimir Borek
- */
 @Service
 @Transactional(readOnly = true)
 public class EmployeeService {
     private final EmployeeRepository employeeRepository;
+    private final EmployeeEventPublisher eventPublisher;
 
-    public EmployeeService(EmployeeRepository employeeRepository) {
+    public EmployeeService(EmployeeRepository employeeRepository, EmployeeEventPublisher eventPublisher) {
         this.employeeRepository = employeeRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public Employee getById(Integer employeeId) {
@@ -38,12 +38,14 @@ public class EmployeeService {
 
     @Transactional
     public Employee create(Employee employee) {
-        return employeeRepository.create(employee);
+        Employee createdEmployee = employeeRepository.create(employee);
+        eventPublisher.publishEmployeeCreated(EmployeeEventMapper.toCreatedEvent(createdEmployee));
+        return createdEmployee;
     }
 
     @Transactional
     public Employee update(Integer employeeId, Employee employee) {
-        getById(employeeId); // checks if employee id is present and if not throws exception
+        getById(employeeId);
 
         Employee updatedEmployee = new Employee(employeeId, employee.getFirstName(),
                 employee.getLastName(), employee.getStatus(), employee.getRole());
@@ -51,7 +53,10 @@ public class EmployeeService {
         updatedEmployee.replaceLanguages(employee.getLanguages());
         updatedEmployee.replaceQualifications(employee.getQualifications());
         employee.getTimeSlotReservations().forEach(updatedEmployee::addTimeSlotReservation);
-        return employeeRepository.update(employeeId, updatedEmployee);
+
+        Employee persistedEmployee = employeeRepository.update(employeeId, updatedEmployee);
+        eventPublisher.publishEmployeeUpdated(EmployeeEventMapper.toUpdatedEvent(persistedEmployee));
+        return persistedEmployee;
     }
 
     @Transactional

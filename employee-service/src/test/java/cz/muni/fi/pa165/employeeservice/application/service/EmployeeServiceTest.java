@@ -1,6 +1,7 @@
 package cz.muni.fi.pa165.employeeservice.application.service;
 
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
+import cz.muni.fi.pa165.employeeservice.application.messaging.EmployeeEventPublisher;
 import cz.muni.fi.pa165.employeeservice.application.service.model.AvailabilityCheck;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
@@ -10,6 +11,8 @@ import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.shared.enums.employee.Role;
+import cz.muni.fi.pa165.shared.messaging.events.employee.EmployeeCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.employee.EmployeeUpdatedEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,14 +32,17 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-
 @ExtendWith(MockitoExtension.class)
 class EmployeeServiceTest {
     private final Reason defaultReason = Reason.SICK_LEAVE;
     private final TimeSlotReservation defaultSlot = new TimeSlotReservation(LocalDateTime.of(2023, 10, 10, 10, 0),
             LocalDateTime.of(2023, 10, 10, 12, 0), defaultReason);
+
     @Mock
     private EmployeeRepository employeeRepository;
+
+    @Mock
+    private EmployeeEventPublisher eventPublisher;
 
     @InjectMocks
     private EmployeeService employeeService;
@@ -80,20 +86,20 @@ class EmployeeServiceTest {
     }
 
     @Test
-    void create_savesEmployee() {
+    void create_savesEmployeeAndPublishesEvent() {
         when(employeeRepository.create(defaultEmployee)).thenReturn(defaultEmployee);
 
         Employee result = employeeService.create(defaultEmployee);
 
         assertThat(result).isEqualTo(defaultEmployee);
         verify(employeeRepository).create(defaultEmployee);
+        verify(eventPublisher).publishEmployeeCreated(any(EmployeeCreatedEvent.class));
     }
 
     @Test
-    void update_validEmployee_updatesEmployee() {
+    void update_validEmployee_updatesEmployeeAndPublishesEvent() {
         Employee updateData = new Employee("Johnny", "Doe", Status.ACTIVE, Role.PILOT);
         when(employeeRepository.getById(1)).thenReturn(Optional.of(defaultEmployee));
-
         when(employeeRepository.update(eq(1), any(Employee.class))).thenAnswer(invocation -> invocation.getArgument(1));
 
         Employee result = employeeService.update(1, updateData);
@@ -101,6 +107,7 @@ class EmployeeServiceTest {
         assertThat(result.getId()).isEqualTo(1);
         assertThat(result.getFirstName()).isEqualTo("Johnny");
         verify(employeeRepository).update(eq(1), any(Employee.class));
+        verify(eventPublisher).publishEmployeeUpdated(any(EmployeeUpdatedEvent.class));
     }
 
     @Test
@@ -245,5 +252,4 @@ class EmployeeServiceTest {
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("timeSlot must not be null");
     }
-
 }
