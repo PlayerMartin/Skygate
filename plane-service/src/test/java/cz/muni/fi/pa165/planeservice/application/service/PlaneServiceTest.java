@@ -6,6 +6,8 @@ import cz.muni.fi.pa165.planeservice.domain.model.Plane;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneModel;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneStatus;
 import cz.muni.fi.pa165.planeservice.domain.repository.PlaneRepository;
+import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneCreatedEvent;
+import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneUpdatedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -17,15 +19,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PlaneServiceTest {
@@ -51,6 +47,7 @@ class PlaneServiceTest {
 
         ArgumentCaptor<Plane> captor = ArgumentCaptor.forClass(Plane.class);
         verify(planeRepository).create(captor.capture());
+        verify(eventPublisher).publishPlaneCreated(any(PlaneCreatedEvent.class));
         Plane created = captor.getValue();
 
         assertEquals("OK-ABC", created.getRegistrationCode());
@@ -74,6 +71,7 @@ class PlaneServiceTest {
 
         ArgumentCaptor<Plane> captor = ArgumentCaptor.forClass(Plane.class);
         verify(planeRepository).update(captor.capture());
+        verify(eventPublisher).publishPlaneUpdated(any(PlaneUpdatedEvent.class));
         Plane persisted = captor.getValue();
 
         assertEquals(7, persisted.getId());
