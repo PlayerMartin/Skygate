@@ -1,20 +1,14 @@
 package cz.muni.fi.pa165.employeeservice.presentation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import cz.muni.fi.pa165.employeeservice.application.dto.AvailabilityCheckDto;
-import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
-import cz.muni.fi.pa165.employeeservice.application.exceptions.ReservationException;
 import cz.muni.fi.pa165.employeeservice.application.facade.EmployeeFacade;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
-import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
-import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
-import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotReservationRequest;
 import cz.muni.fi.pa165.shared.enums.employee.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,7 +19,6 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -61,10 +54,23 @@ class EmployeeControllerTest {
     @BeforeEach
     void setUp() {
         summaryDto = new EmployeeSummaryDto(1, "John", "Doe", Role.PILOT, Status.ACTIVE);
-        detailDto = new EmployeeDetailDto(1, "John", "Doe", Role.PILOT, Status.ACTIVE,
-                Set.of(Qualification.SAFETY_TRAINING), Set.of(Language.ENGLISH), List.of());
-        employeeRequest = new EmployeeRequest("John", "Doe", Role.PILOT, Status.ACTIVE,
-                Set.of(Qualification.SAFETY_TRAINING), Set.of(Language.ENGLISH));
+        detailDto = new EmployeeDetailDto(
+                1,
+                "John",
+                "Doe",
+                Role.PILOT,
+                Status.ACTIVE,
+                Set.of(Qualification.SAFETY_TRAINING),
+                Set.of(Language.ENGLISH)
+        );
+        employeeRequest = new EmployeeRequest(
+                "John",
+                "Doe",
+                Role.PILOT,
+                Status.ACTIVE,
+                Set.of(Qualification.SAFETY_TRAINING),
+                Set.of(Language.ENGLISH)
+        );
     }
 
     @Test
@@ -137,78 +143,6 @@ class EmployeeControllerTest {
     }
 
     @Test
-    void addTimeReservation_returnsEmployeeDetail() throws Exception {
-        TimeSlotReservationRequest request = new TimeSlotReservationRequest(
-                LocalDateTime.now(),
-                LocalDateTime.now().plusHours(2),
-                Reason.SICK_LEAVE
-        );
-        when(employeeFacade.addTimeReservation(eq(1), any())).thenReturn(detailDto);
-
-        mockMvc.perform(post("/api/employees/{id}/time-reservation", 1)
-                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.id").value(detailDto.id()));
-
-        verify(employeeFacade).addTimeReservation(eq(1), any());
-    }
-
-    @Test
-    void checkAvailability_returnsAvailabilityCheckDto() throws Exception {
-        TimeSlotReservationRequest request = new TimeSlotReservationRequest(
-                LocalDateTime.now(),
-                LocalDateTime.now().plusHours(2),
-                Reason.SICK_LEAVE
-        );
-        AvailabilityCheckDto availabilityCheckDto = new AvailabilityCheckDto(true, null);
-
-        when(employeeFacade.checkAvailability(eq(1), any())).thenReturn(availabilityCheckDto);
-
-        mockMvc.perform(post("/api/employees/{id}/availability", 1)
-                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.available").value(true))
-                .andExpect(jsonPath("$.violationReason").doesNotExist());
-
-        verify(employeeFacade).checkAvailability(eq(1), any());
-    }
-
-    @Test
-    void findEligibleCrewMembers_returnsCrewDto() throws Exception {
-        CrewRequirementsRequest request = new CrewRequirementsRequest(
-                new TimeSlotReservationRequest(
-                        LocalDateTime.now(),
-                        LocalDateTime.now().plusHours(2),
-                        Reason.VACATION),
-                Set.of(Qualification.SAFETY_TRAINING),
-                Set.of(Qualification.SAFETY_TRAINING),
-                Set.of(Language.ENGLISH)
-        );
-        CrewDto crewDto = new CrewDto(
-                List.of(summaryDto),
-                List.of()
-        );
-
-        when(employeeFacade.findEligibleCrewMembers(any())).thenReturn(crewDto);
-
-        mockMvc.perform(post("/api/employees/eligible-crew-members")
-                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.pilots[0].id").value(summaryDto.id()));
-
-        verify(employeeFacade).findEligibleCrewMembers(any());
-    }
-
-    @Test
     void getEmployeeById_nonExistingEmployee_returns404() throws Exception {
         when(employeeFacade.getEmployeeById(999)).thenThrow(new EmployeeNotFoundException(999));
 
@@ -257,39 +191,5 @@ class EmployeeControllerTest {
                         .content(invalidEnumJson))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Malformed request body or invalid enum value"));
-    }
-
-    @Test
-    void addTimeReservation_invalidInterval_returns400() throws Exception {
-        TimeSlotReservationRequest request = new TimeSlotReservationRequest(
-                LocalDateTime.of(2026, 6, 1, 12, 0),
-                LocalDateTime.of(2026, 6, 1, 8, 0),
-                Reason.WORK
-        );
-
-        mockMvc.perform(post("/api/employees/{id}/time-reservation", 1)
-                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("validInterval: 'from' must be before 'to'"));
-    }
-
-    @Test
-    void addTimeReservation_reservationConflict_returns400() throws Exception {
-        TimeSlotReservationRequest request = new TimeSlotReservationRequest(
-                LocalDateTime.of(2026, 6, 1, 8, 0),
-                LocalDateTime.of(2026, 6, 1, 12, 0),
-                Reason.WORK
-        );
-        when(employeeFacade.addTimeReservation(eq(1), any()))
-                .thenThrow(new ReservationException("This time slot is already reserved for this employee"));
-
-        mockMvc.perform(post("/api/employees/{id}/time-reservation", 1)
-                        .with(jwt().jwt(token -> token.claim("scope", TEST_WRITE_SCOPE)))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("This time slot is already reserved for this employee"));
     }
 }

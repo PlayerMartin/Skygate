@@ -1,15 +1,11 @@
 package cz.muni.fi.pa165.employeeservice.presentation;
 
-import cz.muni.fi.pa165.employeeservice.application.dto.AvailabilityCheckDto;
-import cz.muni.fi.pa165.employeeservice.application.dto.CrewDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeDetailDto;
 import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.facade.EmployeeFacade;
 import cz.muni.fi.pa165.employeeservice.config.SecurityConfig;
 import cz.muni.fi.pa165.employeeservice.presentation.exceptions.ApiError;
-import cz.muni.fi.pa165.employeeservice.presentation.requests.CrewRequirementsRequest;
 import cz.muni.fi.pa165.employeeservice.presentation.requests.EmployeeRequest;
-import cz.muni.fi.pa165.employeeservice.presentation.requests.TimeSlotReservationRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -39,7 +35,7 @@ import java.util.List;
 
 @Tag(
         name = "Employees",
-        description = "Operations for employee management, crew planning, availability checks, and time reservations"
+        description = "Operations for employee records, roles, employment status, qualifications, and languages"
 )
 @Validated
 @RestController
@@ -81,7 +77,6 @@ public class EmployeeController {
             description = "Employee does not exist",
             content = @Content(schema = @Schema(implementation = ApiError.class))
     )
-
     @GetMapping("/{id}")
     public EmployeeDetailDto getEmployeeById(@PathVariable int id) {
         return employeeFacade.getEmployeeById(id);
@@ -111,7 +106,6 @@ public class EmployeeController {
             summary = "Delete employee",
             description = "Deletes an employee by ID."
     )
-
     @ApiResponse(responseCode = "204", description = "Employee deleted successfully")
     @ApiResponse(
             responseCode = "404",
@@ -146,73 +140,5 @@ public class EmployeeController {
     @PutMapping("/{id}")
     public EmployeeDetailDto updateEmployee(@Valid @RequestBody EmployeeRequest request, @PathVariable int id) {
         return employeeFacade.updateEmployee(id, RequestMapper.toEmployeeUserInputDto(request));
-    }
-
-    @Operation(
-            summary = "Find eligible crew members",
-            description = "Returns pilots and flight attendants that satisfy requested qualifications, languages, and availability."
-    )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Crew eligibility evaluated successfully",
-            content = @Content(schema = @Schema(implementation = CrewDto.class))
-    )
-    @ApiResponse(
-            responseCode = "400",
-            description = "Invalid crew requirements",
-            content = @Content(schema = @Schema(implementation = ApiError.class))
-    )
-    @PostMapping("/eligible-crew-members")
-    public CrewDto findEligibleCrewMembers(@Valid @RequestBody CrewRequirementsRequest request) {
-        return employeeFacade.findEligibleCrewMembers(RequestMapper.toCrewRequirementsDto(request));
-    }
-
-    @Operation(
-            summary = "Check employee availability",
-            description = "Checks whether a given employee is available for the requested time slot."
-    )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Availability checked successfully",
-            content = @Content(schema = @Schema(implementation = AvailabilityCheckDto.class))
-    )
-    @ApiResponse(
-            responseCode = "400",
-            description = "Invalid reservation request",
-            content = @Content(schema = @Schema(implementation = ApiError.class))
-    )
-    @ApiResponse(
-            responseCode = "404",
-            description = "Employee does not exist",
-            content = @Content(schema = @Schema(implementation = ApiError.class))
-    )
-    @PostMapping("/{id}/availability")
-    public AvailabilityCheckDto checkAvailability(@PathVariable int id, @Valid @RequestBody TimeSlotReservationRequest request) {
-        return employeeFacade.checkAvailability(id, RequestMapper.toTimeSlotDto(request)
-        );
-    }
-
-    @Operation(
-            summary = "Add time reservation",
-            description = "Adds a reservation for an employee. Work or training reservations may trigger mandatory rest reservations automatically."
-    )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Reservation added successfully",
-            content = @Content(schema = @Schema(implementation = EmployeeDetailDto.class))
-    )
-    @ApiResponse(
-            responseCode = "400",
-            description = "Reservation violates validation or business rules",
-            content = @Content(schema = @Schema(implementation = ApiError.class))
-    )
-    @ApiResponse(
-            responseCode = "404",
-            description = "Employee does not exist",
-            content = @Content(schema = @Schema(implementation = ApiError.class))
-    )
-    @PostMapping("/{id}/time-reservation")
-    public EmployeeDetailDto addTimeReservation(@PathVariable int id, @Valid @RequestBody TimeSlotReservationRequest request) {
-        return employeeFacade.addTimeReservation(id, RequestMapper.toTimeSlotDto(request));
     }
 }

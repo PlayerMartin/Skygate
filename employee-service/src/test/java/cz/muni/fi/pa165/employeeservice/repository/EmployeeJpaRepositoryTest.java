@@ -1,10 +1,8 @@
 package cz.muni.fi.pa165.employeeservice.repository;
 
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
-import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
-import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
 import cz.muni.fi.pa165.employeeservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.employeeservice.infrastructure.persistence.EmployeeJpaRepository;
@@ -21,7 +19,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -101,11 +98,6 @@ class EmployeeJpaRepositoryTest {
     void create_persistsEmployeeWithCollections() {
         Employee employee = buildEmployee("Maria", "Sky", Status.ACTIVE, Role.PILOT);
         employee.addQualification(Qualification.CPR_CERTIFICATION);
-        employee.addTimeSlotReservation(new TimeSlotReservation(
-                LocalDateTime.of(2026, 5, 1, 8, 0),
-                LocalDateTime.of(2026, 5, 1, 12, 0),
-                Reason.WORK
-        ));
 
         Employee created = employeeRepository.create(employee);
 
@@ -116,7 +108,6 @@ class EmployeeJpaRepositoryTest {
         Employee persisted = em.find(Employee.class, created.getId());
         assertThat(persisted).isNotNull();
         assertThat(persisted.getQualifications()).contains(Qualification.CPR_CERTIFICATION);
-        assertThat(persisted.getTimeSlotReservations()).hasSize(1);
     }
 
     @Test
@@ -126,11 +117,6 @@ class EmployeeJpaRepositoryTest {
         Employee updated = new Employee(created.getId(), "Jane", "Roe", Status.ON_LEAVE, Role.FLIGHT_ATTENDANT);
         updated.addQualification(Qualification.CPR_CERTIFICATION);
         updated.addLanguage(Language.GERMAN);
-        updated.addTimeSlotReservation(new TimeSlotReservation(
-                LocalDateTime.of(2026, 5, 2, 9, 0),
-                LocalDateTime.of(2026, 5, 2, 11, 0),
-                Reason.VACATION
-        ));
 
         Employee result = employeeRepository.update(created.getId(), updated);
 
@@ -143,7 +129,6 @@ class EmployeeJpaRepositoryTest {
         assertThat(persisted.getStatus()).isEqualTo(Status.ON_LEAVE);
         assertThat(persisted.getRole()).isEqualTo(Role.FLIGHT_ATTENDANT);
         assertThat(persisted.getLanguages()).containsExactly(Language.GERMAN);
-        assertThat(persisted.getTimeSlotReservations()).hasSize(1);
     }
 
     @Test
@@ -257,31 +242,5 @@ class EmployeeJpaRepositoryTest {
     void delete_withNullId_throwsInvalidDataAccessApiUsageException() {
         assertThatThrownBy(() -> employeeRepository.delete(null))
                 .isInstanceOf(InvalidDataAccessApiUsageException.class);
-    }
-
-    @Test
-    void saveAndLoad_preservesTimeSlotReservations() {
-        Employee employee = buildEmployee("Mia", "Taylor", Status.ACTIVE, Role.PILOT);
-        employee.addTimeSlotReservation(new TimeSlotReservation(
-                LocalDateTime.of(2026, 7, 1, 8, 0),
-                LocalDateTime.of(2026, 7, 1, 12, 0),
-                Reason.WORK
-        ));
-        employee.addTimeSlotReservation(new TimeSlotReservation(
-                LocalDateTime.of(2026, 7, 2, 8, 0),
-                LocalDateTime.of(2026, 7, 2, 10, 0),
-                Reason.VACATION
-        ));
-
-        Employee created = employeeRepository.create(employee);
-
-        em.flush();
-        em.clear();
-
-        Employee persisted = employeeRepository.getById(created.getId()).orElseThrow();
-        assertThat(persisted.getTimeSlotReservations()).hasSize(2);
-        assertThat(persisted.getTimeSlotReservations())
-                .extracting(TimeSlotReservation::reason)
-                .containsExactlyInAnyOrder(Reason.WORK, Reason.VACATION);
     }
 }
