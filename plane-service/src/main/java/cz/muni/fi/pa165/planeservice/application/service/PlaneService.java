@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Random;
+import java.util.UUID;
 
 @Service
 public class PlaneService {
@@ -34,6 +35,7 @@ public class PlaneService {
 
     private static PlaneCreatedEvent toPlaneCreatedEvent(Plane plane) {
         return new PlaneCreatedEvent(
+                UUID.randomUUID(),
                 plane.getId(),
                 plane.getRegistrationCode(),
                 plane.getModel().getName(),
@@ -153,6 +155,7 @@ public class PlaneService {
 
     private void publishPlaneUpdatedEvent(Plane plane) {
         eventPublisher.publishPlaneUpdated(new PlaneUpdatedEvent(
+                UUID.randomUUID(),
                 plane.getId(),
                 plane.getModel().getName(),
                 plane.getModel().getCapacity(),

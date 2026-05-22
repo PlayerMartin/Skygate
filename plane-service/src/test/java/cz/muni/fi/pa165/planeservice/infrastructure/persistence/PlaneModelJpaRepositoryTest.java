@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.planeservice.infrastructure.persistence;
 
+import cz.muni.fi.pa165.planeservice.application.messaging.PlaneEventPublisher;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneModel;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -19,6 +21,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 @ActiveProfiles("test")
 class PlaneModelJpaRepositoryTest {
+
+    @MockitoBean
+    private PlaneEventPublisher planeEventPublisher;
 
     @Autowired
     private PlaneModelJpaRepository planeModelJpaRepository;
