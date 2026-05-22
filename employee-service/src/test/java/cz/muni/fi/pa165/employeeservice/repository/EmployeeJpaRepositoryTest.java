@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.employeeservice.repository;
 
+import cz.muni.fi.pa165.employeeservice.application.messaging.EmployeeEventPublisher;
 import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
 import cz.muni.fi.pa165.employeeservice.domain.model.TimeSlotReservation;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
@@ -41,6 +42,8 @@ class EmployeeJpaRepositoryTest {
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
+    @MockitoBean
+    private EmployeeEventPublisher employeeEventPublisher;
 
     @PersistenceContext
     private EntityManager em;

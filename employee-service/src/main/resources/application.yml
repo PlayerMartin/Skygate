@@ -1,3 +1,6 @@
+messaging:
+  outbox.enabled: true
+
 spring:
   application:
     name: employee-service
