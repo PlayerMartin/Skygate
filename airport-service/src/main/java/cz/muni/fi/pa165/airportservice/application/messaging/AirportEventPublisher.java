@@ -14,11 +14,11 @@ public class AirportEventPublisher {
         this.jmsTemplate = jmsTemplate;
     }
 
-    public void publishAirportCreatedEvent(AirportCreatedEvent eventPayload) {
-        jmsTemplate.convertAndSend(MessagingQueues.AIRPORT_EVENTS_QUEUE, eventPayload);
+    public void publishAirportCreated(AirportCreatedEvent event) {
+        jmsTemplate.convertAndSend(MessagingQueues.AIRPORT_CREATED_EVENT_QUEUE, event);
     }
 
-    public void publishAirportUpdatedEvent(AirportUpdatedEvent eventPayload) {
-        jmsTemplate.convertAndSend(MessagingQueues.AIRPORT_EVENTS_QUEUE, eventPayload);
+    public void publishAirportUpdated(AirportUpdatedEvent event) {
+        jmsTemplate.convertAndSend(MessagingQueues.AIRPORT_UPDATED_EVENT_QUEUE, event);
     }
 }

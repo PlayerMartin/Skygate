@@ -20,27 +20,23 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
-public class AirportListener {
+public class AirportEventListener {
     private final AirportRepository airportRepository;
 
-    public AirportListener(AirportRepository airportRepository) {
+    public AirportEventListener(AirportRepository airportRepository) {
         this.airportRepository = airportRepository;
     }
 
-    @JmsListener(
-            destination = MessagingQueues.AIRPORT_EVENTS_QUEUE,
-            selector = "_type = 'cz.muni.fi.pa165.shared.messaging.events.airport.AirportCreatedEvent'")
+    @JmsListener(destination = MessagingQueues.AIRPORT_CREATED_EVENT_QUEUE)
     @Transactional
-    public void onAirportCreated(AirportCreatedEvent event) {
+    public void handleAirportCreated(AirportCreatedEvent event) {
         Airport airport = FlightEventMapper.toAirport(event);
         airportRepository.create(airport);
     }
 
-    @JmsListener(
-            destination = MessagingQueues.AIRPORT_EVENTS_QUEUE,
-            selector = "_type = 'cz.muni.fi.pa165.shared.messaging.events.airport.AirportUpdatedEvent'")
+    @JmsListener(destination = MessagingQueues.AIRPORT_UPDATED_EVENT_QUEUE)
     @Transactional
-    public void onAirportUpdated(AirportUpdatedEvent event) {
+    public void handleAirportUpdated(AirportUpdatedEvent event) {
         Optional<Airport> airportOptional = airportRepository.getByForeignId(event.id());
         if (airportOptional.isEmpty()) {
             return;
