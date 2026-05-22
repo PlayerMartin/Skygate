@@ -6,6 +6,7 @@ import cz.muni.fi.pa165.shared.messaging.config.MessagingQueues;
 import cz.muni.fi.pa165.shared.messaging.events.flight.FlightUpdatedEvent;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class FlightEventListener {
@@ -15,8 +16,9 @@ public class FlightEventListener {
         this.airportService = airportService;
     }
 
-    @JmsListener(destination = MessagingQueues.FLIGHT_AIRPORT_EVENTS_QUEUE)
-    public void onFlightUpdated(FlightUpdatedEvent event) {
+    @JmsListener(destination = MessagingQueues.FLIGHT_UPDATED_FOR_AIRPORT_EVENT_QUEUE)
+    @Transactional
+    public void handleFlightUpdated(FlightUpdatedEvent event) {
         if (!isDepartureEvent(event)) {
             return;
         }
