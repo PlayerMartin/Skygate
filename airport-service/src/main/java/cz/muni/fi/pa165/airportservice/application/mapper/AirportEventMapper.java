@@ -8,6 +8,7 @@ import cz.muni.fi.pa165.shared.messaging.events.airport.AirportUpdatedEvent;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 public final class AirportEventMapper {
     private AirportEventMapper() {
@@ -19,6 +20,7 @@ public final class AirportEventMapper {
         }
 
         return new AirportCreatedEvent(
+                UUID.randomUUID(),
                 airport.getId(),
                 airport.getAirportCode(),
                 airport.getCity(),
@@ -36,6 +38,7 @@ public final class AirportEventMapper {
         }
 
         return new AirportUpdatedEvent(
+                UUID.randomUUID(),
                 airport.getId(),
                 airport.getAirportCode(),
                 airport.getCity(),
