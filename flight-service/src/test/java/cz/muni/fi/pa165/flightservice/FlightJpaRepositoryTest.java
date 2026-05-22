@@ -6,8 +6,8 @@ import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
 import cz.muni.fi.pa165.flightservice.domain.model.Gate;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
-import cz.muni.fi.pa165.shared.enums.employee.Role;
 import cz.muni.fi.pa165.flightservice.infrastructure.flight.FlightJpaRepository;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +30,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FlightJpaRepositoryTest {
 
     private static final Instant DEPARTURE = Instant.parse("2025-06-01T10:00:00Z");
-    private static final Instant ARRIVAL = Instant.parse("2025-06-01T12:00:00Z");
 
     @Autowired
     private FlightJpaRepository flightJpaRepository;
@@ -47,6 +46,7 @@ class FlightJpaRepositoryTest {
 
     @BeforeEach
     void setUp() {
+        em.createQuery("DELETE FROM ResourceUnavailability").executeUpdate();
         em.createQuery("DELETE FROM Flight").executeUpdate();
         em.createQuery("DELETE FROM Gate").executeUpdate();
         em.createQuery("DELETE FROM Employee").executeUpdate();

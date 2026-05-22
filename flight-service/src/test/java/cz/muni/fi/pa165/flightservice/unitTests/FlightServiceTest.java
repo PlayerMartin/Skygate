@@ -3,6 +3,7 @@ package cz.muni.fi.pa165.flightservice.unitTests;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
 import cz.muni.fi.pa165.flightservice.application.messaging.FlightEventPublisher;
 import cz.muni.fi.pa165.flightservice.application.service.FlightService;
+import cz.muni.fi.pa165.flightservice.application.service.ReservationService;
 import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
@@ -26,6 +27,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -42,6 +44,9 @@ class FlightServiceTest {
 
     @Mock
     private EmployeeRepository employeeRepository;
+
+    @Mock
+    private ReservationService reservationService;
 
     @Mock
     private FlightEventPublisher flightEventPublisher;
@@ -84,7 +89,9 @@ class FlightServiceTest {
         assertEquals(2, result.getDestinationId());
         assertEquals(FlightStatus.SCHEDULED, result.getStatus());
 
+        verify(reservationService).validateReservationAvailability(any(Flight.class));
         verify(flightRepository).create(any(Flight.class));
+        verify(reservationService).syncReservationsForFlight(any(Flight.class));
         verify(flightEventPublisher).publishFlightCreated(any(FlightCreatedEvent.class));
     }
 
@@ -98,7 +105,9 @@ class FlightServiceTest {
                 () -> flightService.create(FlightTestData.createDto()));
 
         assertEquals("Failed to create flight", ex.getMessage());
+        verify(reservationService).validateReservationAvailability(any(Flight.class));
         verify(flightRepository).create(any(Flight.class));
+        verify(reservationService, never()).syncReservationsForFlight(any(Flight.class));
     }
 
     @Test
@@ -110,6 +119,8 @@ class FlightServiceTest {
         assertTrue(result.isEmpty());
         verify(flightRepository).get(42);
         verify(flightRepository, never()).update(any(Flight.class));
+        verify(reservationService, never()).validateReservationAvailability(any(Flight.class));
+        verify(reservationService, never()).syncReservationsForFlight(any(Flight.class));
     }
 
     @Test
@@ -123,7 +134,9 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(FlightStatus.IN_PROGRESS, result.get().getStatus());
         assertNotNull(result.get().getActualDeparture());
+        verify(reservationService).validateReservationAvailability(flight);
         verify(flightRepository).update(flight);
+        verify(reservationService).syncReservationsForFlight(flight);
         verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
@@ -137,7 +150,9 @@ class FlightServiceTest {
 
         assertTrue(result.isPresent());
         assertEquals(FlightStatus.DELAYED, result.get().getStatus());
+        verify(reservationService).validateReservationAvailability(flight);
         verify(flightRepository).update(flight);
+        verify(reservationService).syncReservationsForFlight(flight);
         verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
@@ -153,7 +168,9 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(FlightStatus.COMPLETED, result.get().getStatus());
         assertNotNull(result.get().getActualArrival());
+        verify(reservationService).validateReservationAvailability(flight);
         verify(flightRepository).update(flight);
+        verify(reservationService).syncReservationsForFlight(flight);
         verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
@@ -166,6 +183,10 @@ class FlightServiceTest {
         Optional<FlightDTO> result = flightService.depart(42, 0);
 
         assertTrue(result.isEmpty());
+        verify(reservationService).validateReservationAvailability(flight);
+        verify(flightRepository).update(flight);
+        verify(reservationService, never()).syncReservationsForFlight(any(Flight.class));
+        verify(flightEventPublisher, never()).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -180,6 +201,8 @@ class FlightServiceTest {
 
         assertTrue(ex.getMessage().contains("Operation not allowed"));
         verify(flightRepository, never()).update(any(Flight.class));
+        verify(reservationService, never()).validateReservationAvailability(any(Flight.class));
+        verify(reservationService, never()).syncReservationsForFlight(any(Flight.class));
     }
 
     @Test
@@ -193,7 +216,9 @@ class FlightServiceTest {
 
         assertTrue(result.isPresent());
         assertTrue(result.get().getCabinCrewIds().contains(9));
+        verify(reservationService).validateReservationAvailability(flight);
         verify(flightRepository).update(flight);
+        verify(reservationService).syncReservationsForFlight(flight);
         verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
@@ -212,7 +237,9 @@ class FlightServiceTest {
 
         assertTrue(result.isPresent());
         assertTrue(result.get().getCabinCrewIds().isEmpty());
+        verify(reservationService).validateReservationAvailability(flight);
         verify(flightRepository).update(flight);
+        verify(reservationService).syncReservationsForFlight(flight);
         verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
@@ -227,7 +254,9 @@ class FlightServiceTest {
 
         assertTrue(result.isPresent());
         assertEquals(777, result.get().getAircraftId());
+        verify(reservationService).validateReservationAvailability(flight);
         verify(flightRepository).update(flight);
+        verify(reservationService).syncReservationsForFlight(flight);
         verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
@@ -244,7 +273,9 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(99, result.get().getOriginId());
         assertEquals("B12", result.get().getDepartureGateCode());
+        verify(reservationService).validateReservationAvailability(flight);
         verify(flightRepository).update(flight);
+        verify(reservationService).syncReservationsForFlight(flight);
         verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
@@ -261,7 +292,9 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(88, result.get().getDestinationId());
         assertEquals("B20", result.get().getArrivalGateCode());
+        verify(reservationService).validateReservationAvailability(flight);
         verify(flightRepository).update(flight);
+        verify(reservationService).syncReservationsForFlight(flight);
         verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
@@ -281,16 +314,30 @@ class FlightServiceTest {
 
         assertTrue(ex.getMessage().contains("exceeds aircraft range"));
         verify(flightRepository, never()).create(any(Flight.class));
+        verify(reservationService, never()).validateReservationAvailability(any(Flight.class));
+        verify(reservationService, never()).syncReservationsForFlight(any(Flight.class));
     }
 
     @Test
-    void delete_repositoryReturnsTrue_returnsTrue() {
+    void delete_repositoryReturnsTrue_returnsTrueAndDeletesReservations() {
         when(flightRepository.delete(42)).thenReturn(true);
 
         boolean result = flightService.delete(42);
 
         assertTrue(result);
         verify(flightRepository).delete(42);
+        verify(reservationService).deleteResourceUnavailability(42);
+    }
+
+    @Test
+    void delete_repositoryReturnsFalse_returnsFalseAndDoesNotDeleteReservations() {
+        when(flightRepository.delete(42)).thenReturn(false);
+
+        boolean result = flightService.delete(42);
+
+        assertFalse(result);
+        verify(flightRepository).delete(42);
+        verify(reservationService, never()).deleteResourceUnavailability(anyInt());
     }
 
     private void stubResolvers() {
