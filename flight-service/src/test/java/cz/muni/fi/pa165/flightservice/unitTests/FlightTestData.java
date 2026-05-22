@@ -15,10 +15,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-/**
- *
- * @author Vladimir Borek
- */
 public final class FlightTestData {
     public static final Instant SCHEDULED_DEPARTURE = Instant.parse("2026-03-27T10:15:30Z");
 
@@ -40,8 +36,16 @@ public final class FlightTestData {
         return withGates(new Airport(0, id, 5000, 0), "A10", "B20", "B12", "C12");
     }
 
+    public static Airport distantDestination(int id) {
+        return withGates(new Airport(0, id, 9000, 0), "A10", "B20", "B12", "C12");
+    }
+
     public static Aircraft aircraft(int id) {
         return new Aircraft(id, 180, 6000, 900);
+    }
+
+    public static Aircraft longRangeAircraft(int id) {
+        return new Aircraft(id, 250, 12000, 900);
     }
 
     public static Employee captain(int id) {
@@ -68,6 +72,21 @@ public final class FlightTestData {
                 coPilot(102),
                 List.of(flightAttendant(103), flightAttendant(104)));
         setId(flight, 42);
+        return flight;
+    }
+
+    public static Flight longHaulFlight() {
+        Flight flight = new Flight(
+                prague(1),
+                distantDestination(2),
+                "A10",
+                "B20",
+                SCHEDULED_DEPARTURE,
+                longRangeAircraft(100),
+                captain(101),
+                coPilot(102),
+                List.of(flightAttendant(103), flightAttendant(104)));
+        setId(flight, 43);
         return flight;
     }
 
