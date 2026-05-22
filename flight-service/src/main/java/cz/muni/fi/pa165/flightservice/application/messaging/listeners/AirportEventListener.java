@@ -8,6 +8,11 @@ import cz.muni.fi.pa165.shared.messaging.config.MessagingQueues;
 import cz.muni.fi.pa165.shared.messaging.events.airport.AirportCreatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.airport.AirportGateEvent;
 import cz.muni.fi.pa165.shared.messaging.events.airport.AirportUpdatedEvent;
+import cz.muni.fi.pa165.flightservice.domain.model.messaging.ProcessedJmsEvent;
+import cz.muni.fi.pa165.flightservice.infrastructure.messaging.ProcessedJmsEventRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,22 +26,43 @@ import java.util.stream.Collectors;
 
 @Component
 public class AirportEventListener {
+    private static final Logger log = LoggerFactory.getLogger(AirportEventListener.class);
     private final AirportRepository airportRepository;
+    private final ProcessedJmsEventRepository processedJmsEventRepository;
 
-    public AirportEventListener(AirportRepository airportRepository) {
+    public AirportEventListener(AirportRepository airportRepository,
+            ProcessedJmsEventRepository processedJmsEventRepository) {
         this.airportRepository = airportRepository;
+        this.processedJmsEventRepository = processedJmsEventRepository;
     }
 
     @JmsListener(destination = MessagingQueues.AIRPORT_CREATED_EVENT_QUEUE)
     @Transactional
     public void handleAirportCreated(AirportCreatedEvent event) {
+        log.info("Received AirportCreatedEvent eventId={} airportId={}", event.eventId(), event.id());
+        try {
+            processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
+        } catch (DataIntegrityViolationException e) {
+            log.info("Duplicate AirportCreatedEvent eventId={}, skipped", event.eventId());
+            return;
+        }
+
         Airport airport = FlightEventMapper.toAirport(event);
         airportRepository.create(airport);
+        log.info("Processed AirportCreatedEvent eventId={}", event.eventId());
     }
 
     @JmsListener(destination = MessagingQueues.AIRPORT_UPDATED_EVENT_QUEUE)
     @Transactional
     public void handleAirportUpdated(AirportUpdatedEvent event) {
+        log.info("Received AirportUpdatedEvent eventId={} airportId={}", event.eventId(), event.id());
+        try {
+            processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
+        } catch (DataIntegrityViolationException e) {
+            log.info("Duplicate AirportUpdatedEvent eventId={}, skipped", event.eventId());
+            return;
+        }
+
         Optional<Airport> airportOptional = airportRepository.getByForeignId(event.id());
         if (airportOptional.isEmpty()) {
             return;
@@ -67,5 +93,6 @@ public class AirportEventListener {
         });
 
         airportRepository.update(airport);
+        log.info("Processed AirportUpdatedEvent eventId={} gates={}", event.eventId(), event.gates().size());
     }
 }
