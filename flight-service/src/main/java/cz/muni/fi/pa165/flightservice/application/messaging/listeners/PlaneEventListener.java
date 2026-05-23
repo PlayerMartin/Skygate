@@ -8,23 +8,26 @@ import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneCreatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneUpdatedEvent;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
-public class PlaneListener {
+public class PlaneEventListener {
     private final AircraftRepository aircraftRepository;
 
-    public PlaneListener(AircraftRepository aircraftRepository) {
+    public PlaneEventListener(AircraftRepository aircraftRepository) {
         this.aircraftRepository = aircraftRepository;
     }
 
-    @JmsListener(destination = MessagingQueues.PLANE_EVENTS_QUEUE)
-    public void onAircraftCreated(PlaneCreatedEvent event) {
+    @JmsListener(destination = MessagingQueues.PLANE_CREATED_EVENT_QUEUE)
+    @Transactional
+    public void handlePlaneCreated(PlaneCreatedEvent event) {
         Aircraft aircraft = FlightEventMapper.toAircraft(event);
         aircraftRepository.create(aircraft);
     }
 
-    @JmsListener(destination = MessagingQueues.PLANE_EVENTS_QUEUE)
-    public void onAircraftUpdated(PlaneUpdatedEvent event) {
+    @JmsListener(destination = MessagingQueues.PLANE_UPDATED_EVENT_QUEUE)
+    @Transactional
+    public void handlePlaneUpdated(PlaneUpdatedEvent event) {
         aircraftRepository.getByForeignId(event.id()).ifPresent(aircraft -> {
             aircraft.setCapacity(event.capacity());
             aircraft.setRangeKm(event.rangeKm());

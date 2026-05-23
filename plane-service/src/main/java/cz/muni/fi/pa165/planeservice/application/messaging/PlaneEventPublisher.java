@@ -14,11 +14,11 @@ public class PlaneEventPublisher {
         this.jmsTemplate = jmsTemplate;
     }
 
-    public void publishCreated(PlaneCreatedEvent event) {
-        jmsTemplate.convertAndSend(MessagingQueues.PLANE_EVENTS_QUEUE, event);
+    public void publishPlaneCreated(PlaneCreatedEvent event) {
+        jmsTemplate.convertAndSend(MessagingQueues.PLANE_CREATED_EVENT_QUEUE, event);
     }
 
-    public void publishUpdated(PlaneUpdatedEvent event) {
-        jmsTemplate.convertAndSend(MessagingQueues.PLANE_EVENTS_QUEUE, event);
+    public void publishPlaneUpdated(PlaneUpdatedEvent event) {
+        jmsTemplate.convertAndSend(MessagingQueues.PLANE_UPDATED_EVENT_QUEUE, event);
     }
 }

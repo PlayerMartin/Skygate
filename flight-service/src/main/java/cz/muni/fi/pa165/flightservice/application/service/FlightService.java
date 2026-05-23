@@ -102,7 +102,7 @@ public class FlightService {
         Flight created = flightRepository.create(flight)
                 .orElseThrow(() -> new IllegalStateException("Failed to create flight"));
 
-        eventPublisher.flightCreated(FlightEventMapper.toCreatedEvent(created));
+        eventPublisher.publishFlightCreated(FlightEventMapper.toCreatedEvent(created));
         return FlightMapper.toDto(created);
     }
 
@@ -185,7 +185,7 @@ public class FlightService {
                 })
                 .flatMap(flightRepository::update)
                 .map(f -> {
-                    eventPublisher.flightUpdated(FlightEventMapper.toUpdatedEvent(f));
+                    eventPublisher.publishFlightUpdated(FlightEventMapper.toUpdatedEvent(f));
                     return FlightMapper.toDto(f);
                 });
     }
@@ -267,11 +267,15 @@ public class FlightService {
         }
     }
 
-    private void collectEmployeeConflicts(Flight candidate, Flight conflict, Set<String> details) {
+    private void collectEmployeeConflict(Flight candidate, Flight conflict, Set<String> details) {
         Set<Integer> candidateEmployeeIds = new LinkedHashSet<>(allEmployeeIds(candidate));
         allEmployeeIds(conflict).stream()
                 .filter(candidateEmployeeIds::contains)
                 .forEach(employeeId -> details.add("employee " + employeeId + " by flight " + conflict.getId()));
+    }
+
+    private void collectEmployeeConflicts(Flight candidate, Flight conflict, Set<String> details) {
+        collectEmployeeConflict(candidate, conflict, details);
     }
 
     private record AirportGate(int airportId, String gateCode) {

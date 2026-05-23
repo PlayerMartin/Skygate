@@ -1,6 +1,10 @@
 package cz.muni.fi.pa165.airportservice.application.service;
 
-import cz.muni.fi.pa165.airportservice.application.dto.*;
+import cz.muni.fi.pa165.airportservice.application.dto.AirportDistanceDto;
+import cz.muni.fi.pa165.airportservice.application.dto.AirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
+import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
+import cz.muni.fi.pa165.airportservice.application.dto.UpdateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
 import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublisher;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
@@ -20,9 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AirportServiceTest {
@@ -35,14 +37,15 @@ class AirportServiceTest {
             2, "Austria", "Vienna", "VIE",
             ZoneId.of("Europe/Vienna"), 180, 310
     );
+
     @Mock
     private AirportRepository airportRepository;
+
     @Mock
     private AirportEventPublisher publisher;
+
     @InjectMocks
     private AirportService airportService;
-
-    // CRUD
 
     @Test
     void create_validAirport_returnsCreatedDto() {
@@ -55,7 +58,7 @@ class AirportServiceTest {
         assertThat(result.id()).isEqualTo(1);
         assertThat(result.airportCode()).isEqualTo("BRQ");
         verify(airportRepository).create(any(Airport.class));
-        verify(publisher).publishAirportCreatedEvent(argThat((AirportCreatedEvent event) ->
+        verify(publisher).publishAirportCreated(argThat((AirportCreatedEvent event) ->
                 event.id() == 1
                         && event.airportCode().equals("BRQ")
                         && event.city().equals("Brno")
@@ -104,6 +107,7 @@ class AirportServiceTest {
 
         assertThat(result.airportCode()).isEqualTo("BRQ");
         verify(airportRepository).update(any(Integer.class), any(Airport.class));
+        verify(publisher).publishAirportUpdated(any());
     }
 
     @Test
@@ -112,8 +116,6 @@ class AirportServiceTest {
 
         verify(airportRepository).delete(1);
     }
-
-    // Non-CRUD
 
     @Test
     void getDistanceBetween_bothExist_returnsCorrectDistance() {

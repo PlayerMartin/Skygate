@@ -28,10 +28,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/**
- *
- * @author Vladimir Borek
- */
 @ExtendWith(MockitoExtension.class)
 class FlightServiceTest {
 
@@ -89,7 +85,7 @@ class FlightServiceTest {
         assertEquals(FlightStatus.SCHEDULED, result.getStatus());
 
         verify(flightRepository).create(any(Flight.class));
-        verify(flightEventPublisher).flightCreated(any(FlightCreatedEvent.class));
+        verify(flightEventPublisher).publishFlightCreated(any(FlightCreatedEvent.class));
     }
 
     @Test
@@ -128,7 +124,7 @@ class FlightServiceTest {
         assertEquals(FlightStatus.IN_PROGRESS, result.get().getStatus());
         assertNotNull(result.get().getActualDeparture());
         verify(flightRepository).update(flight);
-        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
+        verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -142,7 +138,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(FlightStatus.DELAYED, result.get().getStatus());
         verify(flightRepository).update(flight);
-        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
+        verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -158,7 +154,7 @@ class FlightServiceTest {
         assertEquals(FlightStatus.COMPLETED, result.get().getStatus());
         assertNotNull(result.get().getActualArrival());
         verify(flightRepository).update(flight);
-        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
+        verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -198,7 +194,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertTrue(result.get().getCabinCrewIds().contains(9));
         verify(flightRepository).update(flight);
-        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
+        verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -217,7 +213,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertTrue(result.get().getCabinCrewIds().isEmpty());
         verify(flightRepository).update(flight);
-        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
+        verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -232,7 +228,7 @@ class FlightServiceTest {
         assertTrue(result.isPresent());
         assertEquals(777, result.get().getAircraftId());
         verify(flightRepository).update(flight);
-        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
+        verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -249,7 +245,7 @@ class FlightServiceTest {
         assertEquals(99, result.get().getOriginId());
         assertEquals("B12", result.get().getDepartureGateCode());
         verify(flightRepository).update(flight);
-        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
+        verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test
@@ -266,7 +262,7 @@ class FlightServiceTest {
         assertEquals(88, result.get().getDestinationId());
         assertEquals("B20", result.get().getArrivalGateCode());
         verify(flightRepository).update(flight);
-        verify(flightEventPublisher).flightUpdated(any(FlightUpdatedEvent.class));
+        verify(flightEventPublisher).publishFlightUpdated(any(FlightUpdatedEvent.class));
     }
 
     @Test

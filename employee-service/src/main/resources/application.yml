@@ -2,7 +2,6 @@ spring:
   application:
     name: employee-service
 
-
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/employee_service}
     username: ${SPRING_DATASOURCE_USERNAME:employee}
@@ -22,6 +21,14 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  artemis:
+    mode: native
+    broker-url: ${SPRING_ARTEMIS_BROKER_URL:tcp://localhost:61616}
+    user: ${SPRING_ARTEMIS_USER:airport}
+    password: ${SPRING_ARTEMIS_PASSWORD:airport}
+
+
 app:
   database:
     clear: ${EMPLOYEE_DATABASE_CLEAR:false}

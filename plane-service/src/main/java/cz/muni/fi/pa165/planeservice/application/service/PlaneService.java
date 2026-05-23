@@ -63,7 +63,9 @@ public class PlaneService {
                 existing.getStatus(),
                 existing.getMaintenanceUntil()
         );
-        return planeRepository.update(updated);
+        Plane saved = planeRepository.update(updated);
+        publishPlaneUpdatedEvent(saved);
+        return saved;
     }
 
     @Transactional
@@ -146,11 +148,11 @@ public class PlaneService {
     }
 
     private void publishPlaneCreatedEvent(Plane plane) {
-        eventPublisher.publishCreated(toPlaneCreatedEvent(plane));
+        eventPublisher.publishPlaneCreated(toPlaneCreatedEvent(plane));
     }
 
     private void publishPlaneUpdatedEvent(Plane plane) {
-        eventPublisher.publishUpdated(new PlaneUpdatedEvent(
+        eventPublisher.publishPlaneUpdated(new PlaneUpdatedEvent(
                 plane.getId(),
                 plane.getModel().getName(),
                 plane.getModel().getCapacity(),
