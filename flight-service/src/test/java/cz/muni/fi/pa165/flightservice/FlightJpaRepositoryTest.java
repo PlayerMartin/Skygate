@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.flightservice;
 
+import cz.muni.fi.pa165.flightservice.application.messaging.FlightEventPublisher;
 import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -24,10 +26,13 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(properties = {"spring.jms.listener.auto-startup=false"})
+@SpringBootTest(properties = { "spring.jms.listener.auto-startup=false" })
 @Transactional
 @ActiveProfiles("test")
 class FlightJpaRepositoryTest {
+
+    @MockitoBean
+    private FlightEventPublisher eventPublisher;
 
     private static final Instant DEPARTURE = Instant.parse("2025-06-01T10:00:00Z");
     private static final Instant ARRIVAL = Instant.parse("2025-06-01T12:00:00Z");
@@ -85,7 +90,7 @@ class FlightJpaRepositoryTest {
     }
 
     private SearchFilter filterWith(Integer aircraftId, Integer originId, Integer destId,
-                                    Instant departure, Instant arrival) {
+            Instant departure, Instant arrival) {
         SearchFilter f = new SearchFilter();
         f.setAircraftID(aircraftId);
         f.setOriginAirportID(originId);

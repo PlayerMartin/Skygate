@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<configuration xmlns="urn:activemq"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="urn:activemq /schema/artemis-configuration.xsd">
+
+  <core xmlns="urn:activemq:core">
+
+    <persistence-enabled>true</persistence-enabled>
+    <journal-type>NIO</journal-type>
+    <journal-directory>data/journal</journal-directory>
+    <bindings-directory>data/bindings</bindings-directory>
+    <large-messages-directory>data/large-messages</large-messages-directory>
+    <paging-directory>data/paging</paging-directory>
+
+    <acceptors>
+      <acceptor name="artemis">tcp://0.0.0.0:61616?protocols=CORE,AMQP,OPENWIRE</acceptor>
+    </acceptors>
+
+    <security-settings>
+      <security-setting match="#">
+        <permission type="createNonDurableQueue" roles="amq"/>
+        <permission type="deleteNonDurableQueue" roles="amq"/>
+        <permission type="createDurableQueue"    roles="amq"/>
+        <permission type="deleteDurableQueue"    roles="amq"/>
+        <permission type="createAddress"         roles="amq"/>
+        <permission type="deleteAddress"         roles="amq"/>
+        <permission type="consume"               roles="amq"/>
+        <permission type="browse"                roles="amq"/>
+        <permission type="send"                  roles="amq"/>
+        <permission type="manage"                roles="amq"/>
+      </security-setting>
+    </security-settings>
+
+    <address-settings>
+      <address-setting match="#">
+        <dead-letter-address>DLQ.default</dead-letter-address>
+        <auto-create-dead-letter-resources>true</auto-create-dead-letter-resources>
+        <max-delivery-attempts>5</max-delivery-attempts>
+        <redelivery-delay>1000</redelivery-delay>
+        <redelivery-delay-multiplier>2.0</redelivery-delay-multiplier>
+        <max-redelivery-delay>64000</max-redelivery-delay>
+        <auto-create-queues>false</auto-create-queues>
+        <auto-create-addresses>false</auto-create-addresses>
+      </address-setting>
+
+      <address-setting match="DLQ.#">
+        <max-delivery-attempts>0</max-delivery-attempts>
+        <auto-create-queues>true</auto-create-queues>
+        <auto-create-addresses>true</auto-create-addresses>
+      </address-setting>
+
+      <address-setting match="airport.#">
+        <dead-letter-address>DLQ.flight-service</dead-letter-address>
+        <max-delivery-attempts>5</max-delivery-attempts>
+        <redelivery-delay>1000</redelivery-delay>
+        <redelivery-delay-multiplier>2.0</redelivery-delay-multiplier>
+        <max-redelivery-delay>64000</max-redelivery-delay>
+        <auto-create-queues>true</auto-create-queues>
+        <auto-create-addresses>true</auto-create-addresses>
+      </address-setting>
+
+      <address-setting match="plane.#">
+        <dead-letter-address>DLQ.flight-service</dead-letter-address>
+        <max-delivery-attempts>5</max-delivery-attempts>
+        <redelivery-delay>1000</redelivery-delay>
+        <redelivery-delay-multiplier>2.0</redelivery-delay-multiplier>
+        <max-redelivery-delay>64000</max-redelivery-delay>
+        <auto-create-queues>true</auto-create-queues>
+        <auto-create-addresses>true</auto-create-addresses>
+      </address-setting>
+
+      <address-setting match="employee.#">
+        <dead-letter-address>DLQ.flight-service</dead-letter-address>
+        <max-delivery-attempts>5</max-delivery-attempts>
+        <redelivery-delay>1000</redelivery-delay>
+        <redelivery-delay-multiplier>2.0</redelivery-delay-multiplier>
+        <max-redelivery-delay>64000</max-redelivery-delay>
+        <auto-create-queues>true</auto-create-queues>
+        <auto-create-addresses>true</auto-create-addresses>
+      </address-setting>
+
+      <address-setting match="flight.created.event">
+        <dead-letter-address>DLQ.flight-service</dead-letter-address>
+        <max-delivery-attempts>5</max-delivery-attempts>
+        <redelivery-delay>1000</redelivery-delay>
+        <redelivery-delay-multiplier>2.0</redelivery-delay-multiplier>
+        <max-redelivery-delay>64000</max-redelivery-delay>
+        <auto-create-queues>true</auto-create-queues>
+        <auto-create-addresses>true</auto-create-addresses>
+      </address-setting>
+
+      <address-setting match="flight.updated.airport.event">
+        <dead-letter-address>DLQ.airport-service</dead-letter-address>
+        <max-delivery-attempts>5</max-delivery-attempts>
+        <redelivery-delay>1000</redelivery-delay>
+        <redelivery-delay-multiplier>2.0</redelivery-delay-multiplier>
+        <max-redelivery-delay>64000</max-redelivery-delay>
+        <auto-create-queues>true</auto-create-queues>
+        <auto-create-addresses>true</auto-create-addresses>
+      </address-setting>
+
+      <address-setting match="flight.updated.plane.event">
+        <dead-letter-address>DLQ.plane-service</dead-letter-address>
+        <max-delivery-attempts>5</max-delivery-attempts>
+        <redelivery-delay>1000</redelivery-delay>
+        <redelivery-delay-multiplier>2.0</redelivery-delay-multiplier>
+        <max-redelivery-delay>64000</max-redelivery-delay>
+        <auto-create-queues>true</auto-create-queues>
+        <auto-create-addresses>true</auto-create-addresses>
+      </address-setting>
+    </address-settings>
+
+    <addresses>
+      <address name="airport.created.event">
+        <anycast><queue name="airport.created.event"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="airport.updated.event">
+        <anycast><queue name="airport.updated.event"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="plane.created.event">
+        <anycast><queue name="plane.created.event"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="plane.updated.event">
+        <anycast><queue name="plane.updated.event"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="employee.created.event">
+        <anycast><queue name="employee.created.event"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="employee.updated.event">
+        <anycast><queue name="employee.updated.event"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="flight.created.event">
+        <anycast><queue name="flight.created.event"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="flight.updated.airport.event">
+        <anycast><queue name="flight.updated.airport.event"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="flight.updated.plane.event">
+        <anycast><queue name="flight.updated.plane.event"><durable>true</durable></queue></anycast>
+      </address>
+
+      <address name="DLQ.flight-service">
+        <anycast><queue name="DLQ.flight-service"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="DLQ.airport-service">
+        <anycast><queue name="DLQ.airport-service"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="DLQ.plane-service">
+        <anycast><queue name="DLQ.plane-service"><durable>true</durable></queue></anycast>
+      </address>
+      <address name="DLQ.default">
+        <anycast><queue name="DLQ.default"><durable>true</durable></queue></anycast>
+      </address>
+    </addresses>
+
+  </core>
+</configuration>

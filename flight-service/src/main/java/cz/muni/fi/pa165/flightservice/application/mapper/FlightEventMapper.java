@@ -13,6 +13,8 @@ import cz.muni.fi.pa165.shared.messaging.events.flight.FlightCreatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.flight.FlightUpdatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneCreatedEvent;
 
+import java.util.UUID;
+
 public class FlightEventMapper {
 
     public static Airport toAirport(AirportCreatedEvent event) {
@@ -53,6 +55,7 @@ public class FlightEventMapper {
         }
 
         return new FlightCreatedEvent(
+                UUID.randomUUID(),
                 flight.getId(),
                 flight.getOrigin().getForeignId(),
                 flight.getDestination().getForeignId(),
@@ -72,6 +75,7 @@ public class FlightEventMapper {
         }
 
         return new FlightUpdatedEvent(
+                UUID.randomUUID(),
                 flight.getId(),
                 flight.getOrigin().getForeignId(),
                 flight.getDestination().getForeignId(),

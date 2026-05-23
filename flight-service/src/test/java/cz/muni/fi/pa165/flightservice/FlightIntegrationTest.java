@@ -76,35 +76,29 @@ class FlightIntegrationTest {
                 .forEach(a -> aircraftRepository.delete(a.getId()));
 
         origin = airportRepository.create(
-                new Airport(0, 1, 0, 0)
-        ).orElseThrow();
+                new Airport(0, 1, 0, 0)).orElseThrow();
         origin.addGate(new Gate(Objects.hash(1, "A1"), "A1", origin));
         origin.addGate(new Gate(Objects.hash(1, "B2"), "B2", origin));
         origin.addGate(new Gate(Objects.hash(1, "B12"), "B12", origin));
         airportRepository.update(origin);
 
         destination = airportRepository.create(
-                new Airport(0, 2, 1000, 0)
-        ).orElseThrow();
+                new Airport(0, 2, 1000, 0)).orElseThrow();
         destination.addGate(new Gate(Objects.hash(2, "A1"), "A1", destination));
         destination.addGate(new Gate(Objects.hash(2, "B2"), "B2", destination));
         airportRepository.update(destination);
 
         aircraft = aircraftRepository.create(
-                new Aircraft(1, 180, 5000, 800)
-        ).orElseThrow();
+                new Aircraft(1, 180, 5000, 800)).orElseThrow();
 
         captain = employeeRepository.create(
-                new Employee(1, Role.PILOT)
-        ).orElseThrow();
+                new Employee(1, Role.PILOT)).orElseThrow();
 
         coPilot = employeeRepository.create(
-                new Employee(2, Role.PILOT)
-        ).orElseThrow();
+                new Employee(2, Role.PILOT)).orElseThrow();
 
         crew = employeeRepository.create(
-                new Employee(3, Role.FLIGHT_ATTENDANT)
-        ).orElseThrow();
+                new Employee(3, Role.FLIGHT_ATTENDANT)).orElseThrow();
     }
 
     @Test
@@ -118,13 +112,12 @@ class FlightIntegrationTest {
                 aircraft.getForeignId(),
                 captain.getForeignId(),
                 coPilot.getForeignId(),
-                List.of(crew.getForeignId())
-        );
+                List.of(crew.getForeignId()));
 
         String response = mockMvc.perform(post("/api/flights")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("SCHEDULED"))
                 .andReturn()
@@ -134,7 +127,7 @@ class FlightIntegrationTest {
         int id = objectMapper.readTree(response).get("id").asInt();
 
         mockMvc.perform(get("/api/flights/" + id)
-                        .with(jwt().jwt(token -> token.claim("scope", "test_read"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_read"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id));
     }
@@ -144,8 +137,8 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         mockMvc.perform(post("/api/flights/" + id + "/depart")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .param("passengerCount", "0"))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .param("passengerCount", "0"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
     }
@@ -160,13 +153,12 @@ class FlightIntegrationTest {
                 aircraft.getForeignId(),
                 captain.getForeignId(),
                 coPilot.getForeignId(),
-                List.of(crew.getForeignId())
-        );
+                List.of(crew.getForeignId()));
 
         String response = mockMvc.perform(post("/api/flights")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
@@ -179,7 +171,7 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         mockMvc.perform(patch("/api/flights/" + id + "/cancel")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
     }
@@ -189,11 +181,11 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         mockMvc.perform(patch("/api/flights/" + id + "/cancel")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
                 .andExpect(status().isOk());
 
         mockMvc.perform(patch("/api/flights/" + id + "/cancel")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
                 .andExpect(status().isConflict());
     }
 
@@ -202,14 +194,14 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         mockMvc.perform(patch("/api/flights/" + id + "/complete")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
                 .andExpect(status().isConflict());
     }
 
     @Test
     void getNonExistingFlight_shouldReturn404() throws Exception {
         mockMvc.perform(get("/api/flights/999999")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_read"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_read"))))
                 .andExpect(status().isNotFound());
     }
 
@@ -224,13 +216,12 @@ class FlightIntegrationTest {
                 aircraft.getForeignId(),
                 captain.getForeignId(),
                 coPilot.getForeignId(),
-                List.of(crew.getForeignId())
-        );
+                List.of(crew.getForeignId()));
 
         mockMvc.perform(post("/api/flights")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -239,12 +230,11 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         Employee crew2 = employeeRepository.create(
-                new Employee(4, Role.FLIGHT_ATTENDANT)
-        ).orElseThrow();
+                new Employee(4, Role.FLIGHT_ATTENDANT)).orElseThrow();
 
         mockMvc.perform(post("/api/flights/" + id + "/cabin-crew")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .param("cabinCrewIds", String.valueOf(crew2.getForeignId())))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .param("cabinCrewIds", String.valueOf(crew2.getForeignId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cabinCrewIds.length()").value(2));
     }
@@ -254,8 +244,8 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         mockMvc.perform(delete("/api/flights/" + id + "/cabin-crew")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .param("cabinCrewIds", String.valueOf(crew.getForeignId())))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .param("cabinCrewIds", String.valueOf(crew.getForeignId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cabinCrewIds.length()").value(0));
     }
@@ -265,11 +255,10 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         Aircraft newAircraft = aircraftRepository.create(
-                new Aircraft(2, 160, 5000, 800)
-        ).orElseThrow();
+                new Aircraft(2, 160, 5000, 800)).orElseThrow();
 
         mockMvc.perform(patch("/api/flights/" + id + "/aircraft/" + newAircraft.getForeignId())
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.aircraftId").value(newAircraft.getForeignId()));
     }
@@ -279,9 +268,9 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         mockMvc.perform(patch("/api/flights/" + id + "/origin")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .param("airportId", "1")
-                        .param("gateCode", "B12"))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .param("airportId", "1")
+                .param("gateCode", "B12"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.originId").value(1))
                 .andExpect(jsonPath("$.departureGateCode").value("B12"));
@@ -292,21 +281,15 @@ class FlightIntegrationTest {
         int id = createFlight();
 
         mockMvc.perform(delete("/api/flights/" + id)
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/flights/" + id)
-                        .with(jwt().jwt(token -> token.claim("scope", "test_read"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_read"))))
                 .andExpect(status().isNotFound());
     }
 
     @TestConfiguration
     static class TestConfig {
-        @Bean
-        public ObjectMapper objectMapper() {
-            return new ObjectMapper()
-                    .registerModule(new JavaTimeModule())
-                    .findAndRegisterModules();
-        }
     }
 }

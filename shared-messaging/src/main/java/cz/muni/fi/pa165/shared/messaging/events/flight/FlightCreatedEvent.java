@@ -4,8 +4,10 @@ import cz.muni.fi.pa165.shared.messaging.events.DomainEvent;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 public record FlightCreatedEvent(
+        UUID eventId,
         int id,
         int originId,
         int destinationId,
@@ -16,6 +18,5 @@ public record FlightCreatedEvent(
         int aircraftId,
         int captainId,
         int coPilotId,
-        List<Integer> cabinCrewIds
-) implements DomainEvent {
+        List<Integer> cabinCrewIds) implements DomainEvent {
 }

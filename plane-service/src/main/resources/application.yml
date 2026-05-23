@@ -1,3 +1,7 @@
+messaging:
+  outbox.enabled: true
+  dlq.enabled: true
+
 spring:
   application:
     name: plane-service

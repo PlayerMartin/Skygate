@@ -8,6 +8,7 @@ import cz.muni.fi.pa165.employeeservice.application.dto.EmployeeSummaryDto;
 import cz.muni.fi.pa165.employeeservice.application.exceptions.EmployeeNotFoundException;
 import cz.muni.fi.pa165.employeeservice.application.exceptions.ReservationException;
 import cz.muni.fi.pa165.employeeservice.application.facade.EmployeeFacade;
+import cz.muni.fi.pa165.employeeservice.application.messaging.EmployeeEventPublisher;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Language;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Qualification;
 import cz.muni.fi.pa165.employeeservice.domain.model.enums.Reason;
@@ -24,6 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import jakarta.jms.ConnectionFactory;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -53,6 +55,10 @@ class EmployeeControllerTest {
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
+    @MockitoBean
+    private EmployeeEventPublisher employeeEventPublisher;
+    @MockitoBean
+    private ConnectionFactory connectionFactory;
 
     private EmployeeSummaryDto summaryDto;
     private EmployeeDetailDto detailDto;

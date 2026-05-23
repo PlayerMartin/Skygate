@@ -54,7 +54,7 @@ services:
       POSTGRES_USER: employee
       POSTGRES_PASSWORD: employee
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U employee -d employee_service" ]
+      test: ["CMD-SHELL", "pg_isready -U employee -d employee_service"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -64,7 +64,6 @@ services:
       - employee-db-data:/var/lib/postgresql
     networks:
       - app-network
-
 
   flight-service:
     build:
@@ -95,7 +94,7 @@ services:
       POSTGRES_USER: flight
       POSTGRES_PASSWORD: flight
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U flight -d flight_service" ]
+      test: ["CMD-SHELL", "pg_isready -U flight -d flight_service"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -135,7 +134,7 @@ services:
       POSTGRES_USER: plane
       POSTGRES_PASSWORD: plane
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U plane -d plane_service" ]
+      test: ["CMD-SHELL", "pg_isready -U plane -d plane_service"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -153,7 +152,7 @@ services:
       POSTGRES_USER: airport
       POSTGRES_PASSWORD: airport
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U airport -d airport_service" ]
+      test: ["CMD-SHELL", "pg_isready -U airport -d airport_service"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -165,12 +164,13 @@ services:
       - app-network
 
   jms-broker:
-    image: apache/activemq-artemis:2.44.0-alpine
+    build:
+      context: ./broker-config
     environment:
       ARTEMIS_USER: airport
       ARTEMIS_PASSWORD: airport
     healthcheck:
-      test: [ "CMD-SHELL", "nc -z localhost 61616" ]
+      test: ["CMD-SHELL", "nc -z localhost 61616"]
       interval: 5s
       timeout: 5s
       retries: 20

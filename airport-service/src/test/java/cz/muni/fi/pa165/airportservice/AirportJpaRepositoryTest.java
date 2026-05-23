@@ -1,5 +1,6 @@
 package cz.muni.fi.pa165.airportservice;
 
+import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublisher;
 import cz.muni.fi.pa165.airportservice.domain.model.Airport;
 import cz.muni.fi.pa165.airportservice.infrastructure.persistence.AirportJpaRepository;
 import jakarta.persistence.EntityManager;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZoneId;
@@ -21,6 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 @ActiveProfiles("test")
 class AirportJpaRepositoryTest {
+
+    @MockitoBean
+    private AirportEventPublisher airportEventPublisher;
 
     @Autowired
     private AirportJpaRepository airportJpaRepository;
