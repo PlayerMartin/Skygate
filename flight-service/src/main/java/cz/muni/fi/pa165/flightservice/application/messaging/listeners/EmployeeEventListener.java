@@ -38,8 +38,15 @@ public class EmployeeEventListener {
             return;
         }
 
-        Employee employee = FlightEventMapper.toEmployee(event);
-        employeeRepository.create(employee);
+        employeeRepository.getByForeignId(event.id()).ifPresentOrElse(
+                existing -> {
+                    existing.setRole(event.role());
+                    employeeRepository.update(existing);
+                },
+                () -> {
+                    Employee employee = FlightEventMapper.toEmployee(event);
+                    employeeRepository.create(employee);
+                });
         log.info("Processed EmployeeCreatedEvent eventId={} entityId={}", event.eventId(), event.id());
     }
 

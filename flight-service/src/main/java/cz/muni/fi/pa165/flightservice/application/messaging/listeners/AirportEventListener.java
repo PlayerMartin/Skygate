@@ -47,8 +47,16 @@ public class AirportEventListener {
             return;
         }
 
-        Airport airport = FlightEventMapper.toAirport(event);
-        airportRepository.create(airport);
+        airportRepository.getByForeignId(event.id()).ifPresentOrElse(
+                existing -> {
+                    existing.setXCoord(event.xCoord());
+                    existing.setYCoord(event.yCoord());
+                    airportRepository.update(existing);
+                },
+                () -> {
+                    Airport airport = FlightEventMapper.toAirport(event);
+                    airportRepository.create(airport);
+                });
         log.info("Processed AirportCreatedEvent eventId={} entityId={}", event.eventId(), event.id());
     }
 

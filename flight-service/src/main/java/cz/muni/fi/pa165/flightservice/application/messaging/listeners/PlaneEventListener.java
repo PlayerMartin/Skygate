@@ -38,10 +38,18 @@ public class PlaneEventListener {
             return;
         }
 
-        Aircraft aircraft = FlightEventMapper.toAircraft(event);
-        aircraftRepository.create(aircraft);
-        log.info("Processed PlaneCreatedEvent eventId={} aircraftId={} entityId={}", event.eventId(), aircraft.getId(),
-                event.id());
+        aircraftRepository.getByForeignId(event.id()).ifPresentOrElse(
+                existing -> {
+                    existing.setCapacity(event.capacity());
+                    existing.setRangeKm(event.rangeKm());
+                    existing.setSpeed(event.speed());
+                    aircraftRepository.update(existing);
+                },
+                () -> {
+                    Aircraft aircraft = FlightEventMapper.toAircraft(event);
+                    aircraftRepository.create(aircraft);
+                });
+        log.info("Processed PlaneCreatedEvent eventId={} entityId={}", event.eventId(), event.id());
     }
 
     @JmsListener(destination = MessagingQueues.PLANE_UPDATED_EVENT_QUEUE)
