@@ -17,10 +17,9 @@ public class DeadLetterListener {
         try {
             String originalDestination = message.getStringProperty("_AMQ_ORIGINAL_DESTINATION");
             String messageId = message.getJMSMessageID();
-            String correlationId = message.getStringProperty("correlationId");
             String body = message.getBody(String.class);
-            log.warn("Dead letter received | originalDestination={} | messageId={} | correlationId={} | body={}",
-                    originalDestination, messageId, correlationId, body);
+            log.warn("Dead letter received | originalDestination={} | messageId={} | body={}",
+                    originalDestination, messageId, body);
         } catch (Exception e) {
             log.error("Failed to process dead letter message", e);
         }

@@ -21,18 +21,15 @@ public class OutboxEvent {
     private String payload;
     @Column(nullable = false, length = 255)
     private String type;
-    @Column(name = "correlation_id", length = 36)
-    private String correlationId;
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
     @Column(name = "published_at")
     private Instant publishedAt;
 
-    public OutboxEvent(String destination, String payload, String type, String correlationId) {
+    public OutboxEvent(String destination, String payload, String type) {
         this.destination = destination;
         this.payload = payload;
         this.type = type;
-        this.correlationId = correlationId;
         this.createdAt = Instant.now();
     }
 

@@ -33,13 +33,11 @@ public class OutboxRelay {
                 jmsTemplate.send(event.getDestination(), session -> {
                     TextMessage msg = session.createTextMessage(event.getPayload());
                     msg.setStringProperty("_type", event.getType());
-                    if (event.getCorrelationId() != null)
-                        msg.setStringProperty("correlationId", event.getCorrelationId());
                     return msg;
                 });
                 event.markPublished();
                 outboxRepository.save(event);
-                log.info("Sent {} to {} eventId={}", event.getType(), event.getDestination(), event.getCorrelationId() != null ? event.getCorrelationId() : "N/A");
+                log.info("Sent {} to {}", event.getType(), event.getDestination());
             } catch (Exception e) {
                 log.error("Failed to relay outbox event {} to {}", event.getId(), event.getDestination(), e);
             }

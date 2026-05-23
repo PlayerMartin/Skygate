@@ -9,7 +9,6 @@ import cz.muni.fi.pa165.flightservice.domain.model.messaging.OutboxEvent;
 import cz.muni.fi.pa165.flightservice.infrastructure.messaging.OutboxRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -36,7 +35,7 @@ public class FlightEventPublisher {
         try {
             String payload = objectMapper.writeValueAsString(event);
             outboxRepository.save(new OutboxEvent(
-                    destination, payload, event.getClass().getName(), MDC.get("correlationId")));
+                    destination, payload, event.getClass().getName()));
             log.info("Enqueued {} to {} for outbox", event.getClass().getSimpleName(), destination);
         } catch (JsonProcessingException e) {
             log.error("Failed to serialize {} for outbox", event.getClass().getSimpleName(), e);
