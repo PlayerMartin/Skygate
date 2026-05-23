@@ -27,11 +27,12 @@ public class FlightEventListener {
     @JmsListener(destination = MessagingQueues.FLIGHT_UPDATED_FOR_AIRPORT_EVENT_QUEUE)
     @Transactional
     public void handleFlightUpdated(FlightUpdatedEvent event) {
-        log.info("Received FlightUpdatedEvent eventId={} status={}", event.eventId(), event.status());
+        log.info("Received FlightUpdatedEvent eventId={} entityId={} status={}", event.eventId(), event.id(),
+                event.status());
         try {
             processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
         } catch (DataIntegrityViolationException e) {
-            log.info("Duplicate FlightUpdatedEvent eventId={}, skipped", event.eventId());
+            log.info("Duplicate FlightUpdatedEvent eventId={} entityId={}, skipped", event.eventId(), event.id());
             return;
         }
 
@@ -40,7 +41,9 @@ public class FlightEventListener {
         }
 
         airportService.removeWaitingPassengers(event.originId(), Math.max(0, event.passengerCount()));
-        log.info("Processed FlightUpdatedEvent eventId={} originId={} passengers={}", event.eventId(), event.originId(), event.passengerCount());
+        log.info("Processed FlightUpdatedEvent eventId={} entityId={} originId={} passengers={}", event.eventId(),
+                event.id(), event.originId(),
+                event.passengerCount());
     }
 
     private boolean isDepartureEvent(FlightUpdatedEvent event) {

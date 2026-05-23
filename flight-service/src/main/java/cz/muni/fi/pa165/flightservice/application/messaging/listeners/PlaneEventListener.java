@@ -34,13 +34,14 @@ public class PlaneEventListener {
         try {
             processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
         } catch (DataIntegrityViolationException e) {
-            log.info("Duplicate PlaneCreatedEvent eventId={}, skipped", event.eventId());
+            log.info("Duplicate PlaneCreatedEvent eventId={} entityId={}, skipped", event.eventId(), event.id());
             return;
         }
 
         Aircraft aircraft = FlightEventMapper.toAircraft(event);
         aircraftRepository.create(aircraft);
-        log.info("Processed PlaneCreatedEvent eventId={} aircraftId={}", event.eventId(), aircraft.getId());
+        log.info("Processed PlaneCreatedEvent eventId={} aircraftId={} entityId={}", event.eventId(), aircraft.getId(),
+                event.id());
     }
 
     @JmsListener(destination = MessagingQueues.PLANE_UPDATED_EVENT_QUEUE)
@@ -50,7 +51,7 @@ public class PlaneEventListener {
         try {
             processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
         } catch (DataIntegrityViolationException e) {
-            log.info("Duplicate PlaneUpdatedEvent eventId={}, skipped", event.eventId());
+            log.info("Duplicate PlaneUpdatedEvent eventId={} entityId={}, skipped", event.eventId(), event.id());
             return;
         }
 
@@ -60,6 +61,6 @@ public class PlaneEventListener {
             aircraft.setSpeed(event.speed());
             aircraftRepository.update(aircraft);
         });
-        log.info("Processed PlaneUpdatedEvent eventId={}", event.eventId());
+        log.info("Processed PlaneUpdatedEvent eventId={} entityId={}", event.eventId(), event.id());
     }
 }

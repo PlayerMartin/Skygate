@@ -3,6 +3,7 @@ package cz.muni.fi.pa165.employeeservice.application.messaging;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.muni.fi.pa165.shared.messaging.config.MessagingQueues;
+import cz.muni.fi.pa165.shared.messaging.events.DomainEvent;
 import cz.muni.fi.pa165.shared.messaging.events.employee.EmployeeCreatedEvent;
 import cz.muni.fi.pa165.shared.messaging.events.employee.EmployeeUpdatedEvent;
 import cz.muni.fi.pa165.employeeservice.domain.model.messaging.OutboxEvent;
@@ -30,14 +31,16 @@ public class EmployeeEventPublisher {
         saveOutbox(MessagingQueues.EMPLOYEE_UPDATED_EVENT_QUEUE, event);
     }
 
-    private void saveOutbox(String destination, Object event) {
+    private void saveOutbox(String destination, DomainEvent event) {
         try {
             String payload = objectMapper.writeValueAsString(event);
             outboxRepository.save(new OutboxEvent(
                     destination, payload, event.getClass().getName()));
-            log.info("Enqueued {} to {} for outbox", event.getClass().getSimpleName(), destination);
+            log.info("Enqueued {} to {} for outbox eventId={}", event.getClass().getSimpleName(), destination,
+                    event.eventId());
         } catch (JsonProcessingException e) {
-            log.error("Failed to serialize {} for outbox", event.getClass().getSimpleName(), e);
+            log.error("Failed to serialize {} for outbox eventId={}", event.getClass().getSimpleName(), event.eventId(),
+                    e);
             throw new RuntimeException("Failed to serialize event for outbox", e);
         }
     }

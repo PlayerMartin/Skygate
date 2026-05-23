@@ -34,13 +34,13 @@ public class EmployeeEventListener {
         try {
             processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
         } catch (DataIntegrityViolationException e) {
-            log.info("Duplicate EmployeeCreatedEvent eventId={}, skipped", event.eventId());
+            log.info("Duplicate EmployeeCreatedEvent eventId={} entityId={}, skipped", event.eventId(), event.id());
             return;
         }
 
         Employee employee = FlightEventMapper.toEmployee(event);
         employeeRepository.create(employee);
-        log.info("Processed EmployeeCreatedEvent eventId={}", event.eventId());
+        log.info("Processed EmployeeCreatedEvent eventId={} entityId={}", event.eventId(), event.id());
     }
 
     @JmsListener(destination = MessagingQueues.EMPLOYEE_UPDATED_EVENT_QUEUE)
@@ -50,7 +50,7 @@ public class EmployeeEventListener {
         try {
             processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
         } catch (DataIntegrityViolationException e) {
-            log.info("Duplicate EmployeeUpdatedEvent eventId={}, skipped", event.eventId());
+            log.info("Duplicate EmployeeUpdatedEvent eventId={} entityId={}, skipped", event.eventId(), event.id());
             return;
         }
 
@@ -59,6 +59,6 @@ public class EmployeeEventListener {
                     employee.setRole(event.role());
                     employeeRepository.update(employee);
                 });
-        log.info("Processed EmployeeUpdatedEvent eventId={}", event.eventId());
+        log.info("Processed EmployeeUpdatedEvent eventId={} entityId={}", event.eventId(), event.id());
     }
 }

@@ -37,7 +37,7 @@ public class OutboxRelay {
                 });
                 event.markPublished();
                 outboxRepository.save(event);
-                log.info("Sent {} to {}", event.getType(), event.getDestination());
+                log.info("Sent {} to {} eventId={}", event.getType(), event.getDestination(), event.getId());
             } catch (Exception e) {
                 log.error("Failed to relay outbox event {} to {}", event.getId(), event.getDestination(), e);
             }

@@ -43,13 +43,13 @@ public class AirportEventListener {
         try {
             processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
         } catch (DataIntegrityViolationException e) {
-            log.info("Duplicate AirportCreatedEvent eventId={}, skipped", event.eventId());
+            log.info("Duplicate AirportCreatedEvent eventId={} entityId={}, skipped", event.eventId(), event.id());
             return;
         }
 
         Airport airport = FlightEventMapper.toAirport(event);
         airportRepository.create(airport);
-        log.info("Processed AirportCreatedEvent eventId={}", event.eventId());
+        log.info("Processed AirportCreatedEvent eventId={} entityId={}", event.eventId(), event.id());
     }
 
     @JmsListener(destination = MessagingQueues.AIRPORT_UPDATED_EVENT_QUEUE)
@@ -59,7 +59,7 @@ public class AirportEventListener {
         try {
             processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
         } catch (DataIntegrityViolationException e) {
-            log.info("Duplicate AirportUpdatedEvent eventId={}, skipped", event.eventId());
+            log.info("Duplicate AirportUpdatedEvent eventId={} entityId={}, skipped", event.eventId(), event.id());
             return;
         }
 
@@ -93,6 +93,7 @@ public class AirportEventListener {
         });
 
         airportRepository.update(airport);
-        log.info("Processed AirportUpdatedEvent eventId={} gates={}", event.eventId(), event.gates().size());
+        log.info("Processed AirportUpdatedEvent eventId={} entityId={} gates={}", event.eventId(), event.id(),
+                event.gates().size());
     }
 }

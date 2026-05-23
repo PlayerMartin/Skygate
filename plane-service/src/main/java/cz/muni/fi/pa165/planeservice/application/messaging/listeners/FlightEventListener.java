@@ -27,11 +27,12 @@ public class FlightEventListener {
     @JmsListener(destination = MessagingQueues.FLIGHT_UPDATED_FOR_PLANE_EVENT_QUEUE)
     @Transactional
     public void handleFlightUpdated(FlightUpdatedEvent event) {
-        log.info("Received FlightUpdatedEvent eventId={} aircraftId={} status={}", event.eventId(), event.aircraftId(), event.status());
+        log.info("Received FlightUpdatedEvent eventId={} entityId={} aircraftId={} status={}", event.eventId(),
+                event.id(), event.aircraftId(), event.status());
         try {
             processedJmsEventRepository.save(new ProcessedJmsEvent(event.eventId().toString()));
         } catch (DataIntegrityViolationException e) {
-            log.info("Duplicate FlightUpdatedEvent eventId={}, skipped", event.eventId());
+            log.info("Duplicate FlightUpdatedEvent eventId={} entityId={}, skipped", event.eventId(), event.id());
             return;
         }
 
@@ -42,8 +43,9 @@ public class FlightEventListener {
             case IN_PROGRESS -> planeService.takeOff(aircraftId);
             case COMPLETED -> planeService.landed(aircraftId);
             case CANCELLED -> planeService.releaseIfInUse(aircraftId);
-            default -> {}
+            default -> {
+            }
         }
-        log.info("Processed FlightUpdatedEvent eventId={} status={}", event.eventId(), status);
+        log.info("Processed FlightUpdatedEvent eventId={} entityId={} status={}", event.eventId(), event.id(), status);
     }
 }
