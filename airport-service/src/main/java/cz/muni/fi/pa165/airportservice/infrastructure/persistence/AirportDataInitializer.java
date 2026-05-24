@@ -45,6 +45,12 @@ public class AirportDataInitializer {
                     withDefaultGates(
                             new Airport(null, "Japan", "Tokyo", "HND", ZoneId.of("Asia/Tokyo"), 10209, -1275))));
 
+            int[] passengerCounts = {350, 620, 800, 380, 450, 360, 1050, 400, 370};
+            for (int i = 0; i < saved.size(); i++) {
+                saved.get(i).setWaitingPassengerCount(passengerCounts[i]);
+            }
+            airportJpaRepository.saveAll(saved);
+
             saved.forEach(airport -> eventPublisher.publishAirportCreated(AirportEventMapper.toCreatedEvent(airport)));
             log.info("Published {} AirportCreated events for seed data", saved.size());
         };
