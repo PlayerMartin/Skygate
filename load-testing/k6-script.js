@@ -31,23 +31,55 @@ export default function () {
     },
   };
 
-  const planeId = createPlane(params);
+  const modelId = postResource(
+    'Plane model created',
+    `${SERVICE.plane}/plane-models`,
+    {
+      manufacturer: 'Boeing',
+      name: '787 Dreamliner',
+      capacity: 250,
+      rangeKm: 20000,
+      speedKmh: 900,
+    },
+    params
+  );
+
+  const planeId = postResource(
+    'Plane created',
+    `${SERVICE.plane}/planes`,
+    {
+      registrationCode: `OK-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+      modelId,
+    },
+    params
+  );
+
   const originId = createSourceAirport(params);
   const destinationId = createDestinationAirport(params);
-  sleep(2);
 
-  // Missing employee microservice messaging
-  const captainId = 1;
-  const copilotId = 2;
-  const cabinCrewId = 3;
+  const captainId = createEmployee('John', 'Doe', 'PILOT', params);
+  const copilotId = createEmployee('Jane', 'Smith', 'PILOT', params);
+  const cabinCrewId = createEmployee('Alice', 'Brown', 'FLIGHT_ATTENDANT', params);
 
-  const flightId = createFlight(
-    originId,
-    destinationId,
-    planeId,
-    captainId,
-    copilotId,
-    cabinCrewId,
+  sleep(6);
+
+  const departure = new Date('2026-06-01T08:00:00Z');
+  departure.setDate(departure.getDate() + (__ITER % 60));
+
+  const flightId = postResource(
+    'Flight created',
+    `${SERVICE.flight}/flights`,
+    {
+      originId,
+      destinationId,
+      departureGateCode: 'A',
+      arrivalGateCode: 'B',
+      scheduledDeparture: departure.toISOString(),
+      aircraftId: planeId,
+      captainId,
+      copilotId,
+      cabinCrewIds: [cabinCrewId],
+    },
     params
   );
 
@@ -56,13 +88,17 @@ export default function () {
   sleep(1);
 }
 
-function createPlane(params) {
+function createEmployee(firstName, lastName, role, params) {
   return postResource(
-    'Plane created',
-    `${SERVICE.plane}/planes`,
+    `Employee created (${firstName} ${lastName})`,
+    `${SERVICE.employee}/employees`,
     {
-      registrationCode: `OK-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
-      modelId: 1,
+      firstName,
+      lastName,
+      role,
+      status: 'ACTIVE',
+      qualifications: ['SAFETY_TRAINING'],
+      languages: ['ENGLISH'],
     },
     params
   );
@@ -86,9 +122,12 @@ function createSourceAirport(params) {
     );
 
     console.log(`[${res.status}] Origin airport attempt`);
+    sleep(2);
 
     if (res.status === 200 || res.status === 201) {
-      return res.json('id');
+      const id = res.json('id');
+      addGate(id, 'A', params);
+      return id;
     }
 
     if (res.status !== 400) {
@@ -96,7 +135,7 @@ function createSourceAirport(params) {
       return null;
     }
 
-    sleep(1);
+    sleep(2);
   }
 }
 
@@ -118,9 +157,12 @@ function createDestinationAirport(params) {
     );
 
     console.log(`[${res.status}] Destination airport attempt`);
+    sleep(2);
 
     if (res.status === 200 || res.status === 201) {
-      return res.json('id');
+      const id = res.json('id');
+      addGate(id, 'B', params);
+      return id;
     }
 
     if (res.status !== 400) {
@@ -128,35 +170,21 @@ function createDestinationAirport(params) {
       return null;
     }
 
-    sleep(1);
+    sleep(2);
   }
 }
 
-function createFlight(
-  originId,
-  destinationId,
-  planeId,
-  captainId,
-  copilotId,
-  cabinCrewId,
-  params
-) {
-  return postResource(
-    'Flight created',
-    `${SERVICE.flight}/flights`,
-    {
-      originId,
-      destinationId,
-      gateCode: 'A12',
-      scheduledDeparture: '2026-06-03T10:00:00Z',
-      scheduledArrival: '2026-06-03T12:00:00Z',
-      aircraftId: planeId,
-      captainId,
-      copilotId,
-      cabinCrewIds: [cabinCrewId],
-    },
+function addGate(airportId, gateCode, params) {
+  const res = http.post(
+    `${SERVICE.airport}/airports/${airportId}/gates`,
+    JSON.stringify({ gateCode }),
     params
   );
+  if (res.status >= 400) {
+    console.error(`[${res.status}] Failed to add gate ${gateCode}: ${res.body}`);
+  } else {
+    console.log(`[${res.status}] Gate ${gateCode} added`);
+  }
 }
 
 function postResource(name, url, payload, params) {
@@ -177,11 +205,7 @@ function postResource(name, url, payload, params) {
 }
 
 function randomAirportCode(length = 3) {
-  const chars =
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZ' +
-    'abcdefghijklmnopqrstuvwxyz' +
-    '0123456789' +
-    '*#<>[]{}()_+-=!?@&$%^|~;:,./\\\'"';
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
   let result = '';
   for (let i = 0; i < length; i++) {

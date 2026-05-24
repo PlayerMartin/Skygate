@@ -125,36 +125,41 @@ The load testing suite simulates concurrent flight creation scenarios to evaluat
 ```
 █ TOTAL RESULTS 
 
-    checks_total.......: 2640    42.574075/s
-    checks_succeeded...: 100.00% 2640 out of 2640
-    checks_failed......: 0.00%   0 out of 2640
+    checks_total.......: 2412    34.949418/s
+    checks_succeeded...: 100.00% 2412 out of 2412
+    checks_failed......: 0.00%   0 out of 2412
 
+    ✓ Plane model created successful
     ✓ Plane created successful
+    ✓ Employee created (John Doe) successful
+    ✓ Employee created (Jane Smith) successful
+    ✓ Employee created (Alice Brown) successful
     ✓ Flight created successful
 
     HTTP
-    http_req_duration..............: avg=36.99ms min=5.45ms med=30.91ms max=487.39ms p(90)=63.31ms p(95)=77.6ms 
-      { expected_response:true }...: avg=37.03ms min=9.15ms med=30.93ms max=487.39ms p(90)=63.32ms p(95)=77.69ms
-    http_req_failed................: 0.18%  10 out of 5290
-    http_reqs......................: 5290   85.309415/s
+    http_req_duration..............: avg=17.73ms min=7.28ms med=13.82ms max=280.09ms p(90)=29.24ms p(95)=38.24ms
+      { expected_response:true }...: avg=17.77ms min=7.28ms med=13.83ms max=280.09ms p(90)=29.27ms p(95)=38.25ms
+    http_req_failed................: 0.49%  20 out of 4040
+    http_reqs......................: 4040   58.538827/s
 
     EXECUTION
-    iteration_duration.............: avg=3.16s   min=3.05s  med=3.14s   max=4.23s    p(90)=3.23s   p(95)=3.26s  
-    iterations.....................: 1320   21.287037/s
-    vus............................: 2      min=2          max=100
-    vus_max........................: 100    min=100       max=100
+    iteration_duration.............: avg=11.38s  min=11.13s med=11.18s  max=15.41s   p(90)=11.25s  p(95)=11.4s
+    iterations.....................: 402    5.824903/s
+    vus............................: 1      min=1          max=100
+    vus_max........................: 100    min=100        max=100
 
     NETWORK
-    data_received..................: 2.8 MB 45 kB/s
-    data_sent......................: 6.0 MB 96 kB/s
+    data_received..................: 1.9 MB 28 kB/s
+    data_sent......................: 4.5 MB 65 kB/s
 ```
 
 ### Results Analysis
 
-- **Exceptional Throughput**: The application processed 5290 HTTP requests at ~85.3 req/s with an average response time of 36.99ms
-- **High Concurrency**: Successfully handled up to 100 concurrent virtual users with consistent performance
-- **Scalability**: Average iteration time remained stable at ~3.16s per workflow across all 1320 iterations
-- **Minimal Failures**: Only 0.18% HTTP request failures (10 out of 5290), likely due to heavy load
+- **Full Workflow Coverage**: Each iteration creates a plane model, plane, two airports with gates, three employees (captain, copilot, cabin crew), and a flight — 6 checks per iteration
+- **Average Response Time**: 17.73ms across 4040 HTTP requests, p(95) at 38.24ms
+- **Check Success Rate**: 100% (2412 out of 2412 checks passed)
+- **Throughput**: 58.5 HTTP requests per second
+- **Iteration Duration**: 11.38s average (includes 6-second wait for event propagation across services)
 
 ### Running the Load Test
 
