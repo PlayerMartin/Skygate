@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+game:
+  flight-service-url: ${GAME_FLIGHT_SERVICE_URL:http://localhost:8083}
+  airport-service-url: ${GAME_AIRPORT_SERVICE_URL:http://localhost:8081}
+  plane-service-url: ${GAME_PLANE_SERVICE_URL:http://localhost:8084}
+
+spring:
+  application:
+    name: game-service
+  security:
+    oauth2:
+      client:
+        registration:
+          muni:
+            client-id: ${OAUTH_CLIENT_ID:7e02a0a9-446a-412d-ad2b-90add47b0fdd}
+            client-secret: ${OAUTH_CLIENT_SECRET:48a2b2e3-4b2b-471e-b7b7-b81a85b6eeef22f347f2-3fc9-4e16-8698-3e2492701a89}
+            client-name: "MUNI Unified Login"
+            provider: muni
+            scope:
+              - openid
+              - test_read
+              - test_write
+        provider:
+          muni:
+            issuer-uri: https://id.muni.cz/oidc/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
