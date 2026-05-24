@@ -3,11 +3,7 @@ package cz.muni.fi.pa165.flightservice.unitTests;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightCreateDTO;
 import cz.muni.fi.pa165.flightservice.application.dto.FlightDTO;
 import cz.muni.fi.pa165.flightservice.application.mapper.FlightMapper;
-import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
-import cz.muni.fi.pa165.flightservice.domain.model.Airport;
-import cz.muni.fi.pa165.flightservice.domain.model.Employee;
-import cz.muni.fi.pa165.flightservice.domain.model.Flight;
-import cz.muni.fi.pa165.flightservice.domain.model.Gate;
+import cz.muni.fi.pa165.flightservice.domain.model.*;
 import cz.muni.fi.pa165.flightservice.presentation.rest.requests.CreateFlightRequest;
 import cz.muni.fi.pa165.shared.enums.employee.Role;
 
@@ -140,5 +136,17 @@ public final class FlightTestData {
 
     public static FlightDTO dto() {
         return FlightMapper.toDto(scheduledFlight());
+    }
+
+    static Flight newFlightWithoutId() {
+        return Flight.builder()
+                .origin(prague(1))
+                .destination(newYork(2))
+                .departureGateCode("A10")
+                .arrivalGateCode("B20")
+                .scheduledDeparture(SCHEDULED_DEPARTURE)
+                .aircraft(aircraft(100))
+                .withCrew(captain(101), coPilot(102), List.of(flightAttendant(103), flightAttendant(104)))
+                .build();
     }
 }

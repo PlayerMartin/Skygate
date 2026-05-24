@@ -31,20 +31,34 @@ class ReservationServiceTest {
     private ReservationService reservationService;
 
     @Test
-    void validateReservationAvailability_noConflicts_passes() {
+    void reserveResourcesFor_transientFlight_throwsIllegalArgumentException() {
+        Flight flight = FlightTestData.newFlightWithoutId();
+
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> reservationService.reserveResourcesFor(flight));
+
+        assertThat(ex.getMessage()).contains("persisted");
+        verifyNoInteractions(resourceUnavailabilityRepository);
+    }
+
+    @Test
+    void reserveResourcesFor_noConflicts_replacesReservationRows() {
         Flight flight = FlightTestData.scheduledFlight();
 
         when(resourceUnavailabilityRepository.findOverlapping(any(), anyString(), any(), any(), eq(flight.getId())))
                 .thenReturn(List.of());
 
-        reservationService.validateReservationAvailability(flight);
+        reservationService.reserveResourcesFor(flight);
 
         verify(resourceUnavailabilityRepository, times(7))
                 .findOverlapping(any(), anyString(), any(), any(), eq(flight.getId()));
+        verify(resourceUnavailabilityRepository).deleteBySourceFlightId(flight.getId());
+        verify(resourceUnavailabilityRepository).saveAll(anyList());
     }
 
     @Test
-    void validateReservationAvailability_overlappingAircraftTurnaround_throwsConflict() {
+    void reserveResourcesFor_overlappingAircraftTurnaround_throwsConflictAndDoesNotReplaceRows() {
         Flight flight = FlightTestData.scheduledFlight();
         ResourceUnavailability aircraftTurnaround = new ResourceUnavailability(
                 ResourceType.AIRCRAFT,
@@ -74,14 +88,16 @@ class ReservationServiceTest {
 
         FlightReservationConflictException ex = assertThrows(
                 FlightReservationConflictException.class,
-                () -> reservationService.validateReservationAvailability(flight));
+                () -> reservationService.reserveResourcesFor(flight));
 
         assertThat(ex.getMessage()).contains("aircraft");
         assertThat(ex.getMessage()).contains("FLIGHT");
+        verify(resourceUnavailabilityRepository, never()).deleteBySourceFlightId(anyInt());
+        verify(resourceUnavailabilityRepository, never()).saveAll(anyList());
     }
 
     @Test
-    void validateReservationAvailability_mandatoryRestConflict_throwsConflict() {
+    void reserveResourcesFor_mandatoryRestConflict_throwsConflictAndDoesNotReplaceRows() {
         Flight flight = FlightTestData.scheduledFlight();
         ResourceUnavailability mandatoryRest = new ResourceUnavailability(
                 ResourceType.EMPLOYEE,
@@ -110,20 +126,19 @@ class ReservationServiceTest {
 
         FlightReservationConflictException ex = assertThrows(
                 FlightReservationConflictException.class,
-                () -> reservationService.validateReservationAvailability(flight));
+                () -> reservationService.reserveResourcesFor(flight));
 
         assertThat(ex.getMessage()).contains("MANDATORY_REST");
         assertThat(ex.getMessage()).contains("employee 101");
+        verify(resourceUnavailabilityRepository, never()).deleteBySourceFlightId(anyInt());
+        verify(resourceUnavailabilityRepository, never()).saveAll(anyList());
     }
 
     @Test
-    void syncReservationsForFlight_shortScheduledFlight_replacesRowsWithoutMandatoryRest() {
+    void reserveResourcesFor_shortScheduledFlight_savesRowsWithoutMandatoryRest() {
         Flight flight = FlightTestData.scheduledFlight();
 
-        when(resourceUnavailabilityRepository.saveAll(anyList()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        reservationService.syncReservationsForFlight(flight);
+        reservationService.reserveResourcesFor(flight);
 
         ArgumentCaptor<List<ResourceUnavailability>> captor = ArgumentCaptor.forClass(List.class);
 
@@ -144,19 +159,18 @@ class ReservationServiceTest {
                 .filteredOn(row -> row.getResourceType() == ResourceType.AIRCRAFT)
                 .singleElement()
                 .satisfies(row -> {
-                    assertThat(row.getStartsAt()).isEqualTo(flight.getScheduledDeparture().minus(Duration.ofMinutes(30)));
-                    assertThat(row.getEndsAt()).isEqualTo(flight.getScheduledArrival().plus(Duration.ofMinutes(45)));
+                    assertThat(row.getStartsAt())
+                            .isEqualTo(flight.getScheduledDeparture().minus(Duration.ofMinutes(30)));
+                    assertThat(row.getEndsAt())
+                            .isEqualTo(flight.getScheduledArrival().plus(Duration.ofMinutes(45)));
                 });
     }
 
     @Test
-    void syncReservationsForFlight_longScheduledFlight_replacesRowsWithMandatoryRest() {
+    void reserveResourcesFor_longScheduledFlight_savesRowsWithMandatoryRest() {
         Flight flight = FlightTestData.longHaulFlight();
 
-        when(resourceUnavailabilityRepository.saveAll(anyList()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        reservationService.syncReservationsForFlight(flight);
+        reservationService.reserveResourcesFor(flight);
 
         ArgumentCaptor<List<ResourceUnavailability>> captor = ArgumentCaptor.forClass(List.class);
 
@@ -179,31 +193,33 @@ class ReservationServiceTest {
     }
 
     @Test
-    void syncReservationsForFlight_cancelledFlight_deletesRowsAndDoesNotSaveNewOnes() {
+    void reserveResourcesFor_cancelledFlight_deletesRowsAndDoesNotSaveNewOnes() {
         Flight flight = FlightTestData.scheduledFlight();
         flight.cancel();
 
-        reservationService.syncReservationsForFlight(flight);
+        reservationService.reserveResourcesFor(flight);
 
         verify(resourceUnavailabilityRepository).deleteBySourceFlightId(flight.getId());
         verify(resourceUnavailabilityRepository, never()).saveAll(anyList());
+        verify(resourceUnavailabilityRepository, never()).findOverlapping(any(), anyString(), any(), any(), any());
     }
 
     @Test
-    void syncReservationsForFlight_completedFlight_deletesRowsAndDoesNotSaveNewOnes() {
+    void reserveResourcesFor_completedFlight_deletesRowsAndDoesNotSaveNewOnes() {
         Flight flight = FlightTestData.scheduledFlight();
         flight.depart(flight.getScheduledDeparture(), 0);
         flight.complete(flight.getScheduledArrival());
 
-        reservationService.syncReservationsForFlight(flight);
+        reservationService.reserveResourcesFor(flight);
 
         verify(resourceUnavailabilityRepository).deleteBySourceFlightId(flight.getId());
         verify(resourceUnavailabilityRepository, never()).saveAll(anyList());
+        verify(resourceUnavailabilityRepository, never()).findOverlapping(any(), anyString(), any(), any(), any());
     }
 
     @Test
-    void deleteResourceUnavailability_delegatesToRepository() {
-        reservationService.deleteResourceUnavailability(42);
+    void releaseResourcesForFlight_delegatesToRepository() {
+        reservationService.releaseResourcesForFlight(42);
 
         verify(resourceUnavailabilityRepository).deleteBySourceFlightId(42);
     }

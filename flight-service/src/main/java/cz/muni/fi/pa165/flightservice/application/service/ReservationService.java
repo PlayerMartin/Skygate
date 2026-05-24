@@ -1,12 +1,7 @@
 package cz.muni.fi.pa165.flightservice.application.service;
 
 import cz.muni.fi.pa165.flightservice.application.exception.FlightReservationConflictException;
-import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
-import cz.muni.fi.pa165.flightservice.domain.model.Employee;
-import cz.muni.fi.pa165.flightservice.domain.model.Flight;
-import cz.muni.fi.pa165.flightservice.domain.model.ResourceType;
-import cz.muni.fi.pa165.flightservice.domain.model.ResourceUnavailability;
-import cz.muni.fi.pa165.flightservice.domain.model.ResourceUnavailabilityReason;
+import cz.muni.fi.pa165.flightservice.domain.model.*;
 import cz.muni.fi.pa165.flightservice.domain.repository.ResourceUnavailabilityRepository;
 import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import org.springframework.stereotype.Service;
@@ -39,34 +34,21 @@ public class ReservationService {
         this.resourceUnavailabilityRepository = resourceUnavailabilityRepository;
     }
 
-    public void validateReservationAvailability(Flight candidate) {
-        if (!isReservationBlocking(candidate)) {
-            return;
-        }
-
-        Integer excludedFlightId = persistedFlightIdOrNull(candidate);
-
-        List<ResourceUnavailability> conflicts = allReservationSlots(candidate).stream()
-                .flatMap(slot -> findOverlappingUnavailability(slot, excludedFlightId).stream())
-                .toList();
-
-        if (!conflicts.isEmpty()) {
-            throw new FlightReservationConflictException(buildReservationConflictMessage(conflicts));
-        }
-    }
-
-    public void syncReservationsForFlight(Flight flight) {
+    public void reserveResourcesFor(Flight flight) {
         if (flight.getId() <= 0) {
-            return;
+            throw new IllegalArgumentException("Flight must be persisted before reserving resources");
         }
-
-        resourceUnavailabilityRepository.deleteBySourceFlightId(flight.getId());
 
         if (!isReservationBlocking(flight)) {
+            releaseResourcesForFlight(flight.getId());
             return;
         }
 
-        resourceUnavailabilityRepository.saveAll(allReservationSlots(flight).stream()
+        List<ReservationSlot> reservationSlots = allReservationSlots(flight);
+        validateReservationAvailability(reservationSlots, flight.getId());
+
+        resourceUnavailabilityRepository.deleteBySourceFlightId(flight.getId());
+        resourceUnavailabilityRepository.saveAll(reservationSlots.stream()
                 .map(slot -> new ResourceUnavailability(
                         slot.resourceType(),
                         slot.resourceId(),
@@ -77,8 +59,18 @@ public class ReservationService {
                 .toList());
     }
 
-    public void deleteResourceUnavailability(int flightId) {
+    public void releaseResourcesForFlight(int flightId) {
         resourceUnavailabilityRepository.deleteBySourceFlightId(flightId);
+    }
+
+    private void validateReservationAvailability(List<ReservationSlot> reservationSlots, int excludedFlightId) {
+        List<ResourceUnavailability> conflicts = reservationSlots.stream()
+                .flatMap(slot -> findOverlappingUnavailability(slot, excludedFlightId).stream())
+                .toList();
+
+        if (!conflicts.isEmpty()) {
+            throw new FlightReservationConflictException(buildReservationConflictMessage(conflicts));
+        }
     }
 
     private List<ResourceUnavailability> findOverlappingUnavailability(ReservationSlot slot, Integer excludedFlightId) {
@@ -160,10 +152,6 @@ public class ReservationService {
 
     private boolean isReservationBlocking(Flight flight) {
         return RESERVATION_BLOCKING_STATUSES.contains(flight.getStatus());
-    }
-
-    private Integer persistedFlightIdOrNull(Flight flight) {
-        return flight.getId() > 0 ? flight.getId() : null;
     }
 
     private List<Integer> allEmployeeIds(Flight flight) {
