@@ -7,6 +7,7 @@ import cz.muni.fi.pa165.planeservice.domain.model.Plane;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneModel;
 import cz.muni.fi.pa165.planeservice.domain.model.PlaneStatus;
 import cz.muni.fi.pa165.planeservice.domain.repository.PlaneRepository;
+import cz.muni.fi.pa165.planeservice.infrastructure.clock.SimulatedClock;
 import cz.muni.fi.pa165.shared.messaging.events.plane.PlaneUpdatedEvent;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,17 +20,19 @@ import java.util.UUID;
 
 @Service
 public class PlaneService {
-    private static final double MAINTENANCE_PROBABILITY = 0.2;
+    private static final double MAINTENANCE_PROBABILITY = 0.3;
     private static final int MIN_MAINTENANCE_HOURS = 1;
-    private static final int MAX_MAINTENANCE_HOURS = 12;
+    private static final int MAX_MAINTENANCE_HOURS = 5;
 
     private final PlaneRepository planeRepository;
     private final PlaneEventPublisher eventPublisher;
+    private final SimulatedClock clock;
     private final Random random;
 
-    public PlaneService(PlaneRepository planeRepository, PlaneEventPublisher eventPublisher) {
+    public PlaneService(PlaneRepository planeRepository, PlaneEventPublisher eventPublisher, SimulatedClock clock) {
         this.planeRepository = planeRepository;
         this.eventPublisher = eventPublisher;
+        this.clock = clock;
         this.random = new Random();
     }
 
@@ -120,7 +123,7 @@ public class PlaneService {
         if (maintenanceTriggered) {
             int durationHours = MIN_MAINTENANCE_HOURS
                     + random.nextInt(MAX_MAINTENANCE_HOURS - MIN_MAINTENANCE_HOURS + 1);
-            Instant maintenanceUntil = Instant.now().plus(durationHours, ChronoUnit.HOURS);
+            Instant maintenanceUntil = clock.now().plus(durationHours, ChronoUnit.HOURS);
             updatedPlane = plane.withStatus(PlaneStatus.IN_MAINTENANCE, maintenanceUntil);
         } else {
             updatedPlane = plane.withStatus(PlaneStatus.AVAILABLE, null);

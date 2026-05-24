@@ -12,10 +12,10 @@ import cz.muni.fi.pa165.flightservice.domain.repository.AirportRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.FlightRepository;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
+import cz.muni.fi.pa165.flightservice.infrastructure.clock.SimulatedClock;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -26,16 +26,19 @@ public class FlightService {
     private final AircraftRepository aircraftRepository;
     private final AirportRepository airportRepository;
     private final EmployeeRepository employeeRepository;
+    private final SimulatedClock clock;
 
     public FlightService(
             FlightRepository flightRepository,
             AircraftRepository aircraftRepository,
             AirportRepository airportRepository,
-            EmployeeRepository employeeRepository) {
+            EmployeeRepository employeeRepository,
+            SimulatedClock clock) {
         this.flightRepository = flightRepository;
         this.aircraftRepository = aircraftRepository;
         this.airportRepository = airportRepository;
         this.employeeRepository = employeeRepository;
+        this.clock = clock;
     }
 
     public List<FlightDTO> get(SearchFilter filter) {
@@ -76,7 +79,7 @@ public class FlightService {
     }
 
     public Optional<Flight> depart(int id, int passengerCount) {
-        return updateFlight(id, f -> f.depart(ZonedDateTime.now().toInstant(), passengerCount));
+        return updateFlight(id, f -> f.depart(clock.now(), passengerCount));
     }
 
     public Optional<Flight> delay(int id) {
@@ -84,7 +87,7 @@ public class FlightService {
     }
 
     public Optional<Flight> complete(int id) {
-        return updateFlight(id, f -> f.complete(ZonedDateTime.now().toInstant()));
+        return updateFlight(id, f -> f.complete(clock.now()));
     }
 
     public Optional<Flight> cancel(int id) {

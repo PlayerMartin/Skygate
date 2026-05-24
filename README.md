@@ -4,7 +4,7 @@ Airport Manager is a Maven multi-module Spring Boot project that models a small 
 
 ## Architecture
 
-The root project aggregates four modules:
+The root project aggregates five modules:
 
 | Service | Port | Purpose                                                                           |
 | --- | --- |-----------------------------------------------------------------------------------|
@@ -12,6 +12,7 @@ The root project aggregates four modules:
 | `employee-service` | `8082` | Manages employees and airplane crews, their qualifications and availability slots |
 | `flight-service` | `8083` | Manages flights, their lifecycle, crew assignment, and aircraft assignment        |
 | `plane-service` | `8084` | Manages planes, their availability, range, and maintenance state                  |
+| `game-service` | `8080` | Bonus demo simulation service  |
 
 All modules inherit from the root Maven project and currently use:
 
@@ -65,14 +66,29 @@ What it does:
 - allows scheduling and planning employees to some time slot (a flight)
 - allows finding eligible crews for given flight requirements
 
+## Game Service (Demo Service)
+
+`game-service` is a bonus demo service that orchestrates all other microservices in an accelerated time simulation. It provides a simple web UI to watch flights progress through their lifecycle in real time.
+
+**Features:**
+- Configurable accelerated simulation clock
+- Live dashboard showing flights, planes, airports, and an event log
+- Automatic flight departures, arrivals, delays, and maintenance events
+
+**Access**: Navigate to `http://localhost:8080`, log in via OAuth2, and click Start.
+
+### Demo
+
+<video src="media/AirportManager_DEMO.mp4" controls width="100%"></video>
+
 ## Diagrams
 ### Use case
-![UseCase](diagrams/usecase.png)
+![UseCase](media/usecase.png)
 ### Dto class diagram
-![Dto](diagrams/class-diagram-dto1.png)
-![Dto](diagrams/class-diagram-dto2.png)
+![Dto](media/class-diagram-dto1.png)
+![Dto](media/class-diagram-dto2.png)
 ### Event storming
-![EventStorming](diagrams/eventstorming.png)
+![EventStorming](media/eventstorming.png)
 
 
 
@@ -92,6 +108,7 @@ Default ports:
 - `employee-service`: `8082`
 - `flight-service`: `8083`
 - `plane-service`: `8084`
+- `game-service`: `8080`
 
 ### Run with Docker Compose
 
@@ -227,15 +244,16 @@ airport-manager/
 ├── airport-service/
 ├── employee-service/
 ├── flight-service/
+├── game-service/
 ├── plane-service/
+├── media/
 ├── docker-compose.yml
 └── pom.xml
 ```
 
 ## Future changes/ideas
-- simulation of flights
 - real-time map of plane positions
-- simulation of aiport tourists
+- simulation of airport tourists
 
 ### Usage of General Artificial Intelligence
 LLMs were used to:

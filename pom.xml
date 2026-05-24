@@ -22,6 +22,7 @@
         <module>plane-service</module>
         <module>employee-service</module>
         <module>swagger-auth-ui</module>
+        <module>game-service</module>
     </modules>
 
     <properties>
