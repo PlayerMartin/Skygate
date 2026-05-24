@@ -4,7 +4,6 @@ import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
-import cz.muni.fi.pa165.flightservice.domain.model.Gate;
 import cz.muni.fi.pa165.flightservice.domain.model.ResourceType;
 import cz.muni.fi.pa165.flightservice.domain.model.ResourceUnavailability;
 import cz.muni.fi.pa165.flightservice.domain.model.ResourceUnavailabilityReason;
@@ -13,8 +12,9 @@ import cz.muni.fi.pa165.flightservice.infrastructure.airport.AirportJpaRepositor
 import cz.muni.fi.pa165.flightservice.infrastructure.employee.EmployeeJpaRepository;
 import cz.muni.fi.pa165.flightservice.infrastructure.flight.FlightJpaRepository;
 import cz.muni.fi.pa165.flightservice.infrastructure.resource.ResourceUnavailabilityJpaRepository;
-import cz.muni.fi.pa165.shared.enums.employee.Role;
 import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,6 +24,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Configuration
 public class FlightDataInitializer {
@@ -38,12 +39,14 @@ public class FlightDataInitializer {
             FlightStatus.DELAYED,
             FlightStatus.IN_PROGRESS);
 
+    private static final Logger log = LoggerFactory.getLogger(FlightDataInitializer.class);
+
     @Bean
     ApplicationRunner flightSeedDataLoader(
-            AircraftJpaRepository aircraftJpaRepository,
-            AirportJpaRepository airportJpaRepository,
-            EmployeeJpaRepository employeeJpaRepository,
             FlightJpaRepository flightJpaRepository,
+            AirportJpaRepository airportJpaRepository,
+            AircraftJpaRepository aircraftJpaRepository,
+            EmployeeJpaRepository employeeJpaRepository,
             ResourceUnavailabilityJpaRepository resourceUnavailabilityJpaRepository) {
         return args -> {
             if (flightJpaRepository.count() > 0) {
@@ -51,52 +54,49 @@ public class FlightDataInitializer {
                 return;
             }
 
-            Airport prg = new Airport(0, 1, 0, 0);
-            prg.addGate(new Gate(java.util.Objects.hash(1, "A12"), "A12", prg));
-            prg.addGate(new Gate(java.util.Objects.hash(1, "D78"), "D78", prg));
-            prg = airportJpaRepository.save(prg);
+            log.info("Waiting for reference data to arrive via events...");
+            Thread.sleep(Duration.ofSeconds(10).toMillis());
 
-            Airport lhr = new Airport(0, 2, 1000, 0);
-            lhr.addGate(new Gate(java.util.Objects.hash(2, "B34"), "B34", lhr));
-            lhr.addGate(new Gate(java.util.Objects.hash(2, "C56"), "C56", lhr));
-            lhr = airportJpaRepository.save(lhr);
+            Optional<Airport> prg = airportJpaRepository.findByForeignId(3);
+            Optional<Airport> lhr = airportJpaRepository.findByForeignId(7);
+            Optional<Aircraft> b738 = aircraftJpaRepository.findByForeignId(1);
+            Optional<Aircraft> a320 = aircraftJpaRepository.findByForeignId(2);
+            Optional<Employee> captain = employeeJpaRepository.findByForeignId(1);
+            Optional<Employee> coPilot = employeeJpaRepository.findByForeignId(2);
+            Optional<Employee> crew1 = employeeJpaRepository.findByForeignId(3);
+            Optional<Employee> crew2 = employeeJpaRepository.findByForeignId(4);
 
-            Aircraft a320 = aircraftJpaRepository.save(new Aircraft(1, 180, 5000, 850));
-            Aircraft b737 = aircraftJpaRepository.save(new Aircraft(2, 160, 4000, 800));
-
-            Employee captain1 = employeeJpaRepository.save(new Employee(1, Role.PILOT));
-            Employee captain2 = employeeJpaRepository.save(new Employee(2, Role.PILOT));
-            Employee coPilot1 = employeeJpaRepository.save(new Employee(3, Role.PILOT));
-            Employee coPilot2 = employeeJpaRepository.save(new Employee(4, Role.PILOT));
-            Employee crew1 = employeeJpaRepository.save(new Employee(5, Role.FLIGHT_ATTENDANT));
-            Employee crew2 = employeeJpaRepository.save(new Employee(6, Role.FLIGHT_ATTENDANT));
+            if (prg.isEmpty() || lhr.isEmpty() || b738.isEmpty() || a320.isEmpty()
+                    || captain.isEmpty() || coPilot.isEmpty() || crew1.isEmpty()) {
+                log.warn("Reference data not yet available via events. Skipping flight seed. " +
+                                "Missing: prg={}, lhr={}, b738={}, a320={}, capt={}, co={}, crew1={}",
+                        prg.isPresent(), lhr.isPresent(), b738.isPresent(), a320.isPresent(),
+                        captain.isPresent(), coPilot.isPresent(), crew1.isPresent());
+                return;
+            }
 
             Instant tomorrow = Instant.now().truncatedTo(ChronoUnit.DAYS).plus(1, ChronoUnit.DAYS);
 
             Flight firstFlight = flightJpaRepository.save(new Flight(
-                    prg,
-                    lhr,
-                    "A12",
-                    "B34",
+                    prg.get(), lhr.get(),
+                    "A", "B",
                     tomorrow.plus(10, ChronoUnit.HOURS),
-                    a320,
-                    captain1,
-                    coPilot1,
-                    List.of(crew1)));
+                    b738.get(),
+                    captain.get(), coPilot.get(),
+                    List.of(crew1.get())));
 
             Flight secondFlight = flightJpaRepository.save(new Flight(
-                    lhr,
-                    prg,
-                    "C56",
-                    "D78",
+                    lhr.get(), prg.get(),
+                    "B", "A",
                     tomorrow.plus(14, ChronoUnit.HOURS),
-                    b737,
-                    captain2,
-                    coPilot2,
-                    List.of(crew2)));
+                    a320.get(),
+                    coPilot.get(), captain.get(),
+                    crew2.map(List::of).orElseGet(List::of)));
 
             resourceUnavailabilityJpaRepository.saveAll(resourceUnavailabilityFor(firstFlight));
             resourceUnavailabilityJpaRepository.saveAll(resourceUnavailabilityFor(secondFlight));
+
+            log.info("Flight seed data created successfully");
         };
     }
 

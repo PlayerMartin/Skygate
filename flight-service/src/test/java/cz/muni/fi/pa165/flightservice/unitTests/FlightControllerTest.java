@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import cz.muni.fi.pa165.flightservice.application.facade.FlightFacade;
+import cz.muni.fi.pa165.flightservice.application.messaging.FlightEventPublisher;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
+import jakarta.jms.ConnectionFactory;
 import cz.muni.fi.pa165.flightservice.presentation.rest.FlightController;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -37,16 +39,20 @@ class FlightControllerTest {
     private MockMvc mockMvc;
     @MockitoBean
     private FlightFacade flightFacade;
+    @MockitoBean
+    private FlightEventPublisher flightEventPublisher;
+    @MockitoBean
+    private ConnectionFactory connectionFactory;
 
     @Test
     void get_filterProvided_bindsFilterAndReturnsFlights() throws Exception {
         when(flightFacade.get(any(SearchFilter.class))).thenReturn(List.of(FlightTestData.dto()));
 
         mockMvc.perform(get("/api/flights")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_read")))
-                        .queryParam("aircraftID", "100")
-                        .queryParam("originAirportID", "1")
-                        .queryParam("destinationAirportID", "2"))
+                .with(jwt().jwt(token -> token.claim("scope", "test_read")))
+                .queryParam("aircraftID", "100")
+                .queryParam("originAirportID", "1")
+                .queryParam("destinationAirportID", "2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(42))
                 .andExpect(jsonPath("$[0].departureGateCode").value("A10"))
@@ -64,7 +70,7 @@ class FlightControllerTest {
         when(flightFacade.get(42)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/flights/42")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_read"))))
+                .with(jwt().jwt(token -> token.claim("scope", "test_read"))))
                 .andExpect(status().isNotFound());
     }
 
@@ -73,9 +79,9 @@ class FlightControllerTest {
         when(flightFacade.create(any())).thenReturn(FlightTestData.dto());
 
         mockMvc.perform(post("/api/flights")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .contentType(APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(FlightTestData.createRequest())))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(FlightTestData.createRequest())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(42))
                 .andExpect(jsonPath("$.originId").value(1))
@@ -87,8 +93,8 @@ class FlightControllerTest {
         when(flightFacade.depart(42, 0)).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/api/flights/42/depart")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .param("passengerCount", "0"))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .param("passengerCount", "0"))
                 .andExpect(status().isNotFound());
     }
 
@@ -97,9 +103,9 @@ class FlightControllerTest {
         when(flightFacade.create(any())).thenThrow(new IllegalArgumentException("bad input"));
 
         mockMvc.perform(post("/api/flights")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .contentType(APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(FlightTestData.createRequest())))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(FlightTestData.createRequest())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$['Argument-Error:']").value("bad input"));
     }
@@ -109,8 +115,8 @@ class FlightControllerTest {
         when(flightFacade.depart(42, 0)).thenThrow(new IllegalStateException("invalid transition"));
 
         mockMvc.perform(post("/api/flights/42/depart")
-                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
-                        .param("passengerCount", "0"))
+                .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                .param("passengerCount", "0"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$['State-Error']").value("invalid transition"));
     }

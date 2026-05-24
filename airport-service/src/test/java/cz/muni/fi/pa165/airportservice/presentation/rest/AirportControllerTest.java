@@ -6,6 +6,7 @@ import cz.muni.fi.pa165.airportservice.application.dto.AirportLocalTimeDto;
 import cz.muni.fi.pa165.airportservice.application.dto.CreateAirportDto;
 import cz.muni.fi.pa165.airportservice.application.exception.AirportNotFoundException;
 import cz.muni.fi.pa165.airportservice.application.facade.AirportFacade;
+import cz.muni.fi.pa165.airportservice.application.messaging.AirportEventPublisher;
 import cz.muni.fi.pa165.airportservice.presentation.rest.requests.CreateAirportRequest;
 import cz.muni.fi.pa165.airportservice.util.ObjectConverter;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import jakarta.jms.ConnectionFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -44,6 +46,10 @@ class AirportControllerTest {
     private AirportFacade airportFacade;
     @MockitoBean
     private JwtDecoder jwtDecoder;
+    @MockitoBean
+    private AirportEventPublisher airportEventPublisher;
+    @MockitoBean
+    private ConnectionFactory connectionFactory;
 
     @Test
     void getAll_airportsExist_returnsOkWithList() throws Exception {
