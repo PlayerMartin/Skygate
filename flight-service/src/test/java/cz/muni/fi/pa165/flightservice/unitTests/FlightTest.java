@@ -1,20 +1,15 @@
 package cz.muni.fi.pa165.flightservice.unitTests;
 
+import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Flight;
 import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-/**
- *
- * @author Vladimir Borek
- */
 
 class FlightTest {
 
@@ -93,5 +88,46 @@ class FlightTest {
 
         assertEquals(88, flight.getDestination().getForeignId());
         assertEquals("B20", flight.getArrivalGateCode());
+    }
+
+    @Test
+    void setDestination_recalculatesScheduledArrival() {
+        Flight flight = FlightTestData.scheduledFlight();
+        flight.reassignAircraft(FlightTestData.longRangeAircraft(777));
+
+        flight.setDestination(FlightTestData.distantDestination(88), "B20");
+
+        assertEquals(
+                FlightTestData.SCHEDULED_DEPARTURE.plusSeconds(36000),
+                flight.getScheduledArrival());
+    }
+
+    @Test
+    void reassignAircraft_recalculatesScheduledArrival() {
+        Flight flight = FlightTestData.scheduledFlight();
+
+        flight.reassignAircraft(new Aircraft(777, 180, 6000, 500));
+
+        assertEquals(
+                FlightTestData.SCHEDULED_DEPARTURE.plusSeconds(36000),
+                flight.getScheduledArrival());
+    }
+
+    @Test
+    void setDestination_flightExceedsAircraftRange_throwsIllegalArgumentException() {
+        Flight flight = FlightTestData.scheduledFlight();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> flight.setDestination(FlightTestData.distantDestination(88), "B20"));
+    }
+
+    @Test
+    void reassignAircraft_flightExceedsAircraftRange_throwsIllegalArgumentException() {
+        Flight flight = FlightTestData.scheduledFlight();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> flight.reassignAircraft(new Aircraft(777, 180, 3000, 900)));
     }
 }

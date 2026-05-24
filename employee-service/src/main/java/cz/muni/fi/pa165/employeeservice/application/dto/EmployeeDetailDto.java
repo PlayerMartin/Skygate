@@ -6,7 +6,6 @@ import cz.muni.fi.pa165.employeeservice.domain.model.enums.Status;
 import cz.muni.fi.pa165.shared.enums.employee.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -21,7 +20,6 @@ public record EmployeeDetailDto(
         @Schema(example = "PILOT") Role role,
         @Schema(example = "ACTIVE") Status status,
         @Schema(description = "Qualifications of the employee") Set<Qualification> qualifications,
-        @Schema(description = "Languages spoken by the employee") Set<Language> languages,
-        @Schema(description = "Existing employee reservations") List<TimeSlotReservationDto> timeSlotReservationDtos
+        @Schema(description = "Languages spoken by the employee") Set<Language> languages
 ) {
 }

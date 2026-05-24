@@ -13,6 +13,4 @@ public enum Qualification {
     FIRE_FIGHTING_TRAINING,
     AVIATION_SECURITY_TRAINING,
     PASSENGER_SERVICE_TRAINING
-    // maybe also add qualifications for certain types /categories of planes
-
 }
