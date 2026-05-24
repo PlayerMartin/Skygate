@@ -14,7 +14,7 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("Employee Service API")
-                        .description("API for employee management, crew planning, availability checks, and time reservations.")
+                        .description("API for employee records, roles, employment status, qualifications, and languages.")
                         .version("1.0")
                         .contact(new Contact()
                                 .name("PA165 Airport Manager Team")));

@@ -7,13 +7,14 @@ import cz.muni.fi.pa165.flightservice.domain.model.Aircraft;
 import cz.muni.fi.pa165.flightservice.domain.model.Airport;
 import cz.muni.fi.pa165.flightservice.domain.model.Employee;
 import cz.muni.fi.pa165.flightservice.domain.model.Gate;
-import cz.muni.fi.pa165.shared.enums.employee.Role;
 import cz.muni.fi.pa165.flightservice.domain.repository.AircraftRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.AirportRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.FlightRepository;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
+import cz.muni.fi.pa165.flightservice.infrastructure.resource.ResourceUnavailabilityJpaRepository;
 import cz.muni.fi.pa165.flightservice.presentation.rest.requests.CreateFlightRequest;
+import cz.muni.fi.pa165.shared.enums.employee.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +56,9 @@ class FlightIntegrationTest {
     private EmployeeRepository employeeRepository;
     @Autowired
     private FlightRepository flightRepository;
+    @Autowired
+    private ResourceUnavailabilityJpaRepository resourceUnavailabilityJpaRepository;
+
     @MockitoBean
     private FlightEventPublisher eventPublisher;
     private Airport origin;
@@ -66,6 +70,7 @@ class FlightIntegrationTest {
 
     @BeforeEach
     void setup() {
+        resourceUnavailabilityJpaRepository.deleteAll();
         flightRepository.get(new SearchFilter())
                 .forEach(f -> flightRepository.delete(f.getId()));
         employeeRepository.get()
@@ -291,5 +296,226 @@ class FlightIntegrationTest {
 
     @TestConfiguration
     static class TestConfig {
+    }
+
+    @Test
+    void cancelFlight_removesResourceUnavailabilityAndAllowsCrewReuse() throws Exception {
+        Instant firstDeparture = Instant.parse("2030-01-02T10:00:00Z");
+
+        CreateFlightRequest firstRequest = new CreateFlightRequest(
+                origin.getForeignId(),
+                destination.getForeignId(),
+                "A1",
+                "B2",
+                firstDeparture,
+                aircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
+        );
+
+        String response = mockMvc.perform(post("/api/flights")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(firstRequest)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        int id = objectMapper.readTree(response).get("id").asInt();
+
+        mockMvc.perform(patch("/api/flights/" + id + "/cancel")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
+                .andExpect(status().isOk());
+
+        Aircraft secondAircraft = aircraftRepository.create(
+                new Aircraft(2, 180, 5000, 800)
+        ).orElseThrow();
+
+        CreateFlightRequest secondRequest = new CreateFlightRequest(
+                origin.getForeignId(),
+                destination.getForeignId(),
+                "B12",
+                "A1",
+                firstDeparture.plusSeconds(3 * 3600),
+                secondAircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
+        );
+
+        mockMvc.perform(post("/api/flights")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(secondRequest)))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void createFlight_sameCrewDuringMandatoryRest_returns409() throws Exception {
+        Instant firstDeparture = Instant.parse("2030-01-01T10:00:00Z");
+
+        Airport farDestination = airportRepository.create(
+                new Airport(0, 9, 9000, 0)
+        ).orElseThrow();
+        farDestination.addGate(new Gate(Objects.hash(9, "A1"), "A1", farDestination));
+        farDestination.addGate(new Gate(Objects.hash(9, "B2"), "B2", farDestination));
+        airportRepository.update(farDestination);
+
+        Aircraft longHaulAircraft = aircraftRepository.create(
+                new Aircraft(9, 250, 12000, 900)
+        ).orElseThrow();
+
+        CreateFlightRequest firstRequest = new CreateFlightRequest(
+                origin.getForeignId(),
+                farDestination.getForeignId(),
+                "A1",
+                "B2",
+                firstDeparture,
+                longHaulAircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
+        );
+
+        mockMvc.perform(post("/api/flights")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(firstRequest)))
+                .andExpect(status().isCreated());
+
+        Aircraft secondAircraft = aircraftRepository.create(
+                new Aircraft(2, 180, 5000, 800)
+        ).orElseThrow();
+
+        CreateFlightRequest secondRequest = new CreateFlightRequest(
+                origin.getForeignId(),
+                destination.getForeignId(),
+                "B12",
+                "A1",
+                firstDeparture.plusSeconds(11 * 3600),
+                secondAircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
+        );
+
+        mockMvc.perform(post("/api/flights")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(secondRequest)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.Reservation-Conflict").exists());
+    }
+
+    @Test
+    void createFlight_sameCrewAfterShortFlight_returns201() throws Exception {
+        Instant firstDeparture = Instant.parse("2030-01-02T10:00:00Z");
+
+        CreateFlightRequest firstRequest = new CreateFlightRequest(
+                origin.getForeignId(),
+                destination.getForeignId(),
+                "A1",
+                "B2",
+                firstDeparture,
+                aircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
+        );
+
+        mockMvc.perform(post("/api/flights")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(firstRequest)))
+                .andExpect(status().isCreated());
+
+        Aircraft secondAircraft = aircraftRepository.create(
+                new Aircraft(2, 180, 5000, 800)
+        ).orElseThrow();
+
+        CreateFlightRequest secondRequest = new CreateFlightRequest(
+                origin.getForeignId(),
+                destination.getForeignId(),
+                "B12",
+                "A1",
+                firstDeparture.plusSeconds(3 * 3600),
+                secondAircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
+        );
+
+        mockMvc.perform(post("/api/flights")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(secondRequest)))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void cancelFlight_removesResourceUnavailabilityAndAllowsCrewReuseDuringFormerRest() throws Exception {
+        Instant firstDeparture = Instant.parse("2030-01-03T10:00:00Z");
+
+        Airport farDestination = airportRepository.create(
+                new Airport(0, 10, 9000, 0)
+        ).orElseThrow();
+        farDestination.addGate(new Gate(Objects.hash(10, "A1"), "A1", farDestination));
+        farDestination.addGate(new Gate(Objects.hash(10, "B2"), "B2", farDestination));
+        airportRepository.update(farDestination);
+
+        Aircraft longHaulAircraft = aircraftRepository.create(
+                new Aircraft(10, 250, 12000, 900)
+        ).orElseThrow();
+
+        CreateFlightRequest firstRequest = new CreateFlightRequest(
+                origin.getForeignId(),
+                farDestination.getForeignId(),
+                "A1",
+                "B2",
+                firstDeparture,
+                longHaulAircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
+        );
+
+        String response = mockMvc.perform(post("/api/flights")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(firstRequest)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        int id = objectMapper.readTree(response).get("id").asInt();
+
+        mockMvc.perform(patch("/api/flights/" + id + "/cancel")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write"))))
+                .andExpect(status().isOk());
+
+        Aircraft secondAircraft = aircraftRepository.create(
+                new Aircraft(11, 180, 5000, 800)
+        ).orElseThrow();
+
+        CreateFlightRequest secondRequest = new CreateFlightRequest(
+                origin.getForeignId(),
+                destination.getForeignId(),
+                "B12",
+                "A1",
+                firstDeparture.plusSeconds(11 * 3600),
+                secondAircraft.getForeignId(),
+                captain.getForeignId(),
+                coPilot.getForeignId(),
+                List.of(crew.getForeignId())
+        );
+
+        mockMvc.perform(post("/api/flights")
+                        .with(jwt().jwt(token -> token.claim("scope", "test_write")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(secondRequest)))
+                .andExpect(status().isCreated());
     }
 }

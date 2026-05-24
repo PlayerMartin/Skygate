@@ -19,9 +19,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -51,17 +49,6 @@ public class Employee {
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 32)
     private Role role;
-
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(
-            name = "employee_time_slot_reservations",
-            joinColumns = @JoinColumn(name = "employee_id"),
-            indexes = {
-                    @Index(name = "idx_employee_time_slot_employee_start", columnList = "employee_id, starts_at"),
-                    @Index(name = "idx_employee_time_slot_employee_end", columnList = "employee_id, ends_at")
-            }
-    )
-    private List<TimeSlotReservation> timeSlotReservations = new ArrayList<>();
 
     @ElementCollection(fetch = FetchType.EAGER, targetClass = Qualification.class)
     @CollectionTable(
@@ -151,23 +138,6 @@ public class Employee {
         this.role = Objects.requireNonNull(role, "role must not be null");
     }
 
-    public List<TimeSlotReservation> getTimeSlotReservations() {
-        return List.copyOf(timeSlotReservations);
-    }
-
-    public void addTimeSlotReservation(TimeSlotReservation timeSlotReservation) {
-        Objects.requireNonNull(timeSlotReservation, "timeSlotReservation must not be null");
-        if (isTimeSlotReserved(timeSlotReservation)) {
-            throw new IllegalArgumentException("This TimeSlot is already reserved for this employee");
-        }
-        timeSlotReservations.add(timeSlotReservation);
-    }
-
-    public void removeTimeSlotReservations(TimeSlotReservation timeSlotReservation) {
-        Objects.requireNonNull(timeSlotReservation, "timeSlotReservation must not be null");
-        timeSlotReservations.remove(timeSlotReservation);
-    }
-
     public Set<Qualification> getQualifications() {
         return Set.copyOf(qualifications);
     }
@@ -202,9 +172,5 @@ public class Employee {
     public void replaceLanguages(Set<Language> values) {
         languages.clear();
         languages.addAll(Objects.requireNonNull(values, "languages must not be null"));
-    }
-
-    public boolean isTimeSlotReserved(TimeSlotReservation timeSlotReservation) {
-        return timeSlotReservations.stream().anyMatch(slot -> slot.overlaps(timeSlotReservation));
     }
 }

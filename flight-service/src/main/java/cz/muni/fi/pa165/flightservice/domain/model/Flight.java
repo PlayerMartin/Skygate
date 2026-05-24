@@ -2,12 +2,28 @@ package cz.muni.fi.pa165.flightservice.domain.model;
 
 import cz.muni.fi.pa165.shared.enums.employee.Role;
 import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Getter
@@ -91,21 +107,17 @@ public class Flight {
         Objects.requireNonNull(arrivalGateCode, "Arrival gate code is required");
         Objects.requireNonNull(scheduledDeparture, "Scheduled departure is required");
         Objects.requireNonNull(cabinCrew, "Cabin crew is required");
-        if (cabinCrew.stream().noneMatch(Objects::nonNull))
+
+        if (cabinCrew.stream().noneMatch(Objects::nonNull)) {
             throw new IllegalArgumentException("Cabin crew must have at least one non-null member");
+        }
+
         requireRole(pilot, Role.PILOT, "Pilot");
         requireRole(coPilot, Role.PILOT, "Co-pilot");
         cabinCrew.stream().filter(Objects::nonNull)
                 .forEach(e -> requireRole(e, Role.FLIGHT_ATTENDANT, "Cabin crew"));
         requireGateExists(origin, departureGateCode, "Departure gate");
         requireGateExists(destination, arrivalGateCode, "Arrival gate");
-
-        double distance = origin.distanceTo(destination);
-        if (distance > aircraft.getRangeKm())
-            throw new IllegalArgumentException(
-                    "Flight distance (%.2f km) exceeds aircraft range (%d km)".formatted(distance, aircraft.getRangeKm()));
-
-        long flightTimeMillis = (long) ((distance / aircraft.getSpeed()) * 3600 * 1000);
 
         this.id = 0;
         this.passengerCount = 0;
@@ -116,7 +128,7 @@ public class Flight {
         this.departureGateCode = departureGateCode;
         this.arrivalGateCode = arrivalGateCode;
         this.scheduledDeparture = scheduledDeparture;
-        this.scheduledArrival = scheduledDeparture.plusMillis(flightTimeMillis);
+        this.scheduledArrival = calculateScheduledArrival(origin, destination, aircraft, scheduledDeparture);
         this.aircraft = aircraft;
         this.status = FlightStatus.SCHEDULED;
         cabinCrew.stream()
@@ -142,8 +154,9 @@ public class Flight {
 
     public void depart(Instant at, int passengerCount) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
-        if (passengerCount > aircraft.getCapacity())
+        if (passengerCount > aircraft.getCapacity()) {
             throw new IllegalArgumentException("Passenger count cannot be larger than plane capacity");
+        }
 
         this.actualDeparture = Objects.requireNonNull(at);
         this.status = FlightStatus.IN_PROGRESS;
@@ -168,23 +181,44 @@ public class Flight {
 
     public void setOrigin(Airport origin, String departureGateCode) {
         requireStatus(FlightStatus.SCHEDULED);
+        Objects.requireNonNull(origin, "Origin airport is required");
+        Objects.requireNonNull(departureGateCode, "Departure gate code is required");
         requireGateExists(origin, departureGateCode, "Departure gate");
+
+        Instant recalculatedArrival = calculateScheduledArrival(
+                origin,
+                this.destination,
+                this.aircraft,
+                this.scheduledDeparture);
+
         this.origin = origin;
         this.departureGateCode = departureGateCode;
+        this.scheduledArrival = recalculatedArrival;
     }
 
     public void setDestination(Airport destination, String arrivalGateCode) {
         requireStatus(FlightStatus.SCHEDULED);
+        Objects.requireNonNull(destination, "Destination airport is required");
+        Objects.requireNonNull(arrivalGateCode, "Arrival gate code is required");
         requireGateExists(destination, arrivalGateCode, "Arrival gate");
+
+        Instant recalculatedArrival = calculateScheduledArrival(
+                this.origin,
+                destination,
+                this.aircraft,
+                this.scheduledDeparture);
+
         this.destination = destination;
         this.arrivalGateCode = arrivalGateCode;
+        this.scheduledArrival = recalculatedArrival;
     }
 
     public void addCabinCrew(Employee employee) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
         requireRole(employee, Role.FLIGHT_ATTENDANT, "Cabin crew");
-        if (!cabinCrew.contains(employee))
+        if (!cabinCrew.contains(employee)) {
             cabinCrew.add(employee);
+        }
     }
 
     public void removeCabinCrew(Employee employee) {
@@ -198,35 +232,67 @@ public class Flight {
 
     public void reassignAircraft(Aircraft aircraft) {
         requireStatus(FlightStatus.SCHEDULED, FlightStatus.DELAYED);
+        Objects.requireNonNull(aircraft, "Aircraft is required");
+
+        Instant recalculatedArrival = calculateScheduledArrival(
+                this.origin,
+                this.destination,
+                aircraft,
+                this.scheduledDeparture);
+
         this.aircraft = aircraft;
+        this.scheduledArrival = recalculatedArrival;
+    }
+
+    private static Instant calculateScheduledArrival(
+            Airport origin,
+            Airport destination,
+            Aircraft aircraft,
+            Instant scheduledDeparture) {
+        double distance = origin.distanceTo(destination);
+
+        if (distance > aircraft.getRangeKm()) {
+            throw new IllegalArgumentException(
+                    "Flight distance (%.2f km) exceeds aircraft range (%d km)"
+                            .formatted(distance, aircraft.getRangeKm()));
+        }
+
+        long flightTimeMillis = (long) ((distance / aircraft.getSpeed()) * 3600 * 1000);
+        return scheduledDeparture.plusMillis(flightTimeMillis);
     }
 
     private static void requireRole(Employee employee, Role expected, String label) {
-        if (employee.getRole() != expected)
+        if (employee.getRole() != expected) {
             throw new IllegalArgumentException(label + " must have role " + expected + " but was " + employee.getRole());
+        }
     }
 
     private static void requireGateExists(Airport airport, String gateCode, String label) {
         boolean exists = airport.getGates().stream()
                 .anyMatch(g -> g.getCode().equals(gateCode));
-        if (!exists)
+        if (!exists) {
             throw new IllegalArgumentException(label + " '" + gateCode + "' does not exist at airport " + airport.getForeignId());
+        }
     }
 
     private void requireStatus(FlightStatus... allowed) {
-        for (FlightStatus s : allowed)
-            if (this.status == s)
+        for (FlightStatus s : allowed) {
+            if (this.status == s) {
                 return;
+            }
+        }
         throw new IllegalStateException(
                 "Operation not allowed in status " + status + ". Allowed: " + Arrays.toString(allowed));
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof Flight))
+        }
+        if (!(o instanceof Flight)) {
             return false;
+        }
         return id == ((Flight) o).id;
     }
 

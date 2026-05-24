@@ -9,7 +9,7 @@ import cz.muni.fi.pa165.employeeservice.domain.model.Employee;
  *
  * @author Vladimir Borek
  */
-public class EmployeeMapper {
+public final class EmployeeMapper {
     private EmployeeMapper() {
     }
 
@@ -31,10 +31,7 @@ public class EmployeeMapper {
                 employee.getRole(),
                 employee.getStatus(),
                 employee.getQualifications(),
-                employee.getLanguages(),
-                employee.getTimeSlotReservations().stream()
-                        .map(TimeSlotReservationMapper::toReservationDto)
-                        .toList()
+                employee.getLanguages()
         );
     }
 
@@ -49,9 +46,6 @@ public class EmployeeMapper {
 
         dto.qualifications().forEach(employee::addQualification);
         dto.languages().forEach(employee::addLanguage);
-        dto.timeSlotReservationDtos().stream()
-                .map(TimeSlotReservationMapper::fromReservationDto)
-                .forEach(employee::addTimeSlotReservation);
 
         return employee;
     }
@@ -61,7 +55,8 @@ public class EmployeeMapper {
                 dto.firstName(),
                 dto.lastName(),
                 dto.status(),
-                dto.role());
+                dto.role()
+        );
 
         dto.qualifications().forEach(employee::addQualification);
         dto.languages().forEach(employee::addLanguage);
