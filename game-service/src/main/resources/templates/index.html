@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Airport Manager</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .header { display: flex; align-items: center; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
+        .clock { font-size: 1.8em; font-weight: bold; font-family: monospace; }
+        .controls { display: flex; gap: 8px; align-items: center; }
+        .controls button { padding: 8px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em; font-weight: 600; }
+        .controls label { font-size: 0.85em; color: #555; }
+        .controls input[type=number] { width: 60px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.85em; }
+        .btn-start { background: #28a745; color: white; }
+        .btn-start:disabled { background: #94d3a2; cursor: not-allowed; }
+        .btn-stop { background: #dc3545; color: white; }
+        .btn-stop:disabled { background: #f5c6cb; cursor: not-allowed; }
+        h2 { margin: 20px 0 10px 0; font-size: 1.1em; color: #333; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 0; }
+        th { background: #343a40; color: white; padding: 10px 12px; text-align: left; font-size: 0.85em; }
+        td { padding: 8px 12px; border-bottom: 1px solid #eee; font-size: 0.85em; }
+        tr:last-child td { border-bottom: none; }
+        .flight-SCHEDULED { color: #6c757d; }
+        .flight-DELAYED { color: #e67e22; font-weight: 600; }
+        .flight-IN_PROGRESS { color: #007bff; font-weight: 600; }
+        .flight-COMPLETED { color: #28a745; }
+        .flight-CANCELLED { color: #dc3545; text-decoration: line-through; }
+        .plane-AVAILABLE { color: #28a745; }
+        .plane-IN_USE { color: #007bff; font-weight: 600; }
+        .plane-IN_MAINTENANCE { color: #e67e22; font-weight: 600; }
+        .plane-CRASHED { color: #dc3545; font-weight: 600; }
+        .bottom-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .event-log { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-height: 300px; overflow-y: auto; }
+        .event-log ul { list-style: none; padding: 0; margin: 0; font-family: monospace; font-size: 0.8em; }
+        .event-log li { padding: 2px 0; color: #444; }
+        @media (max-width: 1100px) { .bottom-grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 700px) { .bottom-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="clock" id="clock">--:--</div>
+        <div class="controls">
+            <label>Scale: <input type="number" id="scaleInput" value="60" min="1" max="3600"></label>
+            <button class="btn-start" id="btnStart" onclick="startGame()">Start</button>
+            <button class="btn-stop" id="btnStop" onclick="stopGame()" disabled>Stop</button>
+        </div>
+    </div>
+
+    <h2>Flights</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Route</th>
+                <th>Aircraft</th>
+                <th>Status</th>
+                <th>Sched. Departure</th>
+                <th>Sched. Arrival</th>
+                <th>Actual Departure</th>
+                <th>Actual Arrival</th>
+                <th>Passengers</th>
+            </tr>
+        </thead>
+        <tbody id="flightsBody">
+            <tr><td colspan="9">Loading...</td></tr>
+        </tbody>
+    </table>
+
+    <div class="bottom-grid">
+        <div>
+            <h2>Planes</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Registration</th>
+                        <th>Model</th>
+                        <th>Status</th>
+                        <th>Maintenance Until</th>
+                    </tr>
+                </thead>
+                <tbody id="planesBody">
+                    <tr><td colspan="4">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <h2>Airports</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>City</th>
+                        <th>Local Time</th>
+                        <th>Passengers</th>
+                    </tr>
+                </thead>
+                <tbody id="airportsBody">
+                    <tr><td colspan="4">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <h2>Event Log</h2>
+            <div class="event-log">
+                <ul id="eventLog"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatTime(instant) {
+            if (!instant) return '-';
+            const d = new Date(instant);
+            return d.toISOString().substring(5, 16).replace('T', ' ');
+        }
+
+        function buildAirportMap(airports) {
+            const map = {};
+            if (airports) airports.forEach(a => { map[a.id] = a.airportCode; });
+            return map;
+        }
+
+        function buildPlaneMap(planes) {
+            const map = {};
+            if (planes) planes.forEach(p => { map[p.id] = p.registrationCode; });
+            return map;
+        }
+
+        function updateUI(state) {
+            document.getElementById('clock').textContent = state.simulatedNow ? formatTime(state.simulatedNow) : '--:--';
+
+            document.getElementById('btnStart').disabled = state.running;
+            document.getElementById('btnStop').disabled = !state.running;
+            document.getElementById('scaleInput').disabled = state.running;
+
+            if (state.running && state.timeScale) {
+                document.getElementById('scaleInput').value = state.timeScale;
+            }
+
+            const airportMap = buildAirportMap(state.airports);
+            const planeMap = buildPlaneMap(state.planes);
+
+            const flightsBody = document.getElementById('flightsBody');
+            if (state.flights && state.flights.length > 0) {
+                flightsBody.innerHTML = state.flights.map(f => {
+                    const origin = airportMap[f.originId] || f.originId;
+                    const dest = airportMap[f.destinationId] || f.destinationId;
+                    const aircraft = planeMap[f.aircraftId] || f.aircraftId;
+                    return `
+                    <tr>
+                        <td>${f.id}</td>
+                        <td>${origin} &rarr; ${dest}</td>
+                        <td>${aircraft}</td>
+                        <td class="flight-${f.status}">${f.status}</td>
+                        <td>${formatTime(f.scheduledDeparture)}</td>
+                        <td>${formatTime(f.scheduledArrival)}</td>
+                        <td>${formatTime(f.actualDeparture)}</td>
+                        <td>${formatTime(f.actualArrival)}</td>
+                        <td>${f.passengerCount || '-'}</td>
+                    </tr>`;
+                }).join('');
+            } else {
+                flightsBody.innerHTML = '<tr><td colspan="9">No flights loaded</td></tr>';
+            }
+
+            const planesBody = document.getElementById('planesBody');
+            if (state.planes && state.planes.length > 0) {
+                planesBody.innerHTML = state.planes.map(p => {
+                    const modelName = p.model ? (p.model.manufacturer + ' ' + p.model.name) : 'Unknown';
+                    const maint = (p.status === 'IN_MAINTENANCE' && p.maintenanceUntil) ? formatTime(p.maintenanceUntil) : '-';
+                    return `
+                    <tr>
+                        <td>${p.registrationCode}</td>
+                        <td>${modelName}</td>
+                        <td class="plane-${p.status}">${p.status}</td>
+                        <td>${maint}</td>
+                    </tr>`;
+                }).join('');
+            } else {
+                planesBody.innerHTML = '<tr><td colspan="4">No planes loaded</td></tr>';
+            }
+
+            const airportsBody = document.getElementById('airportsBody');
+            if (state.airports && state.airports.length > 0) {
+                airportsBody.innerHTML = state.airports.map(a => {
+                    let localTime = '-';
+                    if (state.simulatedNow && a.timeZone) {
+                        try {
+                            localTime = new Date(state.simulatedNow).toLocaleTimeString('en-GB', {
+                                timeZone: a.timeZone, hour: '2-digit', minute: '2-digit'
+                            });
+                        } catch(e) { localTime = '-'; }
+                    }
+                    return `
+                    <tr>
+                        <td><strong>${a.airportCode}</strong></td>
+                        <td>${a.city}</td>
+                        <td>${localTime}</td>
+                        <td>${a.waitingPassengerCount}</td>
+                    </tr>`;
+                }).join('');
+            } else {
+                airportsBody.innerHTML = '<tr><td colspan="4">No airports loaded</td></tr>';
+            }
+
+            const logEl = document.getElementById('eventLog');
+            if (state.eventLog && state.eventLog.length > 0) {
+                logEl.innerHTML = state.eventLog.slice(-30).reverse().map(e => `<li>${e}</li>`).join('');
+            }
+        }
+
+        async function fetchState() {
+            try {
+                const res = await fetch('/api/game/state');
+                if (res.ok) {
+                    const state = await res.json();
+                    updateUI(state);
+                }
+            } catch (e) {
+                console.error('Failed to fetch state', e);
+            }
+        }
+
+        async function startGame() {
+            const scale = document.getElementById('scaleInput').value || 60;
+            try {
+                const res = await fetch('/api/game/start?timeScale=' + scale, { method: 'POST' });
+                if (res.ok) {
+                    const state = await res.json();
+                    updateUI(state);
+                }
+            } catch (e) {
+                console.error('Failed to start', e);
+            }
+        }
+
+        async function stopGame() {
+            try {
+                const res = await fetch('/api/game/stop', { method: 'POST' });
+                if (res.ok) {
+                    const state = await res.json();
+                    updateUI(state);
+                }
+            } catch (e) {
+                console.error('Failed to stop', e);
+            }
+        }
+
+        fetchState();
+        setInterval(fetchState, 2000);
+    </script>
+</body>
+</html>
