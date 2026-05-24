@@ -15,13 +15,13 @@ import cz.muni.fi.pa165.flightservice.domain.repository.AirportRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.EmployeeRepository;
 import cz.muni.fi.pa165.flightservice.domain.repository.FlightRepository;
 import cz.muni.fi.pa165.flightservice.domain.utils.SearchFilter;
+import cz.muni.fi.pa165.flightservice.infrastructure.clock.SimulatedClock;
 import cz.muni.fi.pa165.shared.enums.flight.FlightStatus;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
-import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -44,18 +44,21 @@ public class FlightService {
     private final AirportRepository airportRepository;
     private final EmployeeRepository employeeRepository;
     private final FlightEventPublisher eventPublisher;
+    private final SimulatedClock clock;
 
     public FlightService(
             FlightRepository flightRepository,
             AircraftRepository aircraftRepository,
             AirportRepository airportRepository,
             EmployeeRepository employeeRepository,
-            FlightEventPublisher eventPublisher) {
+            FlightEventPublisher eventPublisher,
+            SimulatedClock clock) {
         this.flightRepository = flightRepository;
         this.aircraftRepository = aircraftRepository;
         this.airportRepository = airportRepository;
         this.employeeRepository = employeeRepository;
         this.eventPublisher = eventPublisher;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -108,7 +111,7 @@ public class FlightService {
 
     @Transactional
     public Optional<FlightDTO> depart(int id, int passengerCount) {
-        return updateFlight(id, f -> f.depart(ZonedDateTime.now().toInstant(), passengerCount));
+        return updateFlight(id, f -> f.depart(clock.now(), passengerCount));
     }
 
     @Transactional
@@ -118,7 +121,7 @@ public class FlightService {
 
     @Transactional
     public Optional<FlightDTO> complete(int id) {
-        return updateFlight(id, f -> f.complete(ZonedDateTime.now().toInstant()));
+        return updateFlight(id, f -> f.complete(clock.now()));
     }
 
     @Transactional
