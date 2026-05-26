@@ -1,18 +1,19 @@
 # Airport Manager
 
-Airport Manager is a Maven multi-module Spring Boot project that models a small airport operations system as separate microservices. The repository is organized around independent services for airports, planes, flights, and employees.
+Airport Manager is a Maven multi-module Spring Boot project that models a small airport operations system as separate
+microservices. The repository is organized around independent services for airports, planes, flights, and employees.
 
 ## Architecture
 
 The root project aggregates five modules:
 
-| Service | Port | Purpose                                                                           |
-| --- | --- |-----------------------------------------------------------------------------------|
-| `airport-service` | `8081` | Manages airports and airport-specific calculations like local time and distance   |
+| Service            | Port   | Purpose                                                                           |
+|--------------------|--------|-----------------------------------------------------------------------------------|
+| `airport-service`  | `8081` | Manages airports and airport-specific calculations like local time and distance   |
 | `employee-service` | `8082` | Manages employees and airplane crews, their qualifications and availability slots |
-| `flight-service` | `8083` | Manages flights, their lifecycle, crew assignment, and aircraft assignment        |
-| `plane-service` | `8084` | Manages planes, their availability, range, and maintenance state                  |
-| `game-service` | `8080` | Bonus demo simulation service  |
+| `flight-service`   | `8083` | Manages flights, their lifecycle, crew assignment, and aircraft assignment        |
+| `plane-service`    | `8084` | Manages planes, their availability, range, and maintenance state                  |
+| `game-service`     | `8080` | Bonus demo simulation service                                                     |
 
 All modules inherit from the root Maven project and currently use:
 
@@ -55,7 +56,6 @@ What it does:
 - transitions flights through their operational lifecycle
 - assigns crew, aircraft, origin, destination and gate
 
-
 ### Employee Service
 
 `employee-service` exposes employee management APIs under `/api/employees`.
@@ -68,9 +68,11 @@ What it does:
 
 ## Game Service (Demo Service)
 
-`game-service` is a bonus demo service that orchestrates all other microservices in an accelerated time simulation. It provides a simple web UI to watch flights progress through their lifecycle in real time.
+`game-service` is a bonus demo service that orchestrates all other microservices in an accelerated time simulation. It
+provides a simple web UI to watch flights progress through their lifecycle in real time.
 
 **Features:**
+
 - Configurable accelerated simulation clock
 - Live dashboard showing flights, planes, airports, and an event log
 - Automatic flight departures, arrivals, delays, and maintenance events
@@ -79,18 +81,24 @@ What it does:
 
 ### Demo
 
+![Airport Manager demo](media/AirportManager_DEMO.gif)
+
 <video src="media/AirportManager_DEMO.mp4" controls width="100%"></video>
 
 ## Diagrams
+
 ### Use case
+
 ![UseCase](media/usecase.png)
+
 ### Dto class diagram
+
 ![Dto](media/class-diagram-dto1.png)
 ![Dto](media/class-diagram-dto2.png)
+
 ### Event storming
+
 ![EventStorming](media/eventstorming.png)
-
-
 
 ## Build and Run
 
@@ -128,14 +136,19 @@ Run tests for the whole project:
 
 ### Scenario and Goals
 
-The load testing suite simulates concurrent flight creation scenarios to evaluate system performance under peak load conditions. The test demonstrates:
+The load testing suite simulates concurrent flight creation scenarios to evaluate system performance under peak load
+conditions. The test demonstrates:
 
-- **High Concurrent User Load**: Ramping up to 100 virtual users over 20 seconds, maintaining peak load for 20 seconds, then ramping down over 20 seconds (total 60 seconds)
-- **Complete Flight Workflow**: Each iteration creates a complete flight including plane, origin/destination airports, and flight assignment
-- **Intelligent Retry Logic**: Airport creation includes automatic retry logic to handle airport code conflicts, ensuring resilient test execution
+- **High Concurrent User Load**: Ramping up to 100 virtual users over 20 seconds, maintaining peak load for 20 seconds,
+  then ramping down over 20 seconds (total 60 seconds)
+- **Complete Flight Workflow**: Each iteration creates a complete flight including plane, origin/destination airports,
+  and flight assignment
+- **Intelligent Retry Logic**: Airport creation includes automatic retry logic to handle airport code conflicts,
+  ensuring resilient test execution
 - **Realistic API Usage**: Tests the entire microservice chain (airport, plane, flight services) working together
 
-**Note**: This test is not precisely realistic in production scenarios, as new airports wouldn't be created so frequently. However, it effectively stress-tests the entire solution's ability to handle concurrent requests.
+**Note**: This test is not precisely realistic in production scenarios, as new airports wouldn't be created so
+frequently. However, it effectively stress-tests the entire solution's ability to handle concurrent requests.
 
 ### Test Results
 
@@ -172,7 +185,8 @@ The load testing suite simulates concurrent flight creation scenarios to evaluat
 
 ### Results Analysis
 
-- **Full Workflow Coverage**: Each iteration creates a plane model, plane, two airports with gates, three employees (captain, copilot, cabin crew), and a flight — 6 checks per iteration
+- **Full Workflow Coverage**: Each iteration creates a plane model, plane, two airports with gates, three employees (
+  captain, copilot, cabin crew), and a flight — 6 checks per iteration
 - **Average Response Time**: 17.73ms across 4040 HTTP requests, p(95) at 38.24ms
 - **Check Success Rate**: 100% (2412 out of 2412 checks passed)
 - **Throughput**: 58.5 HTTP requests per second
@@ -191,9 +205,9 @@ The load testing suite simulates concurrent flight creation scenarios to evaluat
    ```
 
 3. **Obtain authentication token**:
-   - Navigate to `http://localhost:8090`
-   - Authorize using the OAuth2 flow
-   - Extract the JWT token using the helper endpoint
+    - Navigate to `http://localhost:8090`
+    - Authorize using the OAuth2 flow
+    - Extract the JWT token using the helper endpoint
 
 4. **Execute the k6 load test**:
    ```bash
@@ -233,9 +247,9 @@ The application stack includes several tools for monitoring, tracing, and authen
 **Purpose**: Metrics visualization and dashboards
 
 - **URL**: `http://localhost:3000`
-- **Default Credentials**: 
-  - Username: `admin`
-  - Password: `admin`
+- **Default Credentials**:
+    - Username: `admin`
+    - Password: `admin`
 - **Role**: Visualizes Prometheus metrics with pre-configured dashboards
 - **Features**: Real-time performance monitoring, alerting, custom dashboard creation
 
@@ -252,16 +266,20 @@ airport-manager/
 ```
 
 ## Future changes/ideas
+
 - real-time map of plane positions
 - simulation of airport tourists
 
 ### Usage of General Artificial Intelligence
+
 LLMs were used to:
+
 - generate certain test cases
 - To write readme skeleton
 - For generation of ideas
 - General coding assistance
 
-All AI contributions were meticulously proof-checked by a carbon-based life form and we take full responsibility for the generated code.
+All AI contributions were meticulously proof-checked by a carbon-based life form and we take full responsibility for the
+generated code.
 
 ᵖᵘᵇᵍ
